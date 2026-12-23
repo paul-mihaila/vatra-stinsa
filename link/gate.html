@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="utf-8"><title>Vatra Stinsă</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#08090b">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{height:100%;background:#08090b}body{margin:0;min-height:100%;position:relative;overflow-x:hidden;color:#f4ead6;font:24px/1.25 "Jersey 10",ui-monospace,monospace}
+#c{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+main{position:relative;min-height:100vh;min-height:100dvh;width:min(320px,100% - 48px);margin:auto;display:flex;flex-direction:column;text-align:center;padding:max(28px,6vh) 0 max(20px,3vh)}
+h1{margin:0;font-size:64px;line-height:.9;font-weight:400;color:#f0bc58;text-shadow:0 3px #6a2a1c,0 6px #120a10,3px 3px #120a10,-3px 3px #120a10}#v{flex:1;min-height:270px}
+form{display:grid;gap:22px}label{margin-bottom:-10px}label{color:#f4ead6;text-shadow:0 2px #0a0608}
+input,button{font:inherit;width:100%;min-height:54px;border:0;border-radius:0;padding:8px 14px;text-align:center}
+input{background:#120d10;color:#f4ead6;box-shadow:0 0 0 2px #120a10,0 0 0 4px #a77d42,0 0 0 6px #120a10}
+button{background:#8f2238;color:#fff4dc;box-shadow:inset 0 3px #b83a4a,inset 0 -4px #5e1426,0 0 0 2px #120a10,0 0 0 4px #d9b25a,0 0 0 6px #120a10;cursor:pointer;text-shadow:0 2px #3a0c18}
+button:active{box-shadow:inset 0 4px #5e1426,0 0 0 2px #120a10,0 0 0 4px #d9b25a,0 0 0 6px #120a10}
+button:disabled{filter:saturate(.5) brightness(.8);cursor:default}input:focus-visible,button:focus-visible{outline:3px solid #ffe0a0;outline-offset:7px}#m{min-height:30px;margin:16px 0 0;color:#ffb08a;text-shadow:0 2px #0a0608}
+</style></head><body><canvas id="c" aria-hidden="true"></canvas><main><h1>Vatra Stinsă</h1><div id="v"></div>
+<form id="f"><label for="p" id="l">Parola</label><input id="p" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button id="b">Intră în joc</button></form><p id="m" role="status"></p></main>
+<script>{
+const $ = i => document.getElementById(i), ro = /^ro/i.test(navigator.language), T = ro ? { bad: 'Parola nu este bună.', net: 'Jocul nu s-a putut încărca. Încearcă din nou.', wait: 'Se aprinde focul…', old: 'Browserul este prea vechi. Actualizează-l.' } : { bad: 'Wrong password.', net: 'The game could not be loaded. Try again.', wait: 'Lighting the fire…', old: 'This browser is too old. Please update it.' };
+if (!ro) { document.documentElement.lang = 'en'; $('l').textContent = 'Password'; $('b').textContent = 'Enter the game'; }
+const K = 'vs-gate', get = () => { try { return localStorage.getItem(K); } catch { return null; } }, set = v => { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch {} };
+let file; const load = () => file || (file = fetch('__BIN__').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(async d => { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', d)); if (Array.from(h, x => x.toString(16).padStart(2, '0')).join('') !== '__SUM__') throw 0; return d; }).catch(e => { file = null; throw e; }));
+// the hearth of the village, from the game's own drawings: a still square, and flames, smoke, sparks and light that move over it
+const cn = $('c'), g = cn.getContext('2d'), HX = 320, HY = 322, still = matchMedia('(prefers-reduced-motion: reduce)').matches, sp = Array.from({ length: 26 }, () => [Math.random(), Math.random(), Math.random()]); let live = 1, hot = 0, n = 40, ox = 0, oy = 0, fade;
+const pic = u => { const i = new Image(); i.onload = () => still && draw(); i.src = u; return i; }, SAT = pic('__SAT__'), FOC = pic('__FOC__'), FOC2 = pic('__FOC2__'), FUM = pic('__FUM__');
+const fit = () => { const w = document.documentElement.clientWidth, s = Math.max(2, Math.ceil(w / 640)); $('v').style.minHeight = s * 150 + 'px'; const h = Math.max(innerHeight, document.querySelector('main').offsetHeight); cn.width = Math.ceil(w / s); cn.height = Math.ceil(h / s); cn.style.width = cn.width * s + 'px'; cn.style.height = cn.height * s + 'px'; const v = $('v'), y = Math.round((v.offsetTop + v.offsetHeight) / s) - 56; ox = (cn.width >> 1) - HX; oy = Math.max(y - HY, cn.height - 520 - 60); fade = g.createLinearGradient(0, oy + HY + 30, 0, cn.height); fade.addColorStop(0, '#07080b00'); fade.addColorStop(.35, '#07080bb0'); fade.addColorStop(1, '#07080be8'); draw(); };
+const strip = (i, w, h, k, x, y) => i.complete && i.naturalWidth && g.drawImage(i, (k % 8) * w, 0, w, h, Math.round(x) - (w >> 1), Math.round(y) - h + 6, w, h);
+const draw = () => { g.imageSmoothingEnabled = false; g.globalAlpha = 1; g.fillStyle = '#07080f'; g.fillRect(0, 0, cn.width, cn.height); if (SAT.complete && SAT.naturalWidth) g.drawImage(SAT, ox, oy); const X = ox + HX, Y = oy + HY;
+  g.globalCompositeOperation = 'lighter'; const q = .5 + .28 * Math.sin(n * .7) + .22 * Math.sin(n * 1.9); for (const [r, a] of [[118, .035], [84, .045], [54, .06]]) { g.globalAlpha = a * (.5 + q * .7 + hot * .6); g.fillStyle = '#ff8a3a'; const R0 = r + Math.round(q * 4); for (let y = -R0; y <= R0; y += 2) { const w = Math.sqrt(R0 * R0 - y * y) >> 1 << 1; g.fillRect(X - w, Y - 14 + Math.round(y * .72), w * 2, 1); } } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  for (let i = 0; i < 34; i++) { const t = (n * .0085 + i / 34) % 1, k = Math.min(7, t * 8 | 0); g.globalAlpha = .56 * (1 - t) ** .8 * Math.min(1, t * 12); strip(FUM, 48, 48, k, X + (i * 7 % 11 - 5) * 2.6 * (1 + t * 1.6) + t ** 1.3 * (40 + i * 5 % 7 * 9) + Math.sin(t * 6 + i) * 6 * t, Y - 34 - t * 214); } g.globalAlpha = 1;
+  strip(FOC2, 24, 38, n + 3, X - 15, Y - 9); strip(FOC2, 24, 38, n + 6, X + 15, Y - 9); strip(FOC, 66, 74, n, X, Y - 10);
+  for (const [a, v, p] of sp) { const t = (n * (.012 + v * .014) * (1 + hot) + p) % 1; g.fillStyle = t < .3 ? '#ffd87a' : t < .7 ? '#ff8a3a' : '#9a3a24'; g.fillRect(X + (a - .5) * (40 + t * 70) + Math.sin(n * .13 + a * 9) * 5 | 0, Y - 22 - t * 190 | 0, 1, t < .5 ? 2 : 1); }
+  g.fillStyle = fade; g.fillRect(0, 0, cn.width, cn.height); n++; };
+const burn = () => { if (!live) return; if (!document.hidden) draw(); setTimeout(burn, 100); }; fit(); addEventListener('resize', () => live && fit()); document.fonts && document.fonts.ready.then(() => live && fit()); if (!still) burn();
+const open = async raw => { // raw: the key's 32 bytes; false when it does not fit
+  const d = await load(), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); let z; try { z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, k, d.slice(28)); } catch { return false; }
+  const html = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); set(btoa(String.fromCharCode(...raw))); live = 0; document.open(); document.write(html); document.close(); return true;
+};
+const key = async p => { const d = await load(), b = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: d.slice(0, 16), iterations: __ROUNDS__ }, b, 256)); };
+const run = async (f, bad) => { $('b').disabled = true; hot = 1; $('m').textContent = T.wait; try { if (!await f()) { $('b').disabled = false; hot = 0; $('m').textContent = bad; $('p').select(); } } catch { $('b').disabled = false; hot = 0; $('m').textContent = T.net; } };
+$('f').addEventListener('submit', e => { e.preventDefault(); const p = $('p').value.trim(); run(async () => open(await key(p)), T.bad); });
+if (!window.DecompressionStream || !window.crypto || !crypto.subtle) { $('b').disabled = true; $('m').textContent = T.old; }
+else { const k = get(); if (k) run(async () => { let raw; try { raw = Uint8Array.from(atob(k), c => c.charCodeAt(0)); if (raw.length !== 32) throw 0; } catch { set(null); return false; } const ok = await open(raw); if (!ok) set(null); return ok; }, ''); else load().catch(() => {}); }
+}</script></body></html>
