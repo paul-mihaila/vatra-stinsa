@@ -102,20 +102,7 @@ const MAT3 = {
   gold: r => { for (const [x, y, z, a] of [[-9, 3, 4, 0], [8, 3, 6, .2], [0, 3, -5, 0], [-2, 8, 3, .2], [3, 13, 1, -.2]]) { put(r, cyl(9, 9, 4, 9), '#ffb41e', x, y, z, a, 0, a); put(r, cyl(5, 5, 4.6, 9), '#ffe27a', x, y, z, a, 0, a, { ol: 0 }); } }
 };
 
-/* ------------------------------------------------ dialogue portraits, painted: 300x400 */
-const FACE = {
-  god(g) { // hooded, faceless, a gilded mask over fire
-    const G = g.createRadialGradient(150, 150, 20, 150, 150, 149); G.addColorStop(0, '#ff7a1e'); G.addColorStop(.5, '#a01838'); G.addColorStop(1, '#a0183800'); g.fillStyle = G; g.fillRect(0, 0, 300, 400);
-    for (let i = 0; i < 18; i++) { const a = -Math.PI * 1.1 + i * Math.PI * 1.2 / 17, r = i % 2 ? 122 : 156; g.save(); g.translate(150, 158); g.rotate(a); pg(g, [84, -9, r, 0, 84, 9], i % 2 ? '#ff5a2e' : '#ffc23a', 3); g.restore(); }
-    pg(g, [150, 34, 196, 66, 226, 130, 232, 196, 292, 268, 300, 400, 0, 400, 8, 268, 68, 196, 74, 130, 104, 66], '#7a1230', 5); pg(g, [150, 34, 196, 66, 226, 130, 232, 196, 292, 268, 300, 400, 190, 400, 214, 250, 196, 120], '#2a0618'); pg(g, [104, 66, 74, 130, 68, 196, 8, 268, 0, 400, 40, 400, 58, 280, 96, 206, 96, 128], '#d02a3e');
-    pg(g, [150, 60, 190, 100, 200, 160, 184, 214, 150, 246, 116, 214, 100, 160, 110, 100], '#08020c', 3); pg(g, [150, 84, 176, 108, 180, 156, 168, 196, 150, 224, 132, 196, 120, 156, 124, 108], '#e89a1e', 3); pg(g, [150, 84, 176, 108, 180, 156, 168, 196, 150, 224, 150, 160], '#6a2a1e'); pg(g, [150, 84, 132, 112, 126, 150, 140, 140, 150, 118], '#ffe48a'); for (const s of [-1, 1]) { pg(g, [150 + s * 6, 152, 150 + s * 27, 138, 150 + s * 24, 152, 150 + s * 12, 158], '#08020c'); pg(g, [150 + s * 9, 151, 150 + s * 23, 143, 150 + s * 19, 152], '#fff6c0'); } pg(g, [150, 150, 157, 180, 150, 186, 145, 180], '#a85a1e'); pg(g, [138, 200, 150, 196, 162, 200, 150, 206], '#08020c'); g.save(); g.translate(150, 112); g.scale(.55, .55); flame(g, 0); g.restore();
-    pg(g, [96, 236, 150, 278, 204, 236, 218, 262, 150, 318, 82, 262], '#ffc23a', 4); pg(g, [150, 278, 204, 236, 218, 262, 150, 318], '#a8561e'); for (const [x, y] of [[104, 256], [127, 276], [150, 296], [173, 276], [196, 256]]) star(g, x, y, 9, '#d02a3e', 4, .5); g.save(); g.translate(150, 366); rosette(g, 40, '#ff8a3a', 2.4); g.restore();
-    for (const [x, y] of [[40, 60], [262, 84], [24, 170], [280, 190], [70, 24], [226, 30]]) star(g, x, y, 7, '#ffd06a', 4, .3);
-  }
-};
-const PORT = {}; const portrait = k => { if (PORT[k]) return PORT[k]; if (BUST[k]) { const X = new Fx(165, 220, 0, 0); BUST[k](X); return PORT[k] = X.outline().canvas().toDataURL(); } const c = cv(600, 800), g = c.getContext('2d'); g.scale(2, 2); FACE[k](g); // paint shadow and grain over the flat shapes, then reduce
-  g.globalCompositeOperation = 'source-atop'; const L = (x, y, q, a, b) => { const G = g.createRadialGradient(x, y, 10, x, y, q); G.addColorStop(0, a); G.addColorStop(1, b); g.fillStyle = G; g.fillRect(0, 0, 300, 400); }; g.globalCompositeOperation = 'source-atop'; L(118, 130, 330, '#0a0c1000', '#07080cf0'); g.fillStyle = '#10141c50'; g.fillRect(0, 0, 300, 400); const q = rng(9); for (let i = 0; i < 1500; i++) { g.strokeStyle = q() < .55 ? '#05060a30' : '#e8d8b01c'; g.lineWidth = .6 + q() * 1.4; const x = q() * 300, y = q() * 400; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + q() * 6 - 3, y + 6, x + q() * 10 - 5, y + 9 + q() * 12); g.stroke(); }
-  return PORT[k] = small(c, 165, 220, 13, 0).toDataURL(); };
+const PORT = {}, portrait = k => PORT[k] || (PORT[k] = BUST[k]());
 
 /* ------------------------------------------------ baking to Phaser textures */
 const FR = {}; // name -> {t,ax,ay}
@@ -131,8 +118,8 @@ const model = p => { const r = grp(null), t = R3.TX.v; R3.TX.v = 2; R3.TX.s = .5
 function bakeStatic(scene) {
   pack(scene, 'props', Object.entries(PROPS).filter(([n]) => !PIX[n] && !OBJ[n]).map(([n, p]) => ({ n, b: p, r: () => model(p), o: { rim: '#ffb070', mu: /^(arama|argint|sunat|matra|iarba|portal|cufar|troita|vatra)/.test(n) ? .15 : .85, ...p[5] } })).sort((a, b) => b.b[1] - a.b[1]), D3());
   const SOFT = ['glow', 'umbraf', 'ceata', 'raza', 'disc']; pack(scene, 'soft', SOFT.map(n => ({ n, b: FX[n], d: FX[n][4] })), D2(1));
-  pack(scene, 'fx', Object.entries(FX).filter(([n]) => !SOFT.includes(n)).map(([n, p]) => ({ n, b: p, d: p[4] })).concat([...'0123456789!+'].map(d => ({ n: 'n' + d, b: [12, 18, 6, 9], d: g => { g.font = '700 14px "PT Serif",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.strokeStyle = INK; g.strokeText(d, 0, 1); g.fillStyle = '#fff'; g.fillText(d, 0, 1); } }))), D2());
-  pack(scene, 'mats', Object.keys(MAT3).map(m => ({ n: 'm_' + m, b: [36, 36, 18, 25], r: () => { const r = grp(null); r.scale.setScalar(.62); MAT3[m](r); return r; }, o: { hh: 4 } })).concat([{ n: 'stick', b: [70, 50, 26, 30], r: () => { const r = grp(null, 0, 3, 0, 0, 1.1, 0); weapon3(r, { b: 'par', st: 0, c: 0 }); return r; }, o: { hh: 1 } }]), D3());
+  pack(scene, 'fx', Object.entries(FX).filter(([n]) => !SOFT.includes(n) && !OBJ[n]).map(([n, p]) => ({ n, b: p, d: p[4] })).concat([...'0123456789!+'].map(d => ({ n: 'n' + d, b: [12, 18, 6, 9], d: g => { g.font = '700 14px "PT Serif",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.strokeStyle = INK; g.strokeText(d, 0, 1); g.fillStyle = '#fff'; g.fillText(d, 0, 1); } }))), D2());
+  pack(scene, 'mats', Object.keys(MAT3).filter(m => !OBJ['m_' + m]).map(m => ({ n: 'm_' + m, b: [36, 36, 18, 25], r: () => { const r = grp(null); r.scale.setScalar(.62); MAT3[m](r); return r; }, o: { hh: 4 } })), D3());
   packPx(scene, 'wood', Object.entries(PIX).map(([n, p]) => { const X = new Px(...p); p[4](X); return { n, px: X.outline() }; })); packPx(scene, 'sign', Object.entries(SIGN).map(([n, p]) => { const X = new Px(...p); p[4](X); return { n, px: n === 'way' ? X.outline() : X }; })); bakeFauna(scene); bakeSkill(scene); bakeProps(scene); bakeFolk(scene); packPx(scene, 'lash', SLASH.map((px, i) => ({ n: 'sl' + i, px })));
   for (const k in CREA) if (k !== 'umbra') bakeFoe(scene, k);
 }
@@ -140,5 +127,5 @@ function bakeStatic(scene) {
 const ICO = {};
 /** render, then trim to what was drawn */
 function trimmed(root, px, o) { const c = R3.single(root, [150, 170, 75, 125], 2, o), W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const s = Math.max(x1 - x0, y1 - y0) + 8, t = cv(px, px); t.getContext('2d').drawImage(c, (x0 + x1 - s) / 2, (y0 + y1 - s) / 2, s, s, px * .04, px * .04, px * .92, px * .92); pix(t.getContext('2d'), px, px, 16); return t.toDataURL(); }
-function mico(m) { if (ICO[m]) return ICO[m]; const r = grp(null); MAT3[m](r); return ICO[m] = trimmed(r, 34, { hh: 1 }); }
+function mico(m) { if (ICO[m]) return ICO[m]; const o = OBJ['m_' + m]; if (o) { const X = new Fx(...o); o[4](X); return ICO[m] = X.outline().trim(24, 3).toDataURL(); } const r = grp(null); MAT3[m](r); return ICO[m] = trimmed(r, 34, { hh: 1 }); }
 
