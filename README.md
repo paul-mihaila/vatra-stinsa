@@ -13,7 +13,8 @@ The in-game menu has test tools: levels, materials, random loot, jump to the bos
 
 | File | What it holds |
 | --- | --- |
-| `sprites.js` | Hero, enemies, trees and rocks: 2D pixel art and poses |
+| `hero.js` | Hero and villagers: 2D pixel art, poses, worn gear |
+| `sprites.js` | Enemies, weapons, trees and rocks: 2D pixel art and poses |
 | `art.js` | Effects, portraits, icons, buildings and objects |
 | `models.js` | 3D models that buildings and objects are drawn from |
 | `data.js` | Classes, items, enemies, recipes, dialogue |
