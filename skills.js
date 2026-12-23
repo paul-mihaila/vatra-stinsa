@@ -73,20 +73,32 @@ function castDress(h) {
   if (h.dr) dragon(h);
 }
 const dropDragon = h => { if (!h || !h.dr) return; for (const s of h.dr.s) drop(s); drop(h.dr.h); h.dr = null; };
-const jaw = h => { const a = h.ba || 0; return [h.x + Math.cos(a) * 22, h.y - 82 + Math.sin(a) * 16 + Math.sin(GM.t * 7) * 2]; }, maw = h => { const [x, y] = jaw(h), a = h.ba; return [x + Math.cos(a) * 26, y + 6 + Math.sin(a) * 20]; };
+const jaw = h => { const a = h.ba || 0; return [h.x + Math.cos(a) * 24, h.y - 80 + Math.sin(a) * 24 + Math.sin(GM.t * 7) * 2]; }, maw = h => { const [x, y] = jaw(h), a = h.ba; return [x + Math.cos(a) * 26, y + 5 + Math.sin(a) * 28]; };
 /** it winds up round its rider from the ground, breathes over his shoulder, and sinks away again */
 function dragon(h) {
   const L = h.breath > 0 && !h.dead, D0 = h.dr, n = D0.s.length; h.drT += 1 / 60; h.drA = clamp((h.drA || 0) + (L ? .1 : -.055), 0, 1); if (h.drA <= 0) return dropDragon(h);
   const a = h.ba, f = Math.cos(a) < 0, d = f ? -1 : 1, [jx, jy] = jaw(h), nx = jx - d * 17, ny = jy + 9, up = h.drA;
   D0.s.forEach((s, i) => { const u = i / (n - 1), on = u <= up; if (!on) return s.setVisible(false); const t = u * 7.4 + GM.t * 1.1 + (f ? Math.PI : 0), w = (34 - u * 12) * (1 + .06 * Math.sin(GM.t * 5 + i * .7)), k = clamp((u - .7) / .3, 0, 1), e = k * k * (3 - 2 * k), gx = h.x + Math.cos(t) * w, gz = Math.sin(t) * w * .42, gy = h.y + gz - 4 - u * 62; s.setVisible(true).setFlipX(f).setPosition(Math.round(gx + (nx - gx) * e), Math.round(gy + (ny - gy) * e)).setDepth(e > .5 ? h.y + 3 + u : h.y + (gz > 0 ? 2 + u : -2 + u)).setTint(0xd8ffe8); });
-  const v = Math.sin(a) * .55; D0.h.setVisible(up > .92); setF(D0.h, L && h.drT > .12 ? 'zmeu1' : 'zmeu0').setFlipX(f).setPosition(Math.round(jx), Math.round(jy)).setRotation(f ? -v : v).setDepth(h.y + 6);
+  const v = Math.atan2(Math.sin(a), Math.abs(Math.cos(a))) * .9; D0.h.setVisible(up > .92); setF(D0.h, L && h.drT > .12 ? 'zmeu1' : 'zmeu0').setFlipX(f).setPosition(Math.round(jx), Math.round(jy)).setRotation(f ? -v : v).setDepth(h.y + 6);
+}
+/** where a power goes, drawn on the ground: a wedge at the hero's feet all the time a fight is possible, and the shape of the power while it is wound up */
+const AIMC = { voinic: 0xf8a83c, arcas: 0x94a860, solomonar: 0x84ccf0 };
+function drawAim(h, dt) {
+  const g = sc.aimG || (sc.aimG = sc.add.graphics().setDepth(FLOOR + 4)), A = h.aim || (h.aim = { a: 0, t: 0, v: 0 }); g.clear(); if (!S.cls || Z.id !== 'codru' || h.dead || h.ghost || GM.talk) return; A.t -= dt; if (A.t <= 0) { A.t = .1; A.e = aimSkill(); }
+  const c = h.cast, e = A.e && !A.e.dead ? A.e : null, w = h.breath > 0 ? h.ba : c ? c.a : e ? Math.atan2(e.y - h.y, e.x - h.x) : Math.atan2(h.fy, h.fx); A.a += Math.atan2(Math.sin(w - A.a), Math.cos(w - A.a)) * Math.min(1, dt * 14); A.v += ((e || c || h.breath > 0 ? 1 : .4) - A.v) * Math.min(1, dt * 8);
+  const a = A.a, col = e || c ? 0xffdc78 : 0xb8b4a6, at = (r, b) => [h.x + Math.cos(b) * r, h.y + Math.sin(b) * r * .82], tri = (x, y, b, s) => g.fillTriangle(x + Math.cos(b) * s, y + Math.sin(b) * s, x + Math.cos(b + 2.3) * s, y + Math.sin(b + 2.3) * s, x + Math.cos(b - 2.3) * s, y + Math.sin(b - 2.3) * s), P = at(35, a); g.fillStyle(0x08080c, .8 * A.v); tri(...P, a, 9); g.fillStyle(col, A.v); tri(...P, a, 6);
+  if (h.breath > 0) { g.fillStyle(0xf07830, .2); g.slice(h.x, h.y, 175, a - .32, a + .32).fillPath(); g.lineStyle(2, 0xf8a83c, .55); g.beginPath(); g.arc(h.x, h.y, 175, a - .32, a + .32); g.strokePath(); return; }
+  if (!c || c.hit) return; const u = Math.min(1, c.t / c.d.at * 1.25), k = AIMC[S.cls];
+  if (c.i === 'foc') { const L = 330 * u, x = Math.cos(c.a), y = Math.sin(c.a), q = 9; g.fillStyle(k, .24); g.fillPoints([[h.x - y * q, h.y + x * q], [h.x + x * L - y * q, h.y + y * L + x * q], [h.x + x * L + y * q, h.y + y * L - x * q], [h.x + y * q, h.y - x * q]].map(([X, Y]) => ({ x: X, y: Y })), true); g.fillStyle(0xffd868, .8); for (let r = 70; r < L; r += 62) tri(h.x + x * r, h.y + y * r, c.a, 7); }
+  else if (c.i === 'balaur') { g.fillStyle(0x44c0ac, .22); g.slice(h.x, h.y, 175 * u, c.a - .32, c.a + .32).fillPath(); }
+  else { const X = c.i === 'izb' ? h.x + h.dir * 8 : c.x, Y = c.i === 'izb' ? h.y : c.y, r = c.i === 'izb' ? 105 : 86; g.fillStyle(k, .18); g.fillEllipse(X, Y, r * 2 * u, r * 2 * KY * u); g.lineStyle(2, k, .85); g.strokeEllipse(X, Y, r * 2, r * 2 * KY); if (c.i !== 'izb') { g.fillStyle(k, .7); const n = Math.floor(Math.hypot(X - h.x, Y - h.y) / 16); for (let i = 3; i < n; i++) g.fillRect(Math.round(h.x + (X - h.x) * i / n), Math.round(h.y + (Y - h.y) * i / n), 3, 2); } }
 }
 /** the dash: a burst that spends itself, the hero low and stretched, his shape left behind at even steps */
 const DASH = .38;
 function dashStep(h, dt) { const u = 1 - h.roll / DASH, n = Math.ceil(dt * 90), v = 326 * 1.75 * Math.pow(1 - u, .75); for (let i = 0; i < n; i++) move(h, h.fx * v * dt / n, h.fy * v * dt / n, 9); h.roll -= dt; if (Math.abs(h.fx) > .12) h.dir = h.fx > 0 ? 1 : -1; if (h.roll <= 0) puff(h.x + h.fx * 8, h.y, 4, 60, 0xa89c98, 5); }
 function dashDress(h) {
-  const u = 1 - h.roll / DASH, f = h.s.flipX; if (h.roll <= 0) return; h.s.setRotation(h.fy * .3 * (f ? -1 : 1) * Math.sin(Math.min(1, u * 1.2) * Math.PI)); h.gst = h.gst || 0; const col = TRAIL[S.cls] || 0x7a6a8a;
-  if (dist(h, h.gp || (h.gp = { x: h.x, y: h.y })) > 19) { h.gp = { x: h.x, y: h.y }; const fr = h.s.frame.name, x = h.s.x, y = h.s.y, rot = h.s.rotation, d = h.y - 2; fx('dot', x, y, .3, (o, k) => setF(o.s, fr).setFlipX(f).setRotation(rot).setTintFill(col).setAlpha(.5 * (1 - k) ** 1.4), d); const b = -Math.atan2(-h.fy, h.fx), yy = h.y - rf(8, 46), xx = h.x; fx('px', xx, yy, .2, (o, k) => sz(o.s.setRotation(b).setTint(0xfff0e0).setAlpha(.35 * (1 - k)), 5 * (1 - k * .5), .16), DEEP); if (u < .5) puff(h.x - h.fx * 10, h.y, 1, 26, 0xa89c98, 6); }
+  const u = 1 - h.roll / DASH, f = h.s.flipX; if (h.roll <= 0) return; h.s.setRotation((h.fd % 4 === 2 ? 0 : h.fy * .3) * (f ? -1 : 1) * Math.sin(Math.min(1, u * 1.2) * Math.PI)); h.gst = h.gst || 0; const col = TRAIL[S.cls] || 0x7a6a8a;
+  if (dist(h, h.gp || (h.gp = { x: h.x, y: h.y })) > 19) { h.gp = { x: h.x, y: h.y }; const fr = h.s.frame.name, x = h.s.x, y = h.s.y, rot = h.s.rotation, d = h.y - 2 - Math.max(0, -h.fy) * 70; fx('dot', x, y, .3, (o, k) => setF(o.s, fr).setFlipX(f).setRotation(rot).setTintFill(col).setAlpha(.5 * (1 - k) ** 1.4), d); const b = -Math.atan2(-h.fy, h.fx), yy = h.y - rf(8, 46), xx = h.x; fx('px', xx, yy, .2, (o, k) => sz(o.s.setRotation(b).setTint(0xfff0e0).setAlpha(.35 * (1 - k)), 5 * (1 - k * .5), .16), DEEP); if (u < .5) puff(h.x - h.fx * 10, h.y, 1, 26, 0xa89c98, 6); }
 }
 
 /* ------------------------------------------------ painted icons, 44 pixels across, shown in a round frame */
