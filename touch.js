@@ -3,7 +3,7 @@
    Also what hangs on figures instead of the screen's edge: the hero's life, the ring under the chosen foe, the tag over a thing in reach. */
 const TAP = { ms: 260, slop: 14, gap: 300, near: 110 };
 /** how tall and how wide a thing is to a finger */
-const SIZES = { troita: [30, 92], cufar: [30, 44], iesire: [80, 110], portal: [70, 100], lemn: [34, 60], gate: [80, 120], hearth: [56, 70], smith: [70, 100], soul: [70, 100], doch: [34, 78], ilie: [34, 84], baies: [34, 84], mos: [34, 84], moara: [60, 90] }, sizeOf = q => SIZES[q.f || q.n.k] || [28, 40];
+const SIZES = { troita: [30, 92], cufar: [30, 44], iesire: [80, 110], portal: [70, 100], lemn: [30, 84], fier: [40, 48], argint: [36, 62], ham2: [36, 62], gate: [80, 120], hearth: [56, 70], smith: [70, 100], soul: [70, 100], doch: [34, 78], ilie: [34, 84], baies: [34, 84], mos: [34, 84], moara: [60, 90] }, sizeOf = q => SIZES[q.f || q.n.k] || [28, 40];
 /** what a finger at this place on the ground picture means: a foe first, then a thing */
 function pickAt(x, y) {
   let b = null, bd = 1e9; if (!H.ghost) for (const e of E) { if (e.dead || !e.s || e.hidden || e.boss && e.st === 'sleep') continue; const h = e.d.h * e.sc, dx = Math.abs(x - e.x); if (dx < e.r + 18 && y > e.y - h - 12 && y < e.y + 18) { const d = dx + Math.abs(y - e.y + h / 2) * .5; if (d < bd) { bd = d; b = { e }; } } } if (b) return b;

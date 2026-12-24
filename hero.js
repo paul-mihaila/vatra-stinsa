@@ -66,12 +66,16 @@ const dashV = up => [[-29, .95, 4, 3, 0], [-25, .8, 8, 7, 3], [-23.5, .72, 10, 9
 /** how each weapon is carried when it is not striking: what is heavy lies on the shoulder, a sabre points where he looks, or streams out behind him when he runs */
 /** the round dance: the whole man turns, once round in SPIN drawings, beginning and ending with his face to the viewer (see whirl) */
 const SPIN = 24, TILT = .5, hSpin = i => ({ run: 1, wl: 1, wv: i / SPIN, br: .3, y: -28 + .8 * Math.cos(i / SPIN * TAU * 2), sp: 0, tw: 0, af: [0, 0], ab: [0, 0], lf: [-6, -1, -1], lb: [6, -1, 1], cl: 0 });
-/** gathering: eight drawings a stroke; the tool lands in the sixth. The axe comes round from the shoulder, the pick from overhead, the sickle is drawn along the ground */
-const REAP = 8, BITES = 5, twoHand = (L, y) => L.map(([gx, gy, wa, sp, tw, dy], i) => ({ two: 1, gr: [gx, gy], wa, sp, tw, br: .4, y: y + dy, lf: [-8, -1, -1], lb: [9, -1, 1], af: [0, 0], ab: [0, 0], cl: .1 + Math.abs(tw) * .3, wv: i / REAP }));
-const GATHER = {
-  wood: twoHand([[9, -41, 2.35, .04, .1, 0], [5, -42, 2.95, -.02, -.2, .2], [1, -42, 4, -.06, -.5, .4], [-1, -42, 4.2, -.08, -.6, .4], [10, -43, 2.6, .06, .2, -.2], [13, -38, 1.5, .18, .8, -1.2], [13, -37.5, 1.46, .19, .85, -1.3], [12, -39, 1.8, .12, .5, -.6]].map(q => [...q.slice(0, 5), -q[5]]), -31.6),
-  min: twoHand([[10, -40, 2.2, .06, .1, 0], [12, -48, 2.8, 0, -.05, .2], [11.5, -58, 3.3, -.05, -.15, .5], [10.5, -60, 3.55, -.06, -.2, .6], [14, -49, 2.4, .08, .2, 0], [14, -33, 1.02, .3, .7, -2.4], [14, -33, 1.06, .31, .7, -2.5], [13, -37, 1.6, .2, .4, -1]].map(q => [...q.slice(0, 5), -q[5]]), -31.6),
-  herb: [[.72, .36, 1.6, .17], [.88, .4, 1.85, .14], [.94, .42, 1.95, .13], [.78, .36, 1.65, .16], [.48, .3, 1.15, .22], [.18, .28, .75, .26], [.2, .29, .8, .26], [.46, .33, 1.25, .21]].map(([a, b, wa, sp], i) => ({ ...HP.k[0], sp, af: [a, b], ab: [.72 + (i > 4 ? .08 : 0), .35], wa, br: .4, wv: i / REAP }))
+/** gathering: a stroke is written as poses in time (0 to 1) and drawn REAP times in between. The body gathers itself slowly, waits a moment at the top,
+    strikes in two drawings, rests while the tool is stuck (it lands at BITE), and pulls it free. Legs stay planted; the weight goes from the back foot to the front one */
+const REAP = 14, BITE = 8 / 14, STRK = .86;
+const keyed = K => Array.from({ length: REAP }, (_, i) => { const t = (i + .5) / REAP, j = Math.max(0, K.findIndex(q => q[0] > t) - 1), a = K[j], b = K[j + 1], u = (t - a[0]) / (b[0] - a[0]), e = b[8] ? 1 - (1 - u) * (1 - u) : u; return a.map((v, n) => v + ((b[n] || 0) - v) * e); });
+const twoHand = (K, y) => keyed(K).map(([, gx, gy, wa, sp, tw, dy, x], i) => ({ two: 1, gr: [gx, gy], x, wa, sp, tw, br: .4, y: y - dy, lf: [-9, -1, -1], lb: [9, -1, 1], af: [0, 0], ab: [0, 0], cl: .1 + Math.abs(tw) * .35, wv: i / REAP }));
+const GATHER = { // time, grip x and y, angle of the tool, lean, turn of the shoulders, how far the hips sink, where they are, 1: slows down into this pose
+  wood: twoHand([[0, 10, -40, 2.2, .05, .15, -.4, .5], [.2, 5, -42, 3, -.03, -.25, .1, -1], [.4, -1, -43, 4.2, -.1, -.65, .5, -2.2, 1], [.48, -1.5, -43.5, 4.32, -.11, -.72, .5, -2.4], [.52, 6, -44, 3.3, 0, -.1, 0, -.5], [BITE, 13, -33.5, 1.8, .2, .85, -1.8, 2.4], [.72, 13, -33, 1.76, .21, .88, -2, 2.5], [.8, 12.4, -35, 1.84, .17, .7, -1.4, 1.6], [.9, 12, -40, 1.9, .1, .4, -.8, 1], [1, 10, -40, 2.2, .05, .15, -.4, .5]], -31.6),
+  min: twoHand([[0, 11, -39, 1.95, .1, .2, -.5, .5], [.18, 12, -46, 2.55, .02, 0, 0, -.6], [.4, 10.5, -59, 3.45, -.07, -.2, .7, -2, 1], [.48, 10, -60.5, 3.62, -.09, -.24, .8, -2.2], [.52, 14, -51, 2.6, .05, .15, 0, .2], [BITE, 14.5, -33, 1.04, .32, .75, -3, 2.6], [.76, 14.3, -32.6, 1.0, .33, .76, -3.2, 2.7], [.81, 14, -35, 1.14, .27, .6, -2.4, 2], [.88, 12.5, -38, 1.6, .16, .35, -1.2, 1.2], [1, 11, -39, 1.95, .1, .2, -.5, .5]], -31.6),
+  // the free hand holds the stalks, the sickle goes round behind them and is drawn in
+  herb: keyed([[0, .5, .3, 1.2, .2, .62, .5], [.2, .8, .4, 1.75, .15, .5, .6], [.4, 1.0, .45, 2.1, .12, .42, .7, 0, 1], [.48, 1.0, .45, 2.1, .13, .42, .7], [.54, .62, .34, 1.4, .2, .5, .6], [BITE, .16, .28, .68, .29, .7, .45], [.72, .1, .3, .58, .3, .86, .3], [.86, .28, .3, .9, .25, .8, .4], [1, .5, .3, 1.2, .2, .62, .5]]).map(([, a, b, wa, sp, c, d], i) => ({ ...HP.k[0], sp, af: [a, b], ab: [c, d], wa, br: .4, wv: i / REAP }))
 };
 /** the tool of a craft, drawn as a weapon in the hand */
 const toolOf = k => ({ b: 'u_' + k, st: 1, c: 4 });

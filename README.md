@@ -61,7 +61,8 @@ Every check is printed as `ok` or `FAIL`; it takes about a minute. `npm test -- 
 | `sprites.js` | Pixel drawing tools, weapons, trees and rocks |
 | `retro.js` | The 8-bit look: the whole picture in 57 colours, dithered, in one WebGL pass |
 | `props.js` | Houses, church, fires, graves and other objects: 2D pixel art |
-| `items.js` | Ore, herbs, chests, logs, projectiles, material icons |
+| `items.js` | Chests, logs, projectiles, material icons |
+| `gather.js` | What can be gathered: oak, iron, silver, mandrake, whole, half worked and what is left |
 | `portraits.js` | Dialogue portraits, 104x76 pixels: generated with Codex after the figures in the game, then set on a clean pixel grid |
 | `skills.js` | Ability animations, dash, ability icons |
 | `art.js` | Effects, item icons, sprite sheets |
