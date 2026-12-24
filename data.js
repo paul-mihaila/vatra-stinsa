@@ -1,17 +1,20 @@
 'use strict';
 /* Story, items, enemies and numbers. Balance lives here. */
-const KEY = 'vatra.v1';
-const NEW = () => ({ v: 1, lang: (navigator.language || 'ro').startsWith('ro') ? 'ro' : 'en', name: '', sex: 'm', skin: 0, hair: 0, hairc: 0, beard: 0, cls: '', stage: 'new', lvl: 1, xp: 0, pts: 0, attr: { p: 0, i: 0, d: 0 }, gold: 0, mat: {}, eq: {}, bag: [], ham: [0, 0, 0], tier: 1, maxTier: 1, wins: 0, deaths: 0, kills: 0, pot: 3, brew: 0, volS: .8, volM: .7, auto: 1, seen: {}, know: { min: 0, herb: 0 }, t: 0 });
+const KEY = 'vatra.v1', DEV = 1; // DEV 0 before a release: hides the test tools in the pause menu
+const NEW = () => ({ v: 1, lang: (navigator.language || 'ro').startsWith('ro') ? 'ro' : 'en', name: '', sex: 'm', skin: 0, hair: 0, hairc: 0, beard: 0, cls: '', stage: 'new', lvl: 1, xp: 0, pts: 0, attr: { p: 0, i: 0, d: 0 }, gold: 0, mat: {}, eq: {}, bag: [], ham: [0, 0, 0], tier: 1, maxTier: 1, wins: 0, deaths: 0, kills: 0, pot: 3, brew: 0, volS: .8, volM: .7, auto: 1, shk: 1, seen: {}, know: { min: 0, herb: 0 }, t: 0 });
 let S = NEW();
-try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.v === 1) { S = { ...S, ...j }; if (j.volM === undefined) { S.volM = j.mus === 0 ? 0 : .7; S.volS = j.snd === 0 ? 0 : .8; } if (!j.know) S.know = { min: ['hammer', 'craft'].includes(j.stage) ? 1 : 0, herb: 0 }; } } catch (e) { }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+/** the story is kept twice: the last save, and a copy of one that was known to read back well */
+const KEEP = { bad: 0, old: 0, t: 0 }, readSave = k => { try { const j = JSON.parse(localStorage.getItem(k) || 'null'); return j && j.v === 1 && ['new', 'prologue', 'ghost', 'hunt', 'soul', 'hammer', 'craft'].includes(j.stage) && j.lvl > 0 && (j.ham === undefined || Array.isArray(j.ham) && j.ham.length === 3) && (j.bag === undefined || Array.isArray(j.bag)) && ['eq', 'mat', 'attr', 'seen'].every(q => j[q] === undefined || j[q] && typeof j[q] === 'object' && !Array.isArray(j[q])) ? j : null; } catch (e) { return null; } };
+try { let j = readSave(KEY); if (j) try { localStorage.setItem(KEY + '.bak', JSON.stringify(j)); } catch (e) { } /* no room for a copy: the story itself is still good */ else { j = readSave(KEY + '.bak'); KEEP.old = j ? 1 : localStorage.getItem(KEY) ? 2 : 0; } if (j) { S = { ...S, ...j }; if (j.volM === undefined) { S.volM = j.mus === 0 ? 0 : .7; S.volS = j.snd === 0 ? 0 : .8; } if (!j.know) S.know = { min: ['hammer', 'craft'].includes(j.stage) ? 1 : 0, herb: 0 }; } } catch (e) { }
+/** writes the story down; tells whether it was really written, and says so on the screen when it was not */
+const save = () => { const was = KEEP.bad; try { const t = JSON.stringify(S), now = Date.now(); if (now - KEEP.t > 6e4 && readSave(KEY)) { KEEP.t = now; try { localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY)); } catch (e) { } /* no room for the copy: the story itself comes first */ } localStorage.setItem(KEY, t); KEEP.bad = localStorage.getItem(KEY) === t ? 0 : 1; } catch (e) { KEEP.bad = 1; } if (KEEP.bad !== was && typeof UI !== 'undefined') UI.unsaved(); return !KEEP.bad; };
 const T = (ro, en) => S.lang === 'ro' ? ro : en, TT = a => a[S.lang === 'ro' ? 0 : 1];
 const R = Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), rf = (a, b) => a + R() * (b - a), pick = a => a[Math.floor(R() * a.length)], clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 const CLS = {
-  voinic: { n: ['Voinic', 'Warrior'], d: ['Sparge rândurile din apropiere, cu ghioaga. Rezistă cel mai mult.', 'Breaks the ranks up close with a mace. The toughest of the three.'], w: ['buzdugan', 'topor', 'palos'], hp: 150, tough: .83, rng: 62, as: 1.35, sk: [
+  voinic: { n: ['Voinic', 'Warrior'], d: ['Sparge rândurile din apropiere, cu ghioaga. Rezistă cel mai mult.', 'Breaks the ranks up close with a mace. The toughest of the three.'], w: ['buzdugan', 'topor', 'palos'], hp: 168, tough: .7, rng: 62, as: 1.35, sk: [
     { n: ['Izbitura', 'Earthbreaker'], d: ['Lovește pământul și amețește tot ce e aproape.', 'Strikes the ground and stuns everything near.'], cd: 6, i: 'izb' }, { n: ['Hora', 'Whirling dance'], d: ['Te învârți ca la horă și lovești în jur cât mergi.', 'Spin like the round dance, striking all around as you walk.'], cd: 10, i: 'hora', lv: 3 }] },
-  arcas: { n: ['Arcaș', 'Archer'], d: ['Săgeți de departe. Iute, dar plăpând.', 'Arrows from afar. Quick but frail.'], w: ['arc'], hp: 154, tough: .65, rng: 230, as: 1.95, sk: [
+  arcas: { n: ['Arcaș', 'Archer'], d: ['Săgeți de departe. Iute, dar plăpând.', 'Arrows from afar. Quick but frail.'], w: ['arc'], hp: 140, tough: .72, rng: 230, as: 1.95, sk: [
     { n: ['Săgeata de foc', 'Fire arrow'], d: ['Trece prin toți dușmanii și îi aprinde.', 'Passes through every enemy and sets them alight.'], cd: 5, i: 'foc' }, { n: ['Ploaia de săgeți', 'Rain of arrows'], d: ['Săgețile cad peste un loc timp de 2 secunde.', 'Arrows fall on one spot for 2 seconds.'], cd: 10, i: 'ploaie', lv: 3 }] },
   solomonar: { n: ['Solomonar', 'Storm Mage'], d: ['Stăpânul vremii din Școala Solomonarilor. Fulgerul lui sare de la unul la altul.', 'A weather-master of the wizards’ school. His lightning leaps between foes.'], w: ['toiag'], hp: 124, tough: .78, rng: 210, as: 1.3, sk: [
     { n: ['Grindina', 'Hail'], d: ['Cheamă grindina peste dușmani și îi încetinește.', 'Calls hail on the enemies and slows them.'], cd: 6, i: 'grind' }, { n: ['Suflarea balaurului', "Dragon's breath"], d: ['Balaurul pe care îl călărești suflă foc în față.', 'The dragon you ride breathes fire ahead of you.'], cd: 11, i: 'balaur', lv: 3 }] }
@@ -39,15 +42,19 @@ const LEG = {
   mantie: ['Aripa Zburătorului', "Night Flyer's Wing", 'cdr', ['„Vine noaptea, pe horn.”', '“He comes at night, down the chimney.”']], talisman: ['Darul Sfintei Vineri', "Saint Friday's Gift", 'luck', ['„Să-l deschizi doar la mare nevoie.”', '“Open it only in great need.”']]
 };
 const RN = [[['lupului', 'of the Wolf'], ['iernii', 'of Winter'], ['jurământului', 'of the Oath'], ['strigoilor', 'of the Risen'], ['codrului', 'of the Deep Wood'], ['blestemului', 'of the Curse'], ['haiducului', 'of the Outlaw'], ['lunii noi', 'of the New Moon'], ['vâlvei', 'of the Spirit']]];
+/** what a make of the forge promises: [chance of a legend, chance of a rare]; the second make always carries one strong property, the third is always rare and the smith asks which property it should have */
+const MAKE = [[.02, .2], [.04, .4], [.07, 1]], FIRST = { arma: ['dmg', 'crit'], cap: ['hp', 'arm'], piept: ['hp', 'arm'], maini: ['dmg', 'as'], brau: ['hp', 'regen'], picioare: ['hp', 'arm'], picior2: ['ms', 'arm'], mantie: ['hp', 'cdr'], talisman: ['dmg', 'crit'] };
+function forged(slot, b, i, want) { const c = COST(slot)[i], x = R(), m = MAKE[i], r = x < m[0] ? 3 : x < m[0] + m[1] ? 2 : 1; return mkItem(slot, Math.max(S.lvl, c.lv), r, { b, st: c.st, want: i === 2 ? want : i === 1 ? pick(FIRST[slot]) : 0, strong: [0, 1, 1.35][i] }); }
 let uid = Date.now() % 1e9;
 function mkItem(slot, lv, r, o = {}) {
-  const b = slot === 'arma' ? o.b || pick(CLS[S.cls || 'voinic'].w) : slot, st = o.st || clamp(lv < 5 ? 1 : lv < 10 ? ri(1, 2) : ri(2, 3), 1, 3), it = { id: ++uid, slot, b, st: r === 3 ? 3 : st, c: r === 3 ? pick([0, 1, 3]) : ri(0, 4), r, lv, af: [], up: 0 };
+  const b = slot === 'arma' ? o.b || pick(CLS[S.cls || 'voinic'].w) : slot, st = o.st || clamp(lv < 5 ? 1 : lv < 10 ? ri(1, 2) : ri(2, 3), 1, 3), it = { id: ++uid, slot, b, st: r === 3 ? 3 : st, c: r === 3 ? pick([0, 1, 3]) : ri(0, 4), r, lv, af: [], up: 0 }, tr = it.st; // a legend is always of the third make, whatever it was made from
   const q = 1 + (lv - 1) * .16;
-  if (slot === 'arma') { const k = { buzdugan: [11, 15, 1], topor: [9, 19, .95], palos: [9, 12, 1.18], arc: [10, 15, 1], toiag: [12, 18, 1] }[b]; it.d = [k[0] * q * (1 + st * .06), k[1] * q * (1 + st * .06)].map(v => Math.round(v * 10) / 10); it.as = k[2]; }
-  else it.a = Math.max(1, Math.round({ cap: 4, piept: 8, maini: 3, brau: 3, picioare: 5, picior2: 3, mantie: 3, talisman: 1 }[slot] * q * (.8 + st * .2)));
+  if (slot === 'arma') { const k = { buzdugan: [11, 15, 1], topor: [9, 19, .95], palos: [9, 12, 1.18], arc: [10, 15, 1], toiag: [12, 18, 1] }[b]; it.d = [k[0] * q * (1 + tr * .06), k[1] * q * (1 + tr * .06)].map(v => Math.round(v * 10) / 10); it.as = k[2]; }
+  else it.a = Math.max(1, Math.round({ cap: 4, piept: 8, maini: 3, brau: 3, picioare: 5, picior2: 3, mantie: 3, talisman: 1 }[slot] * q * (.8 + tr * .2)));
   const pool = SLAFF[slot].slice(), n = [0, ri(1, 2), ri(3, 4), 4][r];
-  const roll = (k, m = 1) => { const a = AFF[k], v = (rf(a[2], a[3]) + a[4] * (lv - 1) * .8) * m; return [k, k === 'regen' ? Math.round(v * 10) / 10 : Math.round(v)]; };
-  if (r === 3) { const L = LEG[b]; it.leg = 1; it.af.push(roll(L[2], 2)); pool.splice(pool.indexOf(L[2]), pool.includes(L[2]) ? 1 : 0); }
+  const roll = (k, m = 1, top) => { const a = AFF[k], v = (rf(top ? (a[2] + a[3]) / 2 : a[2], a[3]) + a[4] * (lv - 1) * .8) * m; return [k, k === 'regen' ? Math.round(v * 10) / 10 : Math.round(v)]; };
+  if (r === 3) { const L = LEG[b]; it.leg = 1; const own = o.want === L[2]; it.af.push(roll(L[2], own ? 2 * o.strong : 2, own)); pool.splice(pool.indexOf(L[2]), pool.includes(L[2]) ? 1 : 0); }
+  if (o.want && pool.includes(o.want)) it.af.push(roll(pool.splice(pool.indexOf(o.want), 1)[0], o.strong, 1));
   while (it.af.length < n && pool.length) it.af.push(roll(pool.splice(Math.floor(R() * pool.length), 1)[0]));
   if (r === 1 || r === 2) it.s = ri(0, RN[0].length - 1); return it;
 }
@@ -62,13 +69,13 @@ const CRAFT = { lemn: 'min', arama: 'min', fier: 'min', argint: 'min', ham2: 'mi
 const DROP = { gold: .2, mat: .14 };
 /* k:[ro,en] hp dmg speed xp radius attack range windup cooldown */
 const FO = {
-  strigoi: { n: ['Strigoi', 'Risen'], hp: 46, dmg: 11, sp: 62, xp: 7, r: 12, at: 'swipe', rg: 40, wu: .5, cd: 1.1, h: 58, mat: 'panza' },
-  lup: { n: ['Lup', 'Wolf'], hp: 38, dmg: 11, sp: 108, xp: 7, r: 12, at: 'dash', rg: 118, wu: .5, cd: 1.9, h: 36, mat: 'piele' },
-  moroi: { n: ['Moroi', 'Wraith'], hp: 40, dmg: 12, sp: 52, xp: 9, r: 12, at: 'bolt', rg: 200, wu: .55, cd: 2, h: 58, mat: 'esenta', keep: 130, glow: 0x6fa8ff },
-  iele: { n: ['Iele', 'Wood Maiden'], hp: 54, dmg: 17, sp: 70, xp: 12, r: 12, at: 'hora', rg: 210, wu: .6, cd: 2.8, h: 66, mat: 'esenta', keep: 140, glow: 0x7fffc0 },
-  capcaun: { n: ['Căpcăun', 'Ogre'], hp: 205, dmg: 31, sp: 46, xp: 26, r: 20, at: 'slam', rg: 72, wu: .95, cd: 1.7, h: 84, mat: 'colt' },
-  varcolac: { n: ['Vârcolac', 'Werewolf'], hp: 145, dmg: 22, sp: 96, xp: 24, r: 16, at: 'leap', rg: 165, wu: .6, cd: 1.9, h: 62, mat: 'colt' },
-  ciot: { n: ['Ciot viu', 'Living stump'], hp: 30, dmg: 11, sp: 76, xp: 4, r: 12, at: 'swipe', rg: 36, wu: .5, cd: 1.2, h: 40, mat: 'lemn' },
+  strigoi: { n: ['Strigoi', 'Risen'], hp: 46, dmg: 11, sp: 62, xp: 7, r: 12, at: 'swipe', rg: 40, wu: .5, cd: 1.1, h: 58, mat: 'panza', sign: 0xe8d8a8 },
+  lup: { n: ['Lup', 'Wolf'], hp: 38, dmg: 11, sp: 108, xp: 7, r: 12, at: 'dash', rg: 118, wu: .5, cd: 1.9, h: 36, mat: 'piele', sign: 0xffd23a },
+  moroi: { n: ['Moroi', 'Wraith'], hp: 40, dmg: 12, sp: 52, xp: 9, r: 12, at: 'bolt', rg: 200, wu: .55, cd: 2, h: 58, mat: 'esenta', keep: 130, glow: 0x6fa8ff, sign: 0xb8ecff },
+  iele: { n: ['Iele', 'Wood Maiden'], hp: 54, dmg: 17, sp: 70, xp: 12, r: 12, at: 'hora', rg: 210, wu: .6, cd: 2.8, h: 66, mat: 'esenta', keep: 140, glow: 0x7fffc0, sign: 0xa0ffd0 },
+  capcaun: { n: ['Căpcăun', 'Ogre'], hp: 205, dmg: 31, sp: 46, xp: 26, r: 20, at: 'slam', rg: 72, wu: .95, cd: 1.7, h: 84, mat: 'colt', sign: 0xff9a4a },
+  varcolac: { n: ['Vârcolac', 'Werewolf'], hp: 145, dmg: 22, sp: 96, xp: 24, r: 16, at: 'leap', rg: 165, wu: .6, cd: 1.9, h: 62, mat: 'colt', sign: 0xff6a4a },
+  ciot: { n: ['Ciot viu', 'Living stump'], hp: 30, dmg: 11, sp: 76, xp: 4, r: 12, at: 'swipe', rg: 36, wu: .5, cd: 1.2, h: 40, mat: 'lemn', sign: 0xb8e070 },
   umbra: { n: ['???', '???'], hp: 99999, dmg: 9999, sp: 78, xp: 0, r: 20, at: 'swipe', rg: 60, wu: .55, cd: .8, h: 130, phase: 1 },
   muma: { n: ['Muma Pădurii', 'The Forest Hag'], hp: 1060, dmg: 15, sp: 48, xp: 260, r: 34, at: 'boss', h: 176, glow: 0xffb040 }
 };

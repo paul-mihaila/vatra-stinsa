@@ -21,6 +21,45 @@ const candle = (X, x, y, h = 5) => { X.limb(x, y, x, y - h, 2, 1.6, '#e8dcb8'); 
 const earth = (X, x, y, rx, ry, c = '#54463c', s = 3) => { const R = ramp6(c), G = ramp6('#465038'); for (let j = -ry; j <= ry * .55; j++) for (let i = -rx - 2; i <= rx + 2; i++) { const e = (i / rx) ** 2 + (j < 0 ? (j / ry) ** 2 : (j / (ry * .55)) ** 2) + (hsh(i + s >> 1, j) - .5) * .16; if (e > 1) continue; const h = hsh(i + s * 7 >> 1, j + s >> 1); X.p(x + i, y + j, (e > .72 && h > .62 ? G : R)[idx6(2.7 - i / rx * 1.1 - j / ry * 1.3 + (h < .2 ? -1.2 : h > .85 ? 1 : 0))]); } };
 
 /* ------------------------------------------------ the burnt house: what is left of the walls, the chimney, fallen rafters, coals */
+/** the hearth wall of a house, alone against the sky */
+const stack = (X, x, top, y = -20) => { stones(X, x - 13, top + 6, x + 13, y, '#4a4a52'); stones(X, x - 16, top, x + 16, top + 7, '#5a5a62'); px4(X, x - 7, top, x + 7, top + 3, '#1a1618', () => 1); };
+const footing = (X, x0 = -89, x1 = 89) => stones(X, x0, -8, x1, 1, '#4e5058');
+const rubble = (X, r, x0, x1, n) => { for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), y = -3 + r() * 9; X.disc(x, y, 1.5 + r() * 2.4, 1.2 + r() * 1.6, r() < .5 ? '#2c2626' : '#4c4644'); } };
+const charred = (X, x0, x1, top, y1 = -6) => { logs(X, x0, -100, x1, y1, '#4a3c36', { top, dk: -.35 }); px4(X, x0, -100, x1, y1, '#1c1618', (x, y) => { const t = top(x); return y < t || y > t + 6 + hsh(x >> 1, 3) * 10 ? null : 1 + hsh(x, y); }); };
+/** the door still stands, in its carved frame, and there is no house behind it */
+const ruinDoor = X => {
+  const r = rng(23), J = Array.from({ length: 24 }, () => r() * 7), j = x => J[(Math.floor((x + 96) / 8) + 24) % 24], top = x => x < -30 ? -20 - (x + 86) * .16 + j(x) : x < 30 ? -34 + j(x) : -52 + (x - 30) * .5 + j(x);
+  px4(X, -70, -60, 84, -14, '#241e20', (x, y) => y < top(x) - 12 - (x > 20 ? 8 : 0) ? null : 1.1 + (hsh(x >> 1, y >> 2) - .5) * 1.2); stack(X, -60, -96); beam3(X, 44, -10, 84, -66, 5); beam3(X, 58, -10, 30, -58, 4.5, '#352b28');
+  charred(X, -86, 86, top); px4(X, -17, -78, 17, -6, '#0e0b0e', () => .5); // the opening
+  px4(X, -14, -72, 6, -6, '#7a3a30', (x, y) => ((x + 14) % 5 === 0 ? 1 : 2.8 + (hsh(x, y >> 2) - .5)) - (y > -22 ? (y + 22) * .12 : 0)); for (const y of [-60, -26]) px4(X, -14, y, 4, y + 2, '#2a2624', (x, q) => q === y ? 4 : 2); X.disc(2, -38, 2, 2, '#d8a840'); // the door, a little open
+  for (let i = -3; i <= 3; i++) for (let q = -3; q <= 3; q++) if (Math.abs(i) + Math.abs(q) === 3 || !i && !q) X.p(-5 + i, -46 + q, '#c89a5a');
+  carved(X, -20, -82, -4, 3, '#7a5c40'); carved(X, 20, -82, -4, 3, '#6a4e36'); X.limb(-28, -84, 28, -86, 7, 6, '#7a5c40', 'bark'); X.limb(-30, -88, 0, -101, 4, 4, '#4c3c36', 'bark'); X.limb(0, -101, 18, -93, 4, 3, '#2e2624', 'bark'); footing(X); stones(X, -20, -3, 20, 5, '#666a72'); beam3(X, 30, 6, 78, -8, 6, '#3a2e2a'); beam3(X, -80, 5, -36, -4, 5); rubble(X, r, -76, -26, 14); rubble(X, r, 28, 80, 12); for (const [x, y, n] of [[-66, -2, 7], [52, -12, 7], [70, 2, 6]]) coals(X, x, y, n, 0, 3);
+};
+/** the floor has fallen in: a cellar with its steps, its barrels and its hatch thrown back */
+const ruinCellar = X => {
+  const r = rng(41), J = Array.from({ length: 24 }, () => r() * 7), j = x => J[(Math.floor((x + 96) / 8) + 24) % 24], top = x => x < -46 ? -44 + (x + 86) * .5 + j(x) : x > 52 ? -62 + (86 - x) * .7 + j(x) : -4;
+  px4(X, -84, -72, 84, -10, '#2a2224', (x, y) => { const t = -40 - Math.abs(x - 4) * .22 + j(-x); return y < t ? null : y < t + 6 ? .6 : 1.3 + (y % 7 === 0 ? -.8 : 0) + (hsh(x >> 1, y >> 2) - .5); }); stack(X, 22, -84); px4(X, 13, -36, 31, -20, '#0c090b', (x, y) => Math.hypot((x - 22) / 9, (y + 22) / 13) > 1 && y < -22 ? null : .4); coals(X, 15, -22, 9, 0, 7); // the oven mouth
+  px4(X, -84, -12, 84, 4, '#4a4038', (x, y) => 1.8 + (hsh(x >> 3, y >> 1) - .5) - ((x + 90) % 11 === 0 ? 1.4 : 0)); charred(X, -86, -46, top); charred(X, 52, 86, top); footing(X, -89, -46); footing(X, 52, 89);
+  // the hole
+  for (let y = -26; y <= 8; y++) { const h = y < -18 ? 38 + (y + 26) : y > 3 ? 46 - (y - 3) * 2 : 46; for (let x = -42; x <= 48; x++) { if (Math.abs(x - 3) > h) continue; const e = h - Math.abs(x - 3) < 3 || y < -23 || y > 5; X.p(x, y, e ? ramp6('#5a5a62')[idx6(2 + hsh(x >> 2, y >> 1) * 2)] : ramp6('#1a1418')[idx6(y < -14 ? 2.4 : 1 + hsh(x >> 2, y >> 1) * .6)]); } }
+  for (let i = 0; i < 5; i++) px4(X, -34 + i * 9, -20 + i * 5, -23 + i * 9, -16 + i * 5, '#666a72', (x, y) => y === -20 + i * 5 ? 4.2 : 2.2 - i * .35); // steps going down
+  for (const [x, y] of [[22, 1], [35, -1]]) { px4(X, x - 6, y - 15, x + 6, y, '#6a4a30', (a, b) => Math.abs(a - x) > 6 - Math.max(0, 2 - Math.min(b - y + 15, y - b)) ? null : b === y - 12 || b === y - 4 ? .8 : 3 - (a - x) * .22); px4(X, x - 4, y - 16, x + 4, y - 14, '#8a6a48', () => 3.6); }
+  X.poly([-70, 4, -48, -2, -42, -34, -64, -30], '#6a4e36', { folds: 4 }); X.ln(-66, -22, -44, -26, '#2a2624'); X.ln(-68, -8, -47, -12, '#2a2624'); X.disc(-56, -17, 2.4, 2.4, '#8a8478'); X.p(-56, -17, '#2a2624'); // the hatch
+  beam3(X, -30, 8, 60, -30, 6.5, '#3a2e2a'); beam3(X, 60, 6, 84, -50, 5); rubble(X, r, 48, 84, 14); rubble(X, r, -86, -60, 8); coals(X, 62, -2, 8, 0, 5); coals(X, -80, -30, 5, 1, 5);
+};
+/** the roof came down whole, over everything they owned */
+const ruinRoof = X => {
+  const r = rng(67), J = Array.from({ length: 24 }, () => r() * 7), j = x => J[(Math.floor((x + 96) / 8) + 24) % 24], top = x => x < 10 ? -30 + (x + 86) * .1 + j(x) : -68 + (86 - x) * .1 + j(x);
+  stack(X, 66, -108); px4(X, 10, -80, 84, -14, '#241e20', (x, y) => y < top(x) - 8 ? null : 1.1 + (hsh(x >> 1, y >> 2) - .5)); charred(X, -86, 86, top); footing(X);
+  // the slope of shingles, leaning on the wall that held
+  for (let q = 0; q < 60; q++) { const v = q / 59, x0 = -84 + v * 6, x1 = 62 + v * 8 - hsh(q >> 2, 5) * 7, R = ramp6('#5e3c36'); for (let x = Math.round(x0 + hsh(q >> 2, 9) * 8); x <= x1; x++) { const u = (x + 84) / 146, y = Math.round(-26 - u * 54 + q * (.52 + .1 * u)), row = Math.floor(q / 8), s = (x + (row & 1 ? 5 : 0) + 200) % 10, h = hsh(Math.floor((x + (row & 1 ? 5 : 0) + 200) / 10), row); if (h < .13 && q > 6) { X.p(x, y, '#1a1416'); continue; } X.p(x, y, R[idx6(3.2 + (h - .5) * 1.8 - (q % 8 > 6 ? 1.6 : 0) - (s === 0 ? 1 : 0) - (h > .8 ? 1.4 : 0))]); } }
+  for (const x of [-60, -20, 22]) beam3(X, x, -4, x + 34, -52 - (x + 60) * .32, 4, '#241c1c'); X.limb(-86, -30, 64, -84, 6, 6, '#3a2c28', 'bark');
+  // what is left of a household: a dowry chest, a cradle, a wheel, a pot
+  px4(X, -58, -16, -30, 4, '#8a4434', (x, y) => y === -16 || y === 4 ? 4 : y === -10 ? 1 : 2.8 - (x + 44) * .05); X.disc(-44, -5, 3.4, 3.4, '#d8a850'); X.disc(-44, -5, 1.5, 1.5, '#3a5a72'); px4(X, -45, -12, -43, -9, '#d8a840', () => 4);
+  X.limb(-10, 5, 14, 5, 3, 3, '#7a5c40'); X.poly([-11, -7, -7, 3, 11, 3, 16, -7], '#8a6a48', { folds: 3 }); X.limb(-12, -8, -12, -17, 3, 3, '#7a5c40'); X.poly([-8, -7, -4, -11, 8, -10, 13, -7], '#c8bca0'); 
+  for (let a = 0; a < 40; a++) { const t = a / 40 * TAU; X.disc(40 + Math.cos(t) * 10, -5 + Math.sin(t) * 9.4, 1.4, 1.4, '#7a5c40'); } for (let a = 0; a < 6; a++) X.ln(40, -5, 40 + Math.cos(a * 1.05 + .3) * 9, -5 + Math.sin(a * 1.05 + .3) * 8.6, '#5a4230'); X.disc(40, -5, 2.4, 2.4, '#8a6a48');
+  X.disc(66, 0, 6, 5.4, '#8a4a34'); X.limb(61, -5, 71, -5, 2.4, 2.4, '#a85c40'); rubble(X, r, -84, -62, 10); rubble(X, r, 50, 84, 10); for (const [x, y, n] of [[-72, -18, 7], [16, -46, 8], [54, -34, 6]]) coals(X, x, y, n, 0, 11);
+};
 const ruin = (sd, fl) => X => {
   const m = x => fl ? -x : x, r = rng(sd), J = Array.from({ length: 24 }, () => r() * 9), top = x => { const q = m(x), k = Math.floor((q + 90) / 8), j = J[(k + 24) % 24]; return q < -58 ? -66 + j : q < -22 ? -50 + (q + 58) * .5 + j : q < 22 ? -13 + j * .5 : q < 52 ? -34 + j - (q - 22) * .35 : -48 + j; };
   px4(X, -84, -84, 84, -14, '#241e20', (x, y) => y < top(-x) - 14 ? null : 1.1 + (hsh(x >> 1, y >> 2) - .5) * 1.2 + (y < top(-x) - 12 ? 1.6 : 0)); // the back wall, in the dark
@@ -37,7 +76,7 @@ const house = straw => X => {
   if (straw) { thatch(X, -140, -50, v => -44 - v * 54, v => 44 + v * 54, '#8a7444', { moss: .07 }); X.limb(-46, -141, 46, -141, 6, 6, '#6e5a34', 'rag'); for (const x of [-30, -6, 20, 38]) { X.limb(x - 5, -146, x + 4, -128, 2, 1.6, '#54402c'); X.limb(x + 5, -146, x - 4, -128, 2, 1.6, '#54402c'); } } else { roof(X, -140, -50, v => -48 - v * 50 + Math.sin(v * 3.1) * 5, v => 48 + v * 50 - Math.sin(v * 3.1) * 5, '#6a4038', { moss: .06 }); } stones(X, 26, -158, 42, -124, '#666a72'); px4(X, 24, -161, 44, -157, '#6e727c', (x, y) => y < -159 ? 4 : 2.4);
 };
 const OBJ = {
-  casa0: [214, 176, 107, 168, house(0)], casa1: [214, 176, 107, 168, house(1)], casaarsa: [200, 142, 100, 126, ruin(4, 0)], casaarsa2: [200, 142, 100, 126, ruin(11, 1)],
+  casa0: [214, 176, 107, 168, house(0)], casa1: [214, 176, 107, 168, house(1)], casaarsa: [200, 142, 100, 126, ruinDoor], casaarsa2: [200, 142, 100, 126, ruinCellar], casaarsa3: [200, 142, 100, 126, ruinRoof], casaarsa4: [200, 142, 100, 126, ruin(11, 1)],
   /* a wooden church of the north: two roofs one over the other, a tall thin spire */
   biserica: [214, 344, 107, 334, X => {
     logs(X, -80, -56, 80, -5, '#54402f'); stones(X, -86, -6, 86, 3); px4(X, -13, -42, 13, -4, '#120d10', (x, y) => y < -34 && (x * x) / 170 + (y + 30) ** 2 / 150 > 1 ? null : .8); for (let a = 0; a <= 20; a++) { const g = Math.PI * a / 20; X.disc(Math.cos(g) * 15, -31 - Math.sin(g) * 13, 2, 2, '#7a5c40'); } for (const x of [-15, 15]) X.limb(x, -31, x, -4, 3.6, 3.6, '#7a5c40', 'bark'); for (const x of [-48, 48]) { glass(X, x, -27, 6, 8); } for (const x of [-79, -30, 30, 79]) carved(X, x, -58, -2, 2.6);

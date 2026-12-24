@@ -1,0 +1,7 @@
+{
+  "name": "vatra-stinsa-teste",
+  "private": true,
+  "type": "commonjs",
+  "scripts": { "test": "node run.js" },
+  "dependencies": { "puppeteer-core": "^24.43.1" }
+}

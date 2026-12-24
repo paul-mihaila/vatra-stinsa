@@ -4,10 +4,22 @@ A portrait action RPG for phones, set in Romanian mythology. This is a browser p
 
 ## Play
 
-Open `index.html` in Chrome. Nothing to install or build. An internet connection is only needed for the fonts.
+Open `index.html` in Chrome. Nothing to install or build, and no internet connection is needed.
 
 Drag to walk. Tap a thing to use it or an enemy to attack it (nearby enemies are attacked on their own; this can be turned off). Double-tap to dodge. On a computer, use the browser's phone view (F12, then the device icon).
-The in-game menu has test tools: levels, materials, random loot, jump to the boss.
+The in-game menu has test tools: levels, materials, random loot, jump to the boss. Set `DEV` to 0 in `data.js` to hide them.
+
+## Test
+
+With Node and Chrome installed:
+
+```
+cd teste
+npm install
+npm test
+```
+
+Every check is printed as `ok` or `FAIL`; it takes under a minute. `npm test -- touch story` runs only those files.
 
 ## Files
 
@@ -23,7 +35,6 @@ The in-game menu has test tools: levels, materials, random loot, jump to the bos
 | `portraits.js` | Dialogue portraits, 104x76 pixels: generated with Codex after the figures in the game, then set on a clean pixel grid |
 | `skills.js` | Ability animations, dash, ability icons |
 | `art.js` | Effects, item icons, sprite sheets |
-| `models.js` | 3D models still used for item icons |
 | `data.js` | Classes, items, enemies, recipes, dialogue |
 | `world.js` | Village and forest generation, ground painting |
 | `game.js` | Movement, combat, boss, loot, quests |
@@ -34,6 +45,8 @@ The in-game menu has test tools: levels, materials, random loot, jump to the bos
 | `map.js` | Maps, gate road, quest log |
 | `audio.js` | Sound effects, mixing, volume |
 | `music.js` | The tunes: melody, chords and tempo, all 8-bit |
-| `index.html` | Page and styles |
+| `index.html` | Page, styles and the font |
+| `teste/` | Automatic checks: fights, saves, touch, items, story, forests, screens |
+| `link/` | Builds the page protected by a password |
 
-Libraries included: Phaser 3.90 and three.js r147 (both MIT).
+Library included: Phaser 3.90 (MIT). Font included: Jersey 10 (SIL Open Font License).

@@ -1,0 +1,13 @@
+// saves: a damaged one, a full phone, speech over a menu, the phone on its side
+module.exports = async ({ g, ev, wait, ok, start, ready }) => {
+  await start(); await ev("UI.menu(); window.ended = 0; UI.say(SMITH, ['a'], () => ended = 1)");
+  ok('speech waits for an open menu', await ev("UI.wait.length === 1 && document.getElementById('say').hidden")); await ev('UI.close()'); await wait(300);
+  ok('and is shown after it', await ev("!UI.wait.length && !document.getElementById('say').hidden")); for (let i = 0; i < 2; i++) { await ev("document.getElementById('say').click()"); await wait(350); } ok('and its ending happens', await ev('ended === 1 && !GM.pause'));
+  await ev("save(); localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY)); localStorage.setItem(KEY, '{bad'); Storage.prototype.setItem = () => { }"); await g.reload(); await ready(g); await g.mouse.click(200, 300);
+  ok('a damaged save falls back to the last good copy', await ev('S.lvl === 6 && KEEP.old === 1')); await wait(600); ok('and the player is told', await ev("!!document.querySelector('#panel .old')"));
+  await ev("save(); localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY)); localStorage.setItem(KEY, JSON.stringify({ ...S, bag: null })); Storage.prototype.setItem = () => { }"); await g.reload(); await ready(g); await g.mouse.click(200, 300); ok('a save with a broken bag counts as damaged', await ev('Array.isArray(S.bag) && KEEP.old === 1'));
+  await ev("save(); localStorage.setItem(KEY + '.bak', localStorage.getItem(KEY)); localStorage.removeItem(KEY); Storage.prototype.setItem = () => { }"); await g.reload(); await ready(g); await g.mouse.click(200, 300); ok('a lost save falls back too', await ev('S.lvl === 6 && KEEP.old === 1'));
+  await start({ lvl: 9 }); await ev('save()'); const full = await g.evaluateOnNewDocument(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/bak$/.test(k)) throw new Error('full'); return o.call(this, k, v); }; }); await g.reload(); await ready(g); await g.mouse.click(200, 300); ok('no room for the copy does not lose the story', await ev('S.lvl === 9'), await ev('S.lvl')); await g.removeScriptToEvaluateOnNewDocument(full.identifier);
+  await ev("Storage.prototype.setItem = () => { throw new Error('full'); }; save()"); await start(); ok('a full phone shows a warning', await ev("!document.getElementById('nosave').hidden"));
+  await g.setViewport({ width: 844, height: 390, hasTouch: true, isMobile: true }); await wait(700).catch(() => 0); ok('a phone on its side asks to be turned', await ev("getComputedStyle(document.getElementById('turn')).display === 'grid'"));
+};
