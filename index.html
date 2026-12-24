@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ro"><head><meta charset="utf-8">
 <title>Vatra Stinsă</title>
-<meta name="claude:search" content="Vatra Stinsă, a playable prototype of a portrait phone action RPG set in Romanian mythology. The player makes a poor peasant, loses a village to the strigoi, wakes as a ghost, picks a class and hunts through a dark forest for gold, crafting components and the boss Muma Pădurii, learns mining and herbs from the smith Toma and from Baba Dochia, and crafts gear shown on the character. Hand-posed 2D pixel art: gaunt undead, bare trees and red blade trails in a near-black gothic forest, in the spirit of Death Must Die. A Diablo-like or Path of Exile-like hack and slash. Romanian and English.">
+<meta name="claude:search" content="Vatra Stinsă, a playable prototype of a portrait phone action RPG set in Romanian mythology. The player makes a poor peasant, loses a village to the strigoi, wakes as a ghost, picks a class and clears three maps with three bosses, the last one Muma Pădurii, learns woodcutting, mining and herbs from the people met on the way, grows a small tree of powers, and gives gear a changeable heart at the forge. Everything worn is shown on the character. Hand-posed 2D pixel art: gaunt undead, bare trees and red blade trails in a near-black gothic forest, in the spirit of Death Must Die. A Diablo-like or Path of Exile-like hack and slash. Romanian and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
 <style>/* Jersey 10, SIL Open Font License 1.1; kept here so that the game needs no internet */
@@ -109,7 +109,7 @@ button.big:not(.act),#say button,#story button,.row .hot,#stage button.big.alt{b
 @media(prefers-reduced-motion:reduce){.nd u,.art.in,#quest.fl{animation:none}}
 /* HUD. Round is a power, square is something you own, parchment is a thing in the world. Life hangs under the hero (touch.js) */
 #tl{position:absolute;left:12px;top:calc(12px + var(--st));width:min(calc(100% - var(--mp) - 36px),240px)}#hud #tl #quest{margin:0}#gl{margin:6px 0 0 4px}#stage{--mp:clamp(112px,31vw,156px)}#map{width:var(--mp);height:var(--mp)}#tr{gap:7px}#tr .sm{width:44px;height:44px}
-.act{width:var(--w);height:var(--w);right:var(--x);bottom:calc(var(--y) + var(--sb))}#bS0{--w:86px;--x:12px;--y:22px}#bS1{--w:74px;--x:20px;--y:118px}#bPot{--w:54px;--x:108px;--y:24px}
+.act{width:var(--w);height:var(--w);right:var(--x);bottom:calc(var(--y) + var(--sb))}#bDo{--w:86px;--x:31px;--y:63px}#bS0{--w:78px;--x:128px;--y:101px}#bS1{--w:74px;--x:56px;--y:170px}#bPot{--w:56px;--x:153px;--y:203px}
 .sq,#bPot{border-radius:0;border:10px solid;border-image:var(--fr) 6 fill;background:#0b0c0e;background-clip:padding-box;box-shadow:none;image-rendering:pixelated;overflow:visible}#bPot::before{display:none}#bPot img{inset:-4px;width:calc(100% + 8px)}#bPot u{inset:-3px;border-radius:0;clip-path:none}#bPot b{left:auto;right:-7px;bottom:-9px;font-size:19px}
 #dock{position:absolute;left:12px;bottom:calc(24px + var(--sb));display:flex;gap:9px}#dock[hidden]{display:none}.sq{position:relative;width:54px;height:54px;padding:0}.sq img,.sq canvas{position:absolute;inset:-3px;width:40px;height:40px}#face{background:radial-gradient(circle at 60% 40%,#4a1a22,#0d0b10)}
 #lvl{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);min-width:22px;padding:0 4px;background:#0b0a0c;border:1px solid #8a6c46;font:800 13px/16px var(--tx);color:#e8cf96}
@@ -156,6 +156,22 @@ input{background:#0b0c10;border-color:#4a3c2c}.tabs i,.sm i{border-radius:0;back
 .chg{padding:7px 12px;font-size:18px}.chg b{display:inline-block;min-width:2.6em;text-align:right}.fv{position:absolute;right:4px;bottom:4px;width:9px;height:11px;background:#ffdc78;clip-path:polygon(0 0,100% 0,100% 100%,50% 68%,0 100%)}.row .kept{border-color:#ffdc78;color:#ffdc78}.mini{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:132px;overflow-y:auto}.mini img{width:40px;background:#141318;border:2px solid #3a3228}.cost.mid{justify-content:center}
 #stage .rec .inf{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:0;margin:0;min-width:0;background:none;border:0;box-shadow:none;color:inherit}.rec:has(.inf){grid-template-columns:minmax(0,1fr) auto}.inf b,.inf small{display:block}#stage #tip .seg button{min-height:44px}
 @media(prefers-reduced-motion:reduce){.act.rdy,.go::before,#zone,#toasts div,#hud #chip{animation:none}#toasts div,#zone{opacity:1}}
+/* left hand: the powers on one side, bag and hero on the other */
+#stage.left .act{right:auto;left:var(--x)}#stage.left #dock{left:auto;right:12px;flex-direction:row-reverse}#stage.left #got{left:auto;right:12px;justify-items:end}#stage.left #hud #chip{left:auto;right:0}#stage.left #hud #chip.r{left:auto!important;right:63px}.act.aim{filter:brightness(1.5)}.act{touch-action:none}
+@media(max-width:374px){#bDo{--w:78px;--x:18px;--y:54px}#bS0{--w:70px;--x:106px;--y:88px}#bS1{--w:66px;--x:36px;--y:148px}#bPot{--w:52px;--x:128px;--y:176px}#hud #chip{white-space:normal;max-width:126px;text-align:left}#hud #chip.r{left:0!important}#stage.left #hud #chip.r{right:0}}
+@media(max-height:700px){.gear.fg{grid-template-columns:44px minmax(0,1fr) 44px}.fg small{display:none}.fg #dollbox canvas{height:170px}.anv canvas{width:min(100%,230px)}#zone{top:53%}}
+/* four pages */
+.tb4{gap:4px}.tb4 button{padding:4px 2px;font-size:clamp(15px,4.6vw,19px)}
+/* the tree */
+.tp{font-size:19px}#tree{position:relative;height:min(62dvh,560px);min-height:430px;margin:0 2px;background:#0e1014d9;box-shadow:0 0 0 2px #2c261f}#tree svg{position:absolute;inset:0;width:100%;height:100%}#tree path{stroke:#3a342c;stroke-width:3;vector-effect:non-scaling-stroke}#tree path.can{stroke:#8a6c46}#tree path.on{stroke:#e8b958;stroke-width:5}
+.tn{position:absolute;width:92px;margin:-29px 0 0 -46px;padding:0;border:0;background:none;display:grid;justify-items:center;color:#8f8a7c;line-height:.95}.tn img{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px #08080c,0 0 0 5px #3a342c;filter:grayscale(1) brightness(.5)}.tn.pw img{width:64px;height:64px}.tn.pw{margin-top:-35px}.tn span{margin-top:7px;padding:0 3px;background:#0b0c10d9;font-size:15px;text-align:center}.tn b{position:absolute;top:15px;font-size:19px;color:#fff0d0;text-shadow:2px 0 var(--sh),-2px 0 var(--sh),0 2px var(--sh),0 -2px var(--sh)}.tn.pw b{top:21px}
+.tn.can{color:#e8dcc0}.tn.can img{filter:none;box-shadow:0 0 0 3px #08080c,0 0 0 5px #8a6c46;animation:cn 1.4s steps(2,jump-none) infinite}@keyframes cn{to{box-shadow:0 0 0 3px #08080c,0 0 0 6px #ffdc78}}.tn.on{color:#ffdc78}.tn.on img{filter:none;box-shadow:0 0 0 3px #08080c,0 0 0 6px #e8b958}.pwr .hd img{width:64px;border-radius:50%}.pwr{--r:#e8b958}.pwr p{margin-top:4px}
+/* the forge */
+.fgp{display:none}#panel:has(.fgp) .foot{background:#0b0c0e!important;box-shadow:0 0 0 2px #2c261f;padding-top:9px;margin-inline:-8px;padding-inline:8px}.gear.fg{grid-template-columns:54px minmax(0,1fr) 54px}.fg>div:not(#dollbox){gap:4px}.fg small{font-size:12px}#panel:has(.fgp) .card .base b{font-size:20px}#panel:has(.fgp){gap:8px}.fg .it{padding:2px}.fg .it.sel{outline:3px solid #ffdc78;outline-offset:0;z-index:1}.fg #dollbox canvas{width:auto;height:min(270px,32dvh)}.ings{display:grid;grid-template-columns:1fr 1fr;gap:7px}#stage .ing{display:grid;grid-template-columns:36px minmax(0,1fr);gap:7px;align-items:center;min-height:56px;padding:4px 7px 5px;text-align:left;line-height:1;background:#171a1f;border:2px solid #4a3c2c;color:#e8dcc0;box-shadow:inset 0 -3px #0c0e11}.ing img{width:36px}.ing b,.ing small{display:block}.ing b{font-size:18px}.ing small{margin-top:3px;font-size:15px;color:#b0aa98}#stage .ing.on{border-color:#ffdc78;background:#3a1a20}#stage .ing.cur{opacity:1;border-color:#5a7a4a}.ing.cur small{color:#9fd07a}
+.hrt,.inb{display:flex;align-items:center;gap:4px}.hrt{color:#ffc890}.hrt img{width:22px;height:22px;margin:-2px 0}.inb{color:#b0aa98}.mks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#stage .mks .it{aspect-ratio:auto;display:grid;justify-items:center;align-content:start;padding:5px 3px 6px;color:#e8dcc0;font-size:15px;line-height:1;--r:#6a5a48}.mks .it img{width:min(100%,64px)}.mks .it.sel{outline:3px solid #ffdc78}.cost.mid,.mid>.cost{justify-content:center}.mats small{display:block;color:#b0aa98;font-size:15px;line-height:1}
+.anv{display:grid;place-items:center;background:#0c0d11;box-shadow:inset 0 0 0 2px #2c261f;cursor:pointer}.anv canvas{width:min(100%,330px);image-rendering:pixelated}.rev{display:grid;gap:4px;min-height:9.5em;align-content:start}.rev>div{opacity:0}.rev>.in{opacity:1;animation:rv .22s steps(3)}@keyframes rv{from{transform:translateY(7px);opacity:0}}.rev b{font-size:24px;line-height:1}.rev small{display:block;color:#b0aa98}.rev .nu{color:#7fe8a8}.rev p img{width:22px;height:22px;vertical-align:-5px;margin-right:4px}.rev .base b{color:#fff}
+.fnd{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:center}.fnd img{width:26px;height:26px;vertical-align:-7px}
+@media(prefers-reduced-motion:reduce){.tn.can img,.rev>.in{animation:none}}
 </style></head><body>
 <div id="stage">
 <div id="game"></div><div id="labs"></div><div id="touch"><div id="joy" hidden><div id="nub"></div></div></div>
@@ -164,16 +180,16 @@ input{background:#0b0c10;border-color:#4a3c2c}.tabs i,.sm i{border-radius:0;back
 <div id="tr"><button id="map"><canvas width="220" height="220"></canvas></button><button id="bMenu" class="sm"></button><button id="bHome" class="sm"></button></div>
 <div id="boss" hidden><span id="bossn"></span><div><i id="bossb"></i></div></div>
 <div id="got"></div><div id="chan" hidden><i></i></div><button id="tag" hidden></button>
-<button id="bPot" class="act"></button><button id="bS0" class="act"></button><button id="bS1" class="act"></button>
+<button id="bPot" class="act"></button><button id="bS0" class="act"></button><button id="bS1" class="act"></button><button id="bDo" class="act"></button>
 <div id="dock" hidden><button id="chip" hidden></button><button id="bChar" class="sq"><canvas id="face" width="30" height="30"></canvas><b id="lvl">1</b><i id="dotC" hidden></i></button><button id="bBag" class="sq"></button></div><div id="xpb"><i id="xp"></i></div>
 </div>
 <div id="nosave" role="alert" hidden></div><div id="zone" hidden></div><div id="toasts"></div>
 <canvas id="poster" hidden></canvas><canvas id="back" hidden></canvas><div id="panel" hidden></div><div id="tip" hidden></div><div id="say" hidden role="dialog"></div>
 <div id="story" hidden></div><div id="flash" hidden></div><div id="fade"></div><div id="turn"><p></p></div><div id="load">Vatra Stinsă</div>
 </div>
-<script src="phaser.min.js"></script><script src="art.js"></script><script src="sprites.js"></script><script src="retro.js"></script><script src="hero.js"></script><script src="npc.js"></script><script src="portraits.js"></script><script src="foes.js"></script><script src="data.js"></script><script src="music.js"></script>
-<script src="audio.js"></script><script src="world.js"></script><script src="game.js"></script><script src="life.js"></script><script src="skills.js"></script><script src="props.js"></script><script src="items.js"></script><script src="touch.js"></script>
-<script src="ui.js"></script><script src="map.js"></script>
+<script src="phaser.min.js"></script><script src="art.js"></script><script src="sprites.js"></script><script src="retro.js"></script><script src="hero.js"></script><script src="npc.js"></script><script src="portraits.js"></script><script src="foes.js"></script><script src="bosses.js"></script><script src="data.js"></script><script src="music.js"></script>
+<script src="audio.js"></script><script src="world.js"></script><script src="maps.js"></script><script src="game.js"></script><script src="life.js"></script><script src="skills.js"></script><script src="props.js"></script><script src="items.js"></script><script src="touch.js"></script>
+<script src="ui.js"></script><script src="map.js"></script><script src="tree.js"></script><script src="forge.js"></script>
 <script src="scene.js"></script>
 
 </body></html>

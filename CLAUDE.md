@@ -17,13 +17,20 @@ Shared knowledge about the game, for both developers. `README.md` says how to pl
 
 ## The game
 
-Portrait action RPG for phones: Android first, maybe iOS later; for now a browser prototype. Path of Exile / Diablo feel, gear progression, Romanian mythology, dark fantasy. The first boss (Muma Pădurii) is hard but beatable by skill.
+Portrait action RPG for phones: Android first, maybe iOS later; for now a browser prototype. Path of Exile / Diablo feel, gear progression, Romanian mythology, dark fantasy. Muma Pădurii, the last boss of Chapter 1, is hard but beatable by skill; the two before her are easier.
 
 - The god in the hearth stays **unnamed**.
 - Class names (Voinic, Arcaș, Solomonar) are placeholders.
 - The prologue (burning village) cannot be won: constant waves, the hero does almost no damage, it should feel like being hunted.
-- Enemies drop only gold and crafting materials, never gear. Gear comes from chests and crafting.
-- Ore, wood and herbs cannot be gathered until a villager teaches it.
+- Chapter 1 is three maps, each with its own boss, enemies and one or two things to gather: Moara Strigoilor (Moroiul Morii), Creasta Lupilor (the old werewolf), Codrul Adormit (Muma Pădurii, the chapter's last and hardest). Mechanics come slowly: bolts, then charges, then splitting seeds. After it the maps return as harder nights, nine in all.
+- Each boss keeps a soul; bringing it home brings back Toma, the miner, then the elder. Toma must be home after the first map, so that gear matters early.
+- Pace: levels about 4, 7 and 9 to 10 at the end of the maps, about 50 enemies a map. One point a level, 11 in all.
+- Enemies drop gold, materials and only common (grey) gear; enchanted gear comes from chests and bosses, better gear from the forge. Only pieces the class can wear drop.
+- Armour belongs to the class: mail and plate (Voinic), leather (Arcaș), cloth (Solomonar). Belt, cloak and talisman are shared.
+- No attributes: figures come from level and gear, powers from the tree. The first point goes into the first power; until then it does not exist on the screen. Forgetting is free at the hearth.
+- Forge: a grey piece takes an ingredient as its heart (one sure property, can be changed for ever); what a boss left makes it rare. No tempering, no +1 to +5, no timing game.
+- Wood, ore and herbs cannot be gathered until someone teaches it: Ilie at the mill, the miner on the ridge, Dochia on the ridge.
+- It should be neither too complex nor brainless.
 - All worn gear is visible on the hero.
 
 ## Art
@@ -42,15 +49,15 @@ Portrait action RPG for phones: Android first, maybe iOS later; for now a browse
 
 They are being reworked one at a time, with approval on each. Starting abilities stay **simple**: the effect of a normal attack, not flashy, no fire.
 
-- Hora (Voinic, level 3) is done: the whole body turns 7 times in 2.4 s, pale wind arcs that reach the real hit radius, dust, a small nick on each foe. Rejected on the way: fire ring, red trail, arms circling a still body, hidden weapon.
+- Hora (Voinic, level 4) is done: the whole body turns 7 times in 2.4 s, pale wind arcs that reach the real hit radius, dust, a small nick on each foe. Rejected on the way: fire ring, red trail, arms circling a still body, hidden weapon.
 - Lesson: no limb may vanish behind the body and come back in a loop.
-- Next in line, proposed and not yet approved: Izbitura (strike into the ground, dust, stones, a crack, no fire).
+- Izbitura is a plain strike into the ground: dust, stones, a crack, no fire. The second form of a power may be stronger, the first stays plain.
 
 ## Interface and sound
 
 - Everything goes through `T(ro, en)` or `TT([ro, en])`. The game is fully Romanian or fully English, never mixed: every new text needs both.
 - Nothing may overlap: HUD on HUD, plants on objects. No intrusive pop-ups, level-up included.
-- No attack button: tap to act or attack, double tap to dodge. HP bar and dash pips sit under the hero. The minimap stays big.
+- No attack button: tap to act or attack. The dodge button is the biggest, bottom right; it goes where the thumb steers, else where the hero looks. Double-tap dodge is an option, off by default. Powers: tap to use, hold and drag to aim. HP bar and dash pips sit under the hero. The minimap stays big.
 - Dialogue goes in bubbles over the speaker while the world stays alive. A tap goes on.
 - Music: calm, dark, melodic 8-bit; separate tunes for menu, pause and zones; combat music for the boss only. Separate sliders for music and effects.
 
@@ -60,6 +67,10 @@ They are being reworked one at a time, with approval on each. Starting abilities
 - 1 px = 1 world unit. `KY = .72` squashes the vertical axis.
 - Sprite frames are drawn in code and packed into sheets. Frame names are registered once, so the frame list of a sheet must always be the same.
 - Statements are long and often on one line: never insert a `//` comment in the middle of one, it cuts off the rest.
+- `S.stage` walks through `STAGES`; ask with `past('m2')`, never with a list of stages. `Z.tier` 1 to 9 is a night on a map: `mapOf`, `nightOf`, `mapNow`.
+- `SOON` (`later2`) is a queue run by the simulation, `later` is wall-clock time: things in a fight belong in the first.
+- A save without `r: 2` is from before the three maps and goes through `moveOld`. Raise `r` and add a step there when the shape of a save changes.
+- `UI.x` functions that open a menu are wrapped by the list at the end of `scene.js`: a new menu goes there too.
 - Time-based effects must not depend on frame rate. Check that `GM.pause` stops new logic too.
 - `DEV = 1` in `data.js` shows the test tools; it goes to 0 for release.
 - `link/` builds the password-locked page (branch `gh-pages`). Leave `gh-pages` and `link/salt.bin` alone unless asked.

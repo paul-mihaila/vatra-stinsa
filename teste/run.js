@@ -17,7 +17,7 @@ async function one(file) {
     await g.setViewport({ width: 400, height: 860, hasTouch: true }); await g.goto(GAME); await ready(g); await g.mouse.click(200, 300);
     const ev = f => g.evaluate(f);
     /** a hero with a weapon and a chest piece, standing in the village */
-    const start = async (o = {}) => { await ev(`S = { ...NEW(), lang: 'ro', name: 'Test', cls: '${o.cls || 'voinic'}', stage: '${o.stage || 'hunt'}', lvl: ${o.lvl || 6} }; S.eq = { arma: mkItem('arma', 3, 1) }; S.bag = [mkItem('piept', 3, 1)]; UI.resume()`); await wait(900); if (o.forest) { await ev(`goForest(${o.forest}, 1)`); await wait(1600); } };
+    const start = async (o = {}) => { await ev(`S = { ...NEW(), lang: 'ro', name: 'Test', cls: '${o.cls || 'voinic'}', stage: '${o.stage || 'hunt'}', lvl: ${o.lvl || 6} }; S.tree = { a: 1, b: 1 }; S.know.wood = 1; S.eq = { arma: mkItem('arma', 3, 1) }; S.bag = [mkItem('piept', 3, 1)]; UI.resume()`); await wait(900); if (o.forest) { await ev(`S.maxTier = Math.max(S.maxTier, ${o.forest}); goForest(${o.forest}, 1)`); await wait(1600); } };
     await Promise.race([require(path.join(DIR, file))({ g, ev, wait, ok, start, ready }), wait(120000).then(() => { throw new Error('took more than two minutes'); })]);
   } catch (e) { ok('ran to the end', false, String(e.message).slice(0, 300)); }
   await b.close(); return out;

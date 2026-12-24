@@ -39,6 +39,98 @@ function smith(X, b, w, hm) {
   // the front arm: on the hammer, or tongs at rest
   if (hm) { X.limb(-20, -1, -18.6, -30, 3, 2.8, '#7a5636', 'bark'); px5(X, -27, -11, -13, -1, '#6c7684'); X.ln(-27, -11, -14, -11, '#c0ccd8'); arm(-14, u(-51), -21, u(-41), -18.6, u(-31), 1); } else { X.limb(-17, u(-30), -19 + w * .3, -8, 2.4, 1.8, '#5a626e'); X.limb(-17, u(-30), -15 + w * .3, -8, 2.4, 1.8, '#7a8490'); arm(-14, u(-51), -20, u(-41), -17, u(-31), 1); }
 }
+/* the three who are met on the maps: the woodcutter, the ghost of the miner, the old man of the village */
+function woodman(X,b,w) {
+  const y=-52-Math.round(b), s='#bd8059', c='#657044', l='#baad95', r='#943633', h='#583522', f=ramp6(s);
+  for(const x of [8,-7]) {
+    const t=x>0?farc('#827363'):'#827363';
+    X.limb(x*.65,-26,x,-15,9,7,t,'rag'); X.limb(x,-15,x,-4,7,5,t);
+    for(const j of [-12,-8]) { X.ln(x-3,j,x+2,j+4,'#352126'); X.ln(x+2,j,x-3,j+4,'#a7784e'); }
+    X.limb(x,-3,x+4,-2,5,4,h); X.limb(x+3,-2,x+7,-3,4,1,'#805137'); X.ln(x-2,-1,x+4,0,'#302028');
+  }
+  X.limb(9,y+3,15,-38,7,6,farc(l));
+  X.poly([-10,y+2,-4,y-3,5,y-3,11,y+2,8,-32,10+w,-23,3,-22,2,-26,-1,-22,-10+w,-23,-8,-32],c,{tx:'rag',folds:3});
+  X.poly([-4,y-2,7,y-2,4,-40,2,-36],l); X.ln(1,y+1,3,-41,r);
+  X.poly([-9,-33,9,-33,9,-28,-9,-27],h); X.disc(1,-30,2.4,2,'#ac854b'); X.p(1,-30,h);
+  for(const i of [-7,-4,5,7]) X.p(i,-30,'#bd9461');
+  X.limb(-9,y+3,-13,-38,8,6,l,'rag');
+  // hemp loops
+  for(let i=0;i<3;i++) {
+    const a=-10+i*2.2;
+    for(let j=0;j<48;j++) {
+      const t=j*TAU/48;
+      X.disc(a+3.6*Math.cos(t),y+5+8.5*Math.sin(t),.92,1,j<24?'#a57a48':'#c09660');
+    }
+  }
+  X.limb(-12,y+10,-5,y+11,2,2,h);
+  X.limb(1,y-5,1,y,7,6,farc(s)); X.limb(-4,y-9,-6+w,y+1,5,2,h);
+  X.map(['.hhdddddddd.','.hhssSSSsssd','shhbbbbbSbbb','SshsdeksLdek','sshsSSssLLss','.dhSsssSLSSd','..dsShhhhhh.','..dshHhddhHh','..dhhsmmsdhh','...dsdsSdsd.','....dddddd..'],-4,y-11,{h,H:'#935334',b:'#43262a',k:'#201522',d:f[2],s:f[3],S:f[4],L:f[5],e:'#decab0',m:'#542c28'});
+  X.poly([-7,y-12,-5,y-19,-2,y-20,5,y-19,7,y-12],'#524638');
+  X.limb(-6,y-14,6,y-14,2,2,'#37212a'); X.disc(1,y-12,12,2.3,'#554838');
+  // axe and crossed wrists
+  X.limb(6,-41,20,-3,3,3.6,'#855938','bark');
+  X.poly([15,-8,22,-9,30,-14,33,-8,33,-1,24,-2,17,-2],'#828d99');
+  X.limb(30,-13,33,-8,1,2,'#bfcbcb'); X.ln(33,-8,32,-2,'#b3bec6');
+  X.limb(15,-38,7,-41,6,4,farc(l)); X.disc(6,-41,3,2.6,s); X.ln(4,-40,7,-40,f[2]); X.limb(4,-42,6,-43,1,1,f[4]);
+  X.limb(-13,-38,-5,-36,6,5,l); X.limb(-5,-36,3,-37,5,4,s);
+  for(const x of [-9,-7]) X.ln(x,-39,x-1,-35,r);
+  X.disc(4,-37,3.5,2.6,s); X.ln(5,-38,7,-38,f[2]); X.ln(5,-36,7,-36,f[2]);
+}
+
+function miner(X,b,w) {
+  const y=-49-Math.round(b), c='#536884', d='#374967', s='#93bdc2', a='#71959e', f=ramp6(s);
+  for(const x of [7,-7]) {
+    X.poly([x-6,-27,x+5,-26,x+5,-14,x+2+w,-9,x+5+w,-5,x,-8,x-2,-4,x-11+w,x>0?-4:-1,x-4,-9,x-8,-7,x-5,-15],x>0?d:c,{folds:3,fall:1.6});
+    X.limb(x-4,-15,x-6+w,-9,2,1,a); X.limb(x-4,-6,x-10+w,-3,2,1,c); X.ln(x-10+w,-3,x-13+w,-4,c);
+  }
+  X.limb(12,y+4,18,-34,9,7,d); X.limb(18,-34,15,-25,7,5,d); X.disc(15,-24,3,4,a);
+  X.poly([-13,-26,-16,y+5,-12,y,0,y-4,13,y+1,15,y+8,12,-26],c,{folds:4,tx:'rag'});
+  X.poly([-10,y+6,10,y+6,12+w,-18,6,-16,-10+w,-17],d,{fall:.7});
+  X.limb(-12,-29,12,-29,4,4,'#293551'); X.disc(2,-29,2.6,2,a);
+  X.ln(-9,-25,-8+w,-19,a); X.ln(-8,-18,4+w,-17,'#536782');
+  // belt lamp
+  X.map(['...M...','..M.M..','.M...M.','MMmmmMM','.d.t.d.','.d.Ttd.','.dtTTd.','Mmmmmmm','.MdddM.'],6,-29,{M:a,m:c,d:'#233047',t:'#82dedb',T:'#dafff2'});
+  // pick balanced across near shoulder
+  X.limb(-26,y-11,19,y+10,3,3,d);
+  X.poly([-15,y-21,-22,y-18,-26,y-14,-29,y-9,-30,y+3,-27,y-5,-23,y-11,-20,y-16],a);
+  X.ln(-26,y-14,-21,y-18,'#afcace');
+  X.poly([-12,y+3,-9,y-9,-4,y-15,-7,y-22,3,y-17,9,y-10,11,y+4,5,y+8],c);
+  X.disc(3,y-5,7.5,8,d);
+  X.poly([-3,y-4,9,y-3,9,y+5,5+w,y+14,3+w,y+11,1,y+13,-3,y+5],a,{folds:4});
+  X.map(['..sSSSSss..','.sSSLLSSss.','.sHHHSSHHs.','sSdddsLdddS','ssdkesLdkes','.sdssSLsss.','.SSssSLLsS.','.saaHHHHaa.','.aHHaddaaH.','..aassssaa.'],-2,y-11,{s:f[3],S:f[4],L:'#c9ece4',H:'#b7d8d6',d:f[2],k:'#1b263b',e:'#aed6d4',a});
+  X.limb(0,y,2+w,y+8,1.6,1,'#93b7bc');
+  X.limb(-12,y+5,-18,y+17,10,7,c,'rag'); X.limb(-14,y-5,-3,y,3.2,3,d);
+  X.limb(-18,y+17,-10,y-1,8,5,c); X.limb(-12,y+2,-11,y,6,6,d); X.disc(-10,y-3,3.5,4,s);
+  for(let j=0;j<3;j++) X.ln(-11,y-5+j*2,-8,y-4+j*2,f[2]);
+}
+
+function elder(X,b,w) {
+  const y=-54-Math.round(b), l='#cbb998', h='#d6d3cb', r='#943333', d='#624438', s='#bb896d', f=ramp6(s), a=19+w*.5;
+  for(const x of [6,-6]) { X.limb(x,-20,x,-3,7,5,'#524759'); X.limb(x,-3,x+4,-2,6,4,'#52372d'); }
+  X.limb(8,y+5,12,-37,7,6,farc(l)); X.limb(12,-37,a,-42,6,4,l);
+  X.limb(20,-1,a,-53,2.6,2.4,'#90603b'); X.disc(a,-53,1.6,2,'#af8050');
+  X.disc(a,-42,2.6,3,s); X.ln(a,-42,a+2,-42,f[2]);
+  X.poly([-9,y+3,2,y-2,9,y+3,8,-32,10,-16,-8,-16],h,{folds:4});
+  X.poly([-9,-35,9,-36,9,-29,-9,-28],r); X.ln(-5,-33,7,-34,'#d57b51');
+  X.limb(5,-30,6+w,-20,3,3,r);
+  for(const k of [1,-1]) {
+    const x=2+k*4, t=x+k*1+w;
+    X.poly([2,y-3,2+k*10,y+3,1+k*10,-34,1+k*14+w,-10,t,-10,x,-34,x,y+9],k>0?'#b9a588':l,{folds:1,tx:'rag',hem:3,hc:d});
+    X.limb(x,y+8,x,-34,2,2,d); X.limb(x,-34,t,-12,2,2,d);
+    for(let i=0;i<8;i++) {
+      const u=x+Math.max(0,i-2)*(t-x)/5, v=-44+i*4;
+      X.p(u,v,'#e1ab6b'); X.p(u+k,v+1,r); X.p(u+2*k,v+2,r); X.p(u+k,v+3,r);
+    }
+    for(let i=2;i<7;i+=2) X.p(t+k*i,-12,'#d7ad71');
+  }
+  X.limb(-8,y+5,-13,-37,8,6,l,'rag'); X.limb(-13,-37,-10,-25,7,5,l);
+  X.limb(-12,-30,-11,-29,6,6,r); X.limb(-11,-28,-10,-25,6,5,d); X.disc(-9,-22,2.4,3.6,s);
+  X.poly([-5,y-12,7,y-12,10+w,y+6,6,y+3,2,y,-5,y+6,-9+w,y+5],h,{folds:5});
+  X.map(['.ssSSSSsss.','.sSssssSSs.','sSSSSLLSSss','sHHHHsSHHHs','ssdekSLdeks','sSsssSLsss.','.sSsdsLLSs.','.dsSSsssds.','..dhhHHhhd.','..dsdmmssd.','...dsSSsd..','....dsdd...'],-3,y-12,{s:f[3],S:f[4],L:f[5],d:f[2],k:'#241a22',e:'#d6c7ad',H:'#f0e9d8',h,m:'#744137'});
+  X.limb(4,y-4,0,y-3,2.5,2,h); X.limb(0,y-3,-2+w,y+4,2.5,1,h); X.limb(5,y-4,8,y-2,2,2,h); X.limb(8,y-2,9+w,y+3,2,1,h);
+  X.poly([-6,y-12,-7,y-21,-4,y-24,4,y-25,7,y-22,7,y-12,1,y-13],'#383440',{tx:'fur'});
+  X.limb(-5,y-12,6,y-13,3,2,'#282330','fur');
+}
 const px5 = (X, x0, y0, x1, y1, c) => { const R = ramp6(c); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) X.p(x, y, R[idx6(3.6 - (x - x0) / (x1 - x0) * 1.6 - (y - y0) / (y1 - y0) * 1.2 + (hsh(x, y) < .12 ? -.8 : 0))]); };
 /* the neighbours: each a different age, build and dress */
 const FOLK = [
@@ -46,7 +138,7 @@ const FOLK = [
   { sex: 'm', skin: 0, hair: 1, hairc2: '#7a4426', linen: '#8a7c68', g: { brau: { st: 1, c: 1 } } }, { sex: 'f', skin: 0, hair: 1, hairc2: '#d8d4d8', scarf: '#5a4a3a', apron: '#38343e', linen: '#9a917e' }, { sex: 'm', skin: 2, hair: 3, hairc: 0, beard: 1, linen: '#a89a7c', g: { mantie: { st: 1, c: 1 } } }
 ].map(f => ({ g: {}, ...f }));
 function bakeFolk(scene) {
-  const O = []; for (let i = 0; i < BREATH; i++) { const a = i / BREATH * TAU, b = (1 - Math.cos(a)) / 2, w = Math.sin(a - .9) * 1.4; for (const [n, f, box] of [['b', X => crone(X, b, w), [76, 78, 36, 72]], ['s', X => smith(X, b, w, 0), [84, 92, 42, 86]], ['S', X => smith(X, b, w, 1), [84, 92, 42, 86]]]) { const X = new Fx(...box); f(X); O.push({ n: n + 'i' + i, px: X.outline() }); } }
+  const O = []; for (let i = 0; i < BREATH; i++) { const a = i / BREATH * TAU, b = (1 - Math.cos(a)) / 2, w = Math.sin(a - .9) * 1.4; for (const [n, f, box] of [['b', X => crone(X, b, w), [76, 78, 36, 72]], ['s', X => smith(X, b, w, 0), [84, 92, 42, 86]], ['S', X => smith(X, b, w, 1), [84, 92, 42, 86]], ['P', X => woodman(X, b, w), [84, 92, 42, 86]], ['M', X => miner(X, b, w), [84, 92, 42, 86]], ['E', X => elder(X, b, w), [84, 92, 42, 86]]]) { const X = new Fx(...box); f(X); O.push({ n: n + 'i' + i, px: X.outline() }); } }
   FOLK.forEach((L, j) => { for (let i = 0; i < WALK; i++) O.push({ n: 'v' + j + 'w' + i, px: heroPx(L, hFlee(i), [90, 100, 45, 90]) }); for (const k of [3, 6]) O.push({ n: 'v' + j + 'd' + k, px: fallen(L, FALL[k]) }); });
   packPx(scene, 'folk', O);
 }
