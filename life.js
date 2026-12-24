@@ -28,7 +28,7 @@ function updLife(dt) {
   // far voices
   if (Z.id === 'codru' && !sealed) { let n = 0; for (const e of E) if (!e.dead && e.st !== 'sleep' && dist(e, H) < 480) n += e.elite ? 2 : 1; const q = H.dead ? 0 : Math.min(1, (n ? .16 + n * .11 : 0) + (n && H.hp < ST.mhp * .35 ? .25 : 0)); GM.hs = (GM.hs || 0) + (q - (GM.hs || 0)) * Math.min(1, dt * (q > (GM.hs || 0) ? 2.6 : .35)); } // how much of the forest is awake: far voices keep quiet in a fight
   GM.farT = (GM.farT || 5) - dt; if (GM.farT <= 0) { const calm = (GM.hs || 0) < .3; GM.farT = calm ? rf(5, 12) : rf(10, 18); const g = R() * TAU, r = rf(150, 260), at = { x: H.x + Math.cos(g) * r, y: H.y + Math.sin(g) * r }, deep = wood && H.y < Z.H * .5; if (!H.dead && !sealed) { let k; do k = pick(wood ? deep ? ['geamat', 'tipat', 'plans', 'ras', 'pasi', 'lant', 'gafait', 'trosc', 'whisper'] : ['owl', 'wolf', 'trosc', 'pasi', 'plans', 'geamat', 'creak', 'whisper', 'gafait'] : ['creak', 'caw2', 'whisper', 'clopot', 'plans', 'lant', 'geamat', 'owl']); while (k === GM.farK); GM.farK = k; AU.p(k, at); } }
-  if (wood && !sealed && !H.dead) { const k = dist(H, { x: Z.dochia[0], y: Z.dochia[1] }) < 250 ? 'hut' : H.y < Z.gateY + 430 ? 'prag' : H.y < Z.H * .52 ? 'adanc' : 'codru'; if (k !== GM.zk) { GM.zk = k; GM.zt = 1.6; } else if (GM.zt > 0 && (GM.zt -= dt) <= 0) AU.zone(k); }
+  if (wood && !sealed && !H.dead) { const k = Z.m === 1 && dist(H, { x: Z.hut[0], y: Z.hut[1] }) < 250 ? 'hut' : H.y < Z.gateY + 430 ? 'prag' : H.y < Z.H * .52 ? 'adanc' : 'codru'; if (k !== GM.zk) { GM.zk = k; GM.zt = 1.6; } else if (GM.zt > 0 && (GM.zt -= dt) <= 0) AU.zone(k); }
 }
 GM.shk = new Set();
 /** eyes open while the hero is a little way off, follow, and are gone when looked for */
@@ -47,11 +47,13 @@ function idleFoe(e, dt) {
 }
 
 /* ------------------------------------------------ where to go next */
-function hamSpots() { const M = []; if (S.stage !== 'hammer' || Z.id !== 'codru') return M; if (!S.ham[0]) M.push(Z.nodes.find(n => n.k === 'ham0')); if (!S.ham[1]) M.push(E.find(e => e.ham) || D.find(d => d.q === 2)); if (!S.ham[2]) M.push(Z.nodes.find(n => n.k === 'ham2' && !n.gone) || D.find(d => d.q === 3)); return M.filter(Boolean); }
+/** the lost pieces of Toma's hammer that lie on this map; they are only pointed out once he has asked for them */
+function hamSpots() { const M = []; if (Z.id !== 'codru' || !past('m2')) return M; for (const [i, f] of [() => Z.nodes.find(n => n.k === 'ham0' && !n.gone), () => E.find(e => e.ham) || D.find(d => d.q === 2), () => Z.nodes.find(n => n.k === 'ham2' && !n.gone) || D.find(d => d.q === 3)].entries()) if (!S.ham[i]) M.push(f()); return M.filter(Boolean); }
 function objective() {
-  const s = S.stage, nd = k => Z.nodes.find(n => n.k === k && !n.gone), home = () => nd('portal') || nd('iesire');
-  if (Z.id === 'prolog') return dir && !dir.armed ? nd('par') : null; if (Z.id === 'sat') { if (s === 'ghost') return { x: Z.hearth[0], y: Z.hearth[1] }; if (s === 'soul' || s === 'hammer' && S.ham.every(Boolean)) return { x: Z.forge[0], y: Z.forge[1] }; return { x: Z.W / 2, y: 215 }; }
-  if (s === 'soul') return home(); if (s === 'hammer') { const M = hamSpots(); return M.length ? M.sort((a, b) => dist(a, H) - dist(b, H))[0] : home(); } return nd('suflet') || (E.some(e => e.boss && !e.dead) ? { x: Z.boss[0], y: Z.boss[1] } : home());
+  const s = S.stage, nd = k => Z.nodes.find(n => n.k === k && !n.gone), home = () => nd('portal') || nd('iesire'), at = (x, y) => ({ x, y });
+  if (Z.id === 'prolog') return dir && !dir.armed ? nd('par') : null; if (Z.id === 'sat') { if (s === 'ghost' || s === 'soul2' || s === 'soul3') return at(...Z.hearth); if (s === 'soul' || past('m2') && S.ham.every(Boolean) && !S.seen.ham) return at(...Z.forge); return at(Z.W / 2, 215); }
+  if (SOULS[s]) return home(); const q = Z.folk.find(q => q.k === 'ilie' && !S.know.wood || q.k === 'baies' && !S.know.min); if (q && S.stage === mapNow().st && H.y > Z.H - 700) return q; // whoever can teach something stands near the gate: they come first
+  return nd('suflet') || (E.some(e => e.boss && !e.dead) ? at(...Z.boss) : hamSpots()[0] || home());
 }
 /** walking distances from a goal over the whole zone, kept until the goal or the ground changes */
 function wayField(t) { const W = Z.w, c = Math.floor(t.y / C) * W + Math.floor(t.x / C), n = navOf(Z); if (GM.wf && GM.wf.c === c && GM.wf.n === n) return GM.wf.d; const d = new Int16Array(Z.g.length).fill(-1), q = [c]; d[c] = 0; for (let i = 0; i < q.length; i++) { const a = q[i]; for (const b of [a - 1, a + 1, a - W, a + W]) if (d[b] < 0 && (d[a] < 3 ? !(n[b] & 1) : navOk(n, W, a, b))) { d[b] = d[a] + 1; q.push(b); } } GM.wf = { c, n, d }; return d; }

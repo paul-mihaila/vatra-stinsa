@@ -47,4 +47,4 @@ const SCENE = (() => {
   return { show, hide, LIST };
 })();
 /* which picture stands behind which menu */
-for (const [k, s] of Object.entries({ menu: 'road', test: 'road', road: 'road', gate: 'road', bag: 'camp', char: 'camp', mats: 'camp', bigmap: 'camp', journal: 'camp', forge: 'forge', hearth: 'square', creator: 'square', classes: 'square', death: 'death' })) { const f = UI[k]; if (f) UI[k] = function (...a) { this.scn = s; return f.apply(this, a); }; else console.warn('no menu ' + k); }
+for (const [k, s] of Object.entries({ menu: 'road', test: 'road', road: 'road', gate: 'road', bag: 'camp', char: 'camp', tree: 'camp', mats: 'camp', bigmap: 'camp', journal: 'camp', forge: 'forge', hearth: 'square', creator: 'square', classes: 'square', death: 'death' })) { const f = UI[k]; if (f) UI[k] = function (...a) { this.scn = s; return f.apply(this, a); }; else console.warn('no menu ' + k); }

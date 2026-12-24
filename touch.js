@@ -3,7 +3,7 @@
    Also what hangs on figures instead of the screen's edge: the hero's life, the ring under the chosen foe, the tag over a thing in reach. */
 const TAP = { ms: 260, slop: 14, gap: 300, near: 110 };
 /** how tall and how wide a thing is to a finger */
-const SIZES = { troita: [30, 92], cufar: [30, 44], iesire: [80, 110], portal: [70, 100], lemn: [34, 60], gate: [80, 120], hearth: [56, 70], smith: [70, 100], soul: [70, 100], doch: [34, 78] }, sizeOf = q => SIZES[q.f || q.n.k] || [28, 40];
+const SIZES = { troita: [30, 92], cufar: [30, 44], iesire: [80, 110], portal: [70, 100], lemn: [34, 60], gate: [80, 120], hearth: [56, 70], smith: [70, 100], soul: [70, 100], doch: [34, 78], ilie: [34, 84], baies: [34, 84], mos: [34, 84], moara: [60, 90] }, sizeOf = q => SIZES[q.f || q.n.k] || [28, 40];
 /** what a finger at this place on the ground picture means: a foe first, then a thing */
 function pickAt(x, y) {
   let b = null, bd = 1e9; if (!H.ghost) for (const e of E) { if (e.dead || !e.s || e.hidden || e.boss && e.st === 'sleep') continue; const h = e.d.h * e.sc, dx = Math.abs(x - e.x); if (dx < e.r + 18 && y > e.y - h - 12 && y < e.y + 18) { const d = dx + Math.abs(y - e.y + h / 2) * .5; if (d < bd) { bd = d; b = { e }; } } } if (b) return b;
@@ -12,7 +12,7 @@ function pickAt(x, y) {
 function tapAt(cx, cy) {
   if (!H || H.dead || GM.pause || H.lying) return 0; const r = $('stage').getBoundingClientRect(), k = GM.px, p = pickAt((cx - r.left) / k + sc.x0, (cy - r.top) / k + sc.y0); clearTimeout(GM.tapT); if (!p) return 0;
   if (p.e) { GM.target = p.e; GM.goal = { e: p.e }; AU.p('tap'); return 1; }
-  GM.tapT = setTimeout(() => { if (GM.pause || !H || H.dead) return; ringFx(p.q.x, p.q.y, 34, 0xe8cf96, .3); GM.goal = { q: p.q, id: p.q.n || p.q.f }; }, TAP.gap + 20); // wait: it may be the first half of a dash
+  GM.tapT = setTimeout(() => { if (GM.pause || !H || H.dead) return; ringFx(p.q.x, p.q.y, 34, 0xe8cf96, .3); GM.goal = { q: p.q, id: p.q.n || p.q.f }; }, S.dbl ? TAP.gap + 20 : 0); // with the double tap switched on, wait: it may be the first half of a dash
   return 1;
 }
 /** which way the hero walks on their own to what was tapped */
@@ -30,7 +30,7 @@ function updTouch() {
   GM.hpk = GM.hpk === undefined || GM.hpk < k ? k : GM.hpk + (k - GM.hpk) * .07; for (const s of b) s.setVisible(on); if (on) { const bar = (s, q, W, Y, h, c) => sz(s.setPosition(x - w / 2 + W * q / 2, Y).setTint(c), Math.max(.01, W * q) / 7, h / 7); sz(b[0].setPosition(x, y - 1).setTint(0x08080a), (w + 4) / 7, 9 / 7); bar(b[1], GM.hpk, w, y - 1, 5, 0xe8cf96); bar(b[2], k, w, y - 1, 5, low ? 0xf07830 : 0xe0403a); }
   const N = on ? ST.dash : 0, q = GM.pips || (GM.pips = []); while (q.length < N * 2) q.push(spr('px', 0, 0, DEEP + 24 + q.length % 2)); for (let i = 0; i < q.length / 2; i++) { const a = q[i * 2], c = q[i * 2 + 1], X = x - (N - 1) * 5 + i * 10, k = clamp(H.dn - i, 0, 1); a.setVisible(i < N); c.setVisible(i < N); if (i >= N) continue; sz(a.setPosition(X, y + 5).setTint(0x08080a), 10 / 7, 5 / 7); sz(c.setPosition(X, y + 5).setTint(k < .5 ? 0x322e26 : k < 1 ? 0x6a6248 : 0xffe9a0), 6 / 7, 2 / 7); } // one small dash for every roll in hand
   const m = GM.tm || (GM.tm = flat(spr('zona', 0, 0, FLOOR + 6), .3)), e = GM.target; if (e && (e.dead || e.hidden || !e.s || dist(e, H) > 460)) GM.target = GM.goal && GM.goal.e ? (GM.goal = null) : null; m.setVisible(!!GM.target && !GM.talk); if (GM.target) flat(m.setPosition(e.x, e.y).setTint(0xe0403a).setAlpha(.75 + .2 * Math.sin(GM.t * 7)), (e.r + 9) / 60);
-  const t = $('tag'), a = GM.near; if (t.hidden || !a) return; const st = $('stage'), z = GM.px, W = t.offsetWidth, h = t.offsetHeight, under = H.y < a.y - 12 && Math.abs(H.x - a.x) < 60, ty = under ? (a.y + 34 - sc.y0) * z : (a.y - sizeOf(a)[1] - 8 - sc.y0) * z - h; t.style.transform = `translate(${Math.round(clamp((a.x - sc.x0) * z - W / 2, 10, st.clientWidth - W - 10))}px,${Math.round(clamp(ty, 118, st.clientHeight - 220 - h))}px)`;
+  const t = $('tag'), a = GM.near; if (t.hidden || !a) return; const st = $('stage'), z = GM.px, W = t.offsetWidth, h = t.offsetHeight, under = H.y < a.y - 12 && Math.abs(H.x - a.x) < 60, ty = under ? (a.y + 34 - sc.y0) * z : (a.y - sizeOf(a)[1] - 8 - sc.y0) * z - h; t.style.transform = `translate(${Math.round(clamp((a.x - sc.x0) * z - W / 2, 10, st.clientWidth - W - 10))}px,${Math.round(clamp(ty, 118, st.clientHeight - (st.clientWidth < 380 ? 250 : 268) - h))}px)`;
 }
 /* ------------------------------------------------ fingers */
 let dropTouch = () => { };
@@ -40,10 +40,10 @@ function touchInput() {
   const up = e => { const p = PT.get(e.pointerId); PT.delete(e.pointerId); if (e.pointerId === id) { id = null; IN.x = IN.y = 0; J.hidden = true; } if (!p || e.type !== 'pointerup' || p.moved || p.dash || e.timeStamp - p.t > TAP.ms) return; last = tapAt(p.x, p.y) && id !== null ? null : { t: e.timeStamp, x: p.x, y: p.y }; }; // a second finger that picks out foes while the first one walks is not asking for a dash
   el.addEventListener('pointerdown', e => {
     AU.start(); if (GM.pause) return; const p = { x: e.clientX, y: e.clientY, t: e.timeStamp }; PT.set(e.pointerId, p); try { el.setPointerCapture(e.pointerId); } catch (x) { }
-    if (last && e.timeStamp - last.t < TAP.gap && Math.hypot(p.x - last.x, p.y - last.y) < TAP.near) { last = null; p.dash = 1; clearTimeout(GM.tapT); GM.goal = null; dodge(); } // at the second touch, not when it ends
+    if (S.dbl && last && e.timeStamp - last.t < TAP.gap && Math.hypot(p.x - last.x, p.y - last.y) < TAP.near) { last = null; p.dash = 1; clearTimeout(GM.tapT); GM.goal = null; dodge(); } // at the second touch, not when it ends
     if (id !== null) return; id = e.pointerId; ox = p.x; oy = p.y; const r = $('stage').getBoundingClientRect(); J.style.left = ox - r.left + 'px'; J.style.top = oy - r.top + 'px'; $('nub').style.transform = '';
   });
   /** forget every finger: the phone took the screen away, or a menu covers it */
-  dropTouch = () => { id = last = null; PT.clear(); IN.x = IN.y = 0; IN.atk = 0; IN.keys = {}; J.hidden = true; clearTimeout(GM.tapT); };
+  dropTouch = () => { id = last = null; GM.aim = null; for (const f of GM.offAim || []) f(); PT.clear(); IN.x = IN.y = 0; IN.atk = 0; IN.keys = {}; J.hidden = true; clearTimeout(GM.tapT); };
   el.addEventListener('pointermove', mv); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, up);
 }
