@@ -17,7 +17,8 @@ function recalc() {
 const dpsNow = () => ((ST.w[0] + ST.w[1]) / 2 * (1 + ST.dmg / 100) + ST.fire) * ST.aps * (1 + ST.crit / 100 * ST.cdmg / 100);
 const look = () => ({ sex: S.sex, skin: S.skin, hair: S.hair, hairc: S.hairc, beard: S.beard, g: S.eq });
 function dressed() { recalc(); if (sc) { bakeHero(sc, look()); if (H && H.s) setD(H.s, 'hi0', H.fd); if (typeof UI !== 'undefined') UI.face(); } save(); }
-const potMax = () => 3 + (S.potUp || 0);
+/** skins of living water: none until Dochia gives them, together with her sickle */
+const potMax = () => S.know.herb ? Math.min(5, 2 + (S.potUp || 0)) : 0;
 
 /** names stay crisp: they are page text laid over the coarse picture */
 class Label { constructor(t, col, cls) { const e = this.e = document.createElement('div'); e.textContent = t; e.style.color = col; e.className = cls; document.getElementById('labs').append(e); Label.all.add(this); } setPosition(x, y) { this.x = x; this.y = y; return this; } destroy() { this.e.remove(); Label.all.delete(this); } }
@@ -51,7 +52,7 @@ function clearZone() {
   clearLife(); GM.shk.clear(); E = []; P = []; HZ = []; D = []; F = []; N = []; GM.target = GM.goal = null;
 }
 function enter(z, at, ghost = 0) {
-  UI.boss(null); clearZone(); Z = z; if (z.id === 'sat') S.brew = 0; const p = at || Z.spawn;
+  UI.boss(null); clearZone(); Z = z; S.pot = Math.min(S.pot, potMax()); if (z.id === 'sat') S.brew = 0; const p = at || Z.spawn;
   const hp = H && !ghost ? H.hp : 1e9; recalc();
   if (H) { for (const k of ['s', 'sh', 'wB', 'wF', 'wG']) if (H[k]) drop(H[k]); dropDragon(H); }
   H = { x: p[0], y: p[1], hp: Math.min(ST.mhp, hp), mhp: ST.mhp, dir: 1, fd: 2, fx: 0, fy: -1, wt: .2, atk: null, cd: [0, 0], roll: 0, dn: ST.dash, inv: 1, stun: 0, slowT: 0, spin: 0, breath: 0, ps: 0, act: null, ghost, dead: 0, potT: 0 };
@@ -73,7 +74,7 @@ function reveal() { const cx = Math.floor(H.x / C), cy = Math.floor(H.y / C); fo
 /* ---------- foes */
 function spawn(k, x, y, lv, o = {}) {
   const d = FO[k], el = o.elite, tl = 1 + (nightOf(Z.tier || 1) - 1) * .3, e = { k, d, x, y, hx: x, hy: y, lv, v: k === 'strigoi' && R() < .45, st: o.awake ? 'chase' : 'sleep', t: 0, cd: rf(.2, 1.2), fd: ri(0, 7), ph: R(), stun: 0, slow: 0, burn: 0, kx: 0, ky: 0, sc: el ? 1.3 : 1, mods: [], ...o };
-  e.mhp = d.hp * (1 + (lv - 1) * .2) * tl; e.dmg = Z.id === 'prolog' ? d.dmg : (d.hit || d.dmg) * (1 + (lv - 1) * .16); e.sp = d.sp;
+  e.mhp = d.hp * (1 + (lv - 1) * (Z.id === 'prolog' || o.boss ? .2 : .24)) * tl; e.dmg = Z.id === 'prolog' ? d.dmg : (d.hit || d.dmg) * (1 + (lv - 1) * .26); e.sp = d.sp;
   if (el) { const m = Z.tier === 1 ? MAPS[0].mods : Object.keys(MODS), n = nightOf(Z.tier || 1); while (e.mods.length < Math.min(3, n)) { const q = pick(m); if (!e.mods.includes(q)) e.mods.push(q); } e.mhp *= (e.mods.includes('vanjos') ? 5 : 3.6) * (e.ox ? .5 : k === 'varcolac' ? .7 : 1); e.dmg *= 1.6; if (e.mods.includes('iute')) e.sp *= 1.35; }
   e.r = d.r * e.sc; e.hp = e.mhp; E.push(e); return e;
 }
@@ -122,7 +123,7 @@ function shoot(x, y, a, v, o) { const p = { x, y, vx: Math.cos(a) * v, vy: Math.
 
 function hurtHero(v, src, o = {}) {
   if (H.dead || H.ghost || GM.god || (H.inv > 0 && !o.dot) || (H.roll > 0 && !o.dot)) return false;
-  const d = Math.max(1, Math.round(v * ward() * (S.cls && CLS[S.cls].tough || 1) * (o.dot ? 1 : 1 - Math.min(.7, ST.arm / (ST.arm + 60 + (src && src.lv || 1) * 8))) * (o.dot ? 1 : rf(.9, 1.1)))); H.hp -= d; H.hurt = .18; if (!o.dot) onHurt(); if (!o.dot) { H.inv = Z.id === 'prolog' ? .1 : .28; if (H.act) { H.act = null; UI.act(0); } }
+  const d = Math.max(1, Math.round(v * ward() * (S.cls && CLS[S.cls].tough || 1) * (o.dot ? 1 : 1 - Math.min(.7, ST.arm / (ST.arm + 90 + (src && src.lv || 1) * 13))) * (o.dot ? 1 : rf(.9, 1.1)))); H.hp -= d; H.hurt = .18; if (!o.dot) onHurt(); if (!o.dot) { H.inv = Z.id === 'prolog' ? .1 : .28; if (H.act) { H.act = null; UI.act(0); } }
   num(H.x, H.y - 72, d, 0xff6a5a, 1.05); if (!o.dot) { shake(clamp(d / ST.mhp * 26, Z.id === 'prolog' ? 1.2 : 2, 10)); AU.p('hurt'); burst(H.x, H.y - 24, 5, 0xd8303a, 90); }
   if (H.hp <= 0) die(src); return true;
 }
@@ -152,7 +153,7 @@ function hitFoe(e, mul, o = {}) {
 const lit = (e, cr) => { if (!e.s || !cr && GM.crowd > 7 && R() < .5) return; fx(e.s.frame.name, e.x, e.y, cr ? .13 : .09, (o, k) => { if (!e.s) return o.s.setAlpha(0); setF(o.s, e.s.frame.name).setPosition(e.s.x, e.s.y).setFlipX(e.s.flipX).setScale(e.s.scaleX, e.s.scaleY).setTintFill(0xffc890).setBlendMode(1).setAlpha(e.sk > 0 ? 0 : (cr ? .6 : .42) * (1 - k * .7)); }, e.y + .5); };
 const tally = e => { if (e.na) num(e.x + rf(-6, 6), e.y - e.d.h * e.sc - 8, e.na, 0xe8c890, 1.1); e.na = 0; e.nt = null; };
 function killFoe(e) {
-  e.dead = 1; S.kills++; if (H.hp > 0 && ST.leech) H.hp = Math.min(ST.mhp, H.hp + ST.leech); onKill(e); H.potC = (H.potC || 0) + (e.elite ? 5 : 1); if (H.potC >= 14 && S.pot < potMax()) { H.potC = 0; S.pot++; }
+  e.dead = 1; S.kills++; if (H.hp > 0 && ST.leech) H.hp = Math.min(ST.mhp, H.hp + ST.leech); onKill(e);
   const c = e.d.glow || 0x8a5a9a; burst(e.x, e.y - 24, e.boss ? 40 : 10, c, e.boss ? 260 : 130, 'dot', .7); fx('suflet', e.x, e.y - 14, .9, (o, k) => sz(o.s.setPosition(e.x, e.y - 14 - k * 46).setAlpha((1 - k) * .55), .5 + k * .2), DEEP); AU.p(e.boss ? 'bossdie' : 'kill'); if (!e.boss) AU.p('m_' + e.k, e);
   if (e.s) { const b = e.k + (e.v ? 'f' : '') + '_d', f = setF(spr('dot', e.x, e.y), b + 0).setFlipX(e.s.flipX), sc0 = e.sc, kx = (e.kx || 0) * .12, life = e.boss ? 6 : 5; sz(f, sc0); F.push({ s: f, x: e.x, y: e.y, t: 0, life, up: (o, k) => { const t = k * life, i = Math.min(4, Math.floor(t / (e.boss ? .22 : .085))); setF(o.s, b + i).setPosition(e.x + kx * Math.min(1, t * 4), e.y).setDepth(i > 3 ? FLOOR + 7 : e.y).setAlpha(Math.min(1, (life - t) / 1.2)); if (t < .05) o.s.setTintFill(0xe8c89a); else o.s.setTint(i > 3 ? 0x9a94a0 : 0xffffff); } }); }
   if (e.hl) { e.hl.forEach(drop); e.hl = null; } drop(e.s); drop(e.sh); drop(e.b0); drop(e.b1); drop(e.gl); e.lab && e.lab.destroy(); e.s = e.sh = e.b0 = e.b1 = e.gl = e.lab = null; if (Z.id === 'prolog') { dir && dir.kills++; return; }
@@ -185,7 +186,7 @@ function salvage(it) { const [g, m, n] = worth(it); S.gold += g; S.mat[m] = (S.m
 
 /* ---------- interaction */
 const known = k => !CRAFT[k] || S.know[CRAFT[k]];
-const learn = k => { S.know[k] = 1; if (TOOLS[k]) UI.gotTool(k); save(); AU.p('level'); if (H) { ringFx(H.x, H.y, 110, 0x7affc0, .8); burst(H.x, H.y - 30, 24, 0xaaffd8, 190, 'star4', .9); } UI.toast(TT(LEARN[k][0]), TT(LEARN[k][1])); UI.obj(); };
+const learn = k => { S.know[k] = 1; if (k === 'herb') { S.pot = potMax(); UI.skills(); } if (TOOLS[k]) UI.gotTool(k); save(); AU.p('level'); if (H) { ringFx(H.x, H.y, 110, 0x7affc0, .8); burst(H.x, H.y - 30, 24, 0xaaffd8, 190, 'star4', .9); } UI.toast(TT(LEARN[k][0]), TT(LEARN[k][1])); UI.obj(); };
 /** everything a hand can be put to, each with its place, reach and name */
 function things() {
   const L = [], c = (x, y, r, o) => L.push({ ...o, x, y, r });
@@ -206,7 +207,7 @@ function interact() {
 function beside(n) { const s = H.x < n.x ? -1 : 1, far = CRAFT[n.k] === 'herb' ? 20 : 30; for (const q of [s, -s]) for (const d of [far, far + 7, far + 14]) { const x = n.x + q * d, y = n.y + 3; if (fits(x, y) && clearWay(H.x, H.y, x, y)) return [x, y]; } return null; }
 function doneNode(n) {
   if (n.gone || n.open) return;
-  const k = n.k; if (k === 'troita') { for (const m of Z.nodes) m.last = 0; n.on = n.last = 1; S.pot = potMax(); H.hp = ST.mhp; ringFx(n.x, n.y - 40, 90, 0xffd870, .7); AU.p('level'); UI.toast(T('Troița te ocrotește', 'The cross watches over you'), T('Viață și apă vie pline. De aici pornești data viitoare.', 'Life and living water restored. You will start here next time.')); return; }
+  const k = n.k; if (k === 'troita') { for (const m of Z.nodes) m.last = 0; n.on = n.last = 1; S.pot = potMax(); H.hp = ST.mhp; ringFx(n.x, n.y - 40, 90, 0xffd870, .7); AU.p('level'); UI.toast(T('Troița te ocrotește', 'The cross watches over you'), potMax() ? T('Viață și apă vie pline. De aici pornești data viitoare.', 'Life and living water restored. You will start here next time.') : T('Viață plină. De aici pornești data viitoare.', 'Life restored. You will start here next time.')); return; }
   if (k === 'cufar') { n.open = 1; setF(n.s, 'cufar2'); const lv = Z.lvl(n.y); burst(n.x, n.y - 20, 14, 0xffd860, 130, 'star4'); const first = !S.seen.chest; S.seen.chest = 1; dropI(n.x, n.y + 14, first ? mkItem('arma', lv + 1, 1) : mkItem(slotFor(lv + 1), lv + 1, Math.max(1, rollRar(ST.luck, .2 * nightOf(Z.tier))))); // the first chest always holds a weapon
   dropG(n.x, n.y, ri(8, 16) + lv * 3); return; }
   n.gone = 1; Z.nav = null; drop(n.s); n.s = null; if (k === 'suflet') { S.stage = mapNow().soul; save(); UI.obj(); AU.p('level'); burst(n.x, n.y, 20, 0x8ff0ff, 160); UI.say(GOD, TALK[SOULS[S.stage].god].map(TT)); return; }
@@ -252,14 +253,14 @@ function skill(i, aim) {
   if (s.i === 'hora') { H.spin = HORA; H.spt = 0; H.atk = null; for (let i = 0; i < 5; i++) dust(H.x + rf(-16, 16), H.y + rf(-3, 5)); return; } H.atk = null; H.cast = { i: s.i, d: CAST[s.i], t: 0, a, x: tx, y: ty, n: i };
 }
 function dodge() { if (!H || H.dead || GM.pause || !(H.dn >= 1) || H.stun > 0) return; const m = Math.hypot(IN.x, IN.y); if (m > .15) { H.fx = IN.x / m; H.fy = IN.y / m; } if (!(H.spin > 0)) H.fd = d8(H.fx, H.fy); H.roll = DASH; H.gp = { x: H.x, y: H.y }; if (H.cast && !H.cast.hit) H.cd[H.cast.n] = 0; H.cast = null; H.dn--; dodged(); H.atk = null; H.act = null; UI.act(0); AU.p('roll'); puff(H.x - H.fx * 6, H.y, 7, 90, 0xb0a4a0, 6); }
-function drink() { if (!H || H.dead || H.ghost || GM.pause || !S.cls || S.pot < 1 || H.potT > 0 || H.hp >= ST.mhp) return; S.pot--; H.potT = 1; H.heal = .8; AU.p('drink'); }
+function drink() { if (!H || H.dead || H.ghost || GM.pause || !S.cls || !potMax() || S.pot < 1 || H.potT > 0 || H.hp >= ST.mhp) return; S.pot--; H.potT = 1; H.heal = 1; AU.p('drink'); }
 
 /** which drawing of the stroke he is in; the work always ends with a full stroke */
 const reap = a => { const n = Math.max(1, Math.round(a.T / .56)); return Math.min(REAP - 1, Math.floor(a.t / a.T * n % 1 * REAP)); };
 function updHero(dt) {
   const h = H; if (h.dn < ST.dash) h.dn = Math.min(ST.dash, h.dn + dt); for (const k of ['inv', 'hurt', 'acd', 'potT', 'slowT', 'stun', 'mom', 'pur', 'rep']) if (h[k] > 0) h[k] -= dt; for (let i = 0; i < 2; i++) if (h.cd[i] > 0) h.cd[i] -= dt;
   if (h.dead) { h.dead += dt; setD(h.s, 'hd' + Math.min(6, Math.floor(h.dead / .085)), h.fd).setTint(h.dead < .12 ? 0xff8a80 : 0xb8b0c0); return; }
-  if (!h.ghost && Z.id !== 'prolog') h.hp = Math.min(ST.mhp, h.hp + ST.regen * dt); if (h.heal > 0) { h.heal -= dt; h.hp = Math.min(ST.mhp, h.hp + ST.mhp * .5 * dt / .8); if (R() < .4) burst(h.x, h.y - 26, 1, 0x7fffc0, 60, 'star4'); }
+  if (!h.ghost && Z.id !== 'prolog') h.hp = Math.min(ST.mhp, h.hp + ST.regen * dt); if (h.heal > 0) { h.hp = Math.min(ST.mhp, h.hp + ST.mhp * .4 * Math.min(dt, h.heal)); h.heal -= dt; if (R() < .4) burst(h.x, h.y - 26, 1, 0x7fffc0, 60, 'star4'); }
   let mx = IN.x, my = IN.y; if (mx || my) GM.goal = null; else if (GM.goal && !(h.roll > 0) && !h.cast) [mx, my] = goalDir(dt); if (H !== h || GM.pause) return; let m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; m = 1; } if (h.stun > 0) mx = my = m = 0; let f; const was = [h.x, h.y];
   { const k = Math.min(1, dt * (m > .12 ? 13 : 22)); h.vx = (h.vx || 0) + (mx - (h.vx || 0)) * k; h.vy = (h.vy || 0) + (my - (h.vy || 0)) * k; if (h.roll > 0 || h.stun > 0) { h.vx = mx; h.vy = my; } mx = h.vx; my = h.vy; m = Math.hypot(mx, my); } // a body has weight: it gathers pace and settles
   if (h.stun > 0) { if (h.cast && !h.cast.hit) { h.cd[h.cast.n] = 0; h.cast = null; } if (h.atk && !h.atk.hit) h.atk = null; }
@@ -298,7 +299,7 @@ function updFoe(e, dt) {
     const D0 = e.d; if (H.dead) { } else if (e.prey) prey(e, dt); else if (d < D0.rg + 4 && e.cd <= 0 && (D0.phase || (D0.at === 'dash' || D0.at === 'leap' ? clearWay(e.x, e.y, H.x, H.y) : d <= 60 || !blockedLine(e.x, e.y, H.x, H.y)))) begin(e, d); else if (D0.keep && d < D0.keep) steer(e, e.sp * .75, dt, 1); else if (d > (D0.keep || (D0.at === 'dash' || D0.at === 'leap' ? 44 : D0.rg * .72)) || d > 40 && blockedLine(e.x, e.y, H.x, H.y)) steer(e, e.sp, dt);
   } else if (e.st === 'wind') { const T = e.d.wu; fr = '_a' + Math.min(5, Math.floor(e.t / T * 6)); if (e.t >= T) { e.st = 'act'; e.t = 0; act(e); } }
   else if (e.st === 'act') { fr = '_a' + (e.dash ? 6 + Math.min(2, Math.floor(e.t / e.dT * 3)) : 6 + Math.min(2, Math.floor(e.t / .05))); if (e.dash) { const hit = move(e, e.dash[0] * dt, e.dash[1] * dt, 9); if (!e.dh && d < e.r + 16) { e.dh = hurtHero(e.dmg, e) ? 2 : 1; } if (e.t > e.dT || hit) { e.dash = null; if (e.k === 'varcolac') { hazard({ x: e.x, y: e.y, r: 48, T: .3, dmg: e.dmg, foe: e, soft: e.dh === 2 }); } e.st = 'rec'; e.t = 0; } } else if (e.t > .16) { e.st = 'rec'; e.t = 0; } }
-  else if (e.st === 'rec') { fr = '_a' + (9 + Math.min(3, Math.floor(e.t / .11))); if (e.t > .42) { e.st = 'chase'; e.cd = e.d.cd * rf(.8, 1.3) * (e.mods.includes('iute') ? .7 : 1); } }
+  else if (e.st === 'rec') { fr = '_a' + (9 + Math.min(3, Math.floor(e.t / .11))); if (e.t > .42) { e.st = 'chase'; e.cd = e.d.cd * rf(.8, 1.3) * (Z.id === 'prolog' ? 1 : .8) * (e.mods.includes('iute') ? .7 : 1); } }
   if (e.dead || !e.s) return;
   // keep bodies apart
   if (!e.boss) for (const o of E) if (o !== e && !o.dead && o.s && !o.boss) { const x = e.x - o.x, y = e.y - o.y, q = x * x + y * y, w = (e.r + o.r) * .85; if (q < w * w && q > .01) { const L = Math.sqrt(q), p = (w - L) * .25; if (!e.d.phase) move(e, x / L * p, y / L * p); } }

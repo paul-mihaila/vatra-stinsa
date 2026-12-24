@@ -1,7 +1,7 @@
 'use strict';
 /* Toma's forge. Two things are done here: a piece that is worn is made better, or a new one is made.
    Better means one of two: an ingredient set into its heart, which can be changed as often as one likes; or what a boss left, which makes an enchanted piece rare. */
-/** Toma can only better pieces until his hammer is whole again */
+/** Toma cannot work at all until his hammer is whole again */
 const hamWhole = () => !!S.seen.ham;
 const FORGE = { tab: 'up', slot: 'arma', pick: null, st: 1, rare: 0, w: 0 };
 /** the pieces of figures a property is written with */
@@ -18,19 +18,17 @@ Object.assign(UI, {
     return `<div class="gear fg"><div>${['cap', 'arma', 'maini', 'brau'].map(cell1).join('')}</div><div id="dollbox"></div><div>${['mantie', 'talisman', 'piept', 'picioare', 'picior2'].map(cell1).join('')}</div></div>`;
   },
   forge(tab = FORGE.tab, slot = FORGE.slot) {
-    if (!past('m2')) return; if (tab !== FORGE.tab || slot !== FORGE.slot) { FORGE.pick = null; } FORGE.tab = tab; FORGE.slot = slot; const y0 = $('panel').querySelector('.fg') ? $('panel').scrollTop : 0;
-    const head = `<div class="tabs"><button data-a="up" class="${tab === 'up' ? 'on' : ''}">${T('Îmbunătățește', 'Improve')}</button><button data-a="mk" class="${tab === 'mk' ? 'on' : ''} ${hamWhole() ? '' : 'shut'}">${T('Făurește', 'Craft')}${hamWhole() ? '' : ` <small>${S.ham.filter(Boolean).length} / 3</small>`}</button></div>`, shut = tab === 'mk' && !hamWhole();
-    this.open(head + `<div class="fgp"></div>` + (shut ? this.noHammer() : this.ring(slot) + (tab === 'mk' ? this.making(slot) : this.bettering(slot))), {
+    if (!hamWhole()) return; if (tab !== FORGE.tab || slot !== FORGE.slot) { FORGE.pick = null; } FORGE.tab = tab; FORGE.slot = slot; const y0 = $('panel').querySelector('.fg') ? $('panel').scrollTop : 0;
+    const head = `<div class="tabs"><button data-a="up" class="${tab === 'up' ? 'on' : ''}">${T('Îmbunătățește', 'Improve')}</button><button data-a="mk" class="${tab === 'mk' ? 'on' : ''}">${T('Făurește', 'Craft')}</button></div>`;
+    this.open(head + `<div class="fgp"></div>` + this.ring(slot) + (tab === 'mk' ? this.making(slot) : this.bettering(slot)), {
       up: () => this.forge('up', slot), mk: () => this.forge('mk', slot), sl: b => this.forge(tab, b.dataset.k), in: b => { FORGE.pick = b.dataset.k; this.forge(); }, st: b => { FORGE.st = +b.dataset.v; this.forge(); }, wp: b => { FORGE.w = +b.dataset.v; this.forge(); }, ra: b => { FORGE.rare = +b.dataset.v; this.forge(); }, do: () => tab === 'mk' ? this.make(slot) : this.better1(slot)
-    }); if (!shut) $('dollbox').append(doll(look(), 420)); $('panel').scrollTop = y0;
+    }); $('dollbox').append(doll(look(), 420)); $('panel').scrollTop = y0;
   },
-  /** why nothing new can be made yet, and where the pieces of the hammer are */
-  noHammer() { return `<p class="mid">${T('Ca să făurească piese noi, Toma are nevoie de ciocanul întreg.', 'To craft new pieces, Toma needs his hammer whole.')}</p><div class="mats hmr">${HAM.map((h, i) => `<div class="${S.ham[i] ? '' : 'no'}"><img src="${mico(['ciocan', 'coada', 'pana'][i])}" alt=""><span>${TT(h)}<small>${TT(MAPS[i].n)}</small></span><b>${S.ham[i] ? T('ai', 'have') : ''}</b></div>`).join('')}</div><p class="mid dim">${T('Până atunci poate îmbunătăți ce porți.', 'Until then he can improve what you wear.')}</p>`; },
   /** what is missing for a price, in words */
   lack(c) { const L = Object.entries({ gold: c.gold, ...c.m }).map(([k, n]) => [k, n - (k === 'gold' ? S.gold : S.mat[k] || 0)]).filter(q => q[1] > 0); return L.length ? T('Îți lipsesc: ', 'You are missing: ') + L.map(([k, n]) => n + ' ' + (k === 'gold' ? T('galbeni', 'gold') : TT(MATS[k]).toLowerCase())).join(', ') : ''; },
   /* ---- a worn piece */
   bettering(slot) {
-    const it = S.eq[slot]; if (!it) return `<p class="mid dim">${hamWhole() ? T('Nu porți nimic aici. Făurește o piesă sau găsește una în cufere.', 'You wear nothing here. Craft a piece, or find one in a chest.') : T('Nu porți nimic aici. Caută în cufere și la căpetenii.', 'You wear nothing here. Look in chests and at the leaders.')}</p>`; if (it.b === 'par') return `<p class="mid dim">${T('Din parul ăsta nu mai iese nimic.', 'Nothing more can come of this stick.')}</p>`;
+    const it = S.eq[slot]; if (!it) return `<p class="mid dim">${T('Nu porți nimic aici. Făurește o piesă sau găsește una în cufere.', 'You wear nothing here. Craft a piece, or find one in a chest.')}</p>`; if (it.b === 'par') return `<p class="mid dim">${T('Din parul ăsta nu mai iese nimic.', 'Nothing more can come of this stick.')}</p>`;
     const L = heartsFor(it), ok = m => !!plan(it, m); if (!FORGE.pick || !ok(FORGE.pick)) FORGE.pick = L.filter(ok).find(m => this.can(heartCost(it, m))) || L.find(ok) || (it.r === 1 ? 'rare' : null); const p = plan(it, FORGE.pick), chip = (k, img, t, n, dis, cur) => `<button data-a="in" data-k="${k}" class="ing ${k === FORGE.pick ? 'on' : ''} ${cur ? 'cur' : ''}" ${dis ? 'disabled' : ''}><img src="${mico(img)}" alt=""><span><b>${t}</b><small>${cur ? T('în inimă acum', 'in its heart now') : n}</small></span></button>`, have = m => T('ai ', 'you have ') + (S.mat[m] || 0);
     const row = L.map(m => { const cur = it.h && it.h[2] === m, twin = !cur && it.af.some(a => a[0] === HEART[m]); return chip(m, m, affT(heartOf(m, it.lv)), twin ? T('are deja asta', 'already has this') : TT(MATS[m]) + ', ' + have(m), cur || twin, cur); }).join(''), bm = BOSSM[clamp(it.st, 1, 3) - 1], rare = it.r === 1 ? chip('rare', bm, T('Fă-o rară: încă o proprietate', 'Make it rare: one more property'), TT(MATS[bm]) + ', ' + have(bm)) : '';
     const why = p ? this.lack(p.cost) : '', word = !p ? '' : p.rare ? T('Fă-o rară', 'Make it rare') : it.r ? T('Schimbă inima', 'Change its heart') : T('Farmecă piesa', 'Enchant it');
