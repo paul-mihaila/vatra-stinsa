@@ -2,6 +2,32 @@
 
 A portrait action RPG for phones, set in Romanian mythology. This is a browser prototype; an Android build comes later.
 
+## Set up
+
+1. Install Git, Node.js (LTS), Google Chrome and, if you use it, Claude Code.
+2. Get the project and switch to your own branch (`pavel` for paul-mihaila, `vali` for anprocry):
+
+```
+git clone https://github.com/paul-mihaila/vatra-stinsa.git
+cd vatra-stinsa
+git switch vali
+git pull --no-rebase origin main
+```
+
+3. Play it and run the tests, as described below.
+4. For Claude Code, type `claude` in the `vatra-stinsa` folder. It reads `CLAUDE.md` by itself: the decisions, art rules and code traps of the game.
+
+## Work together
+
+Issues and their status are on the [project board](https://github.com/users/paul-mihaila/projects/2) (private, for the two developers).
+
+1. Before you start, on your own branch: `git pull`, then `git pull --no-rebase origin main`.
+2. Pick a card, set its Owner and move it to In progress.
+3. When it is done, run the tests, then commit and push to your branch.
+4. Open a pull request into `main` with `Closes #number` in it and move the card to Review. Merging it closes the issue.
+
+Never work directly on `main` or on the other person's branch. Agree on design changes together first. A new issue has to be added to the board by hand, from the issue page, under Projects.
+
 ## Play
 
 Open `index.html` in Chrome. Nothing to install or build, and no internet connection is needed.
