@@ -9,8 +9,10 @@ function pickAt(x, y) {
   let b = null, bd = 1e9; if (!H.ghost) for (const e of E) { if (e.dead || !e.s || e.hidden || e.boss && e.st === 'sleep') continue; const h = e.d.h * e.sc, dx = Math.abs(x - e.x); if (dx < e.r + 18 && y > e.y - h - 12 && y < e.y + 18) { const d = dx + Math.abs(y - e.y + h / 2) * .5; if (d < bd) { bd = d; b = { e }; } } } if (b) return b;
   for (const q of things()) { const [w, h] = sizeOf(q), dx = Math.abs(x - q.x); if (dx < w && y > q.y - h - 8 && y < q.y + 26) { const d = dx + Math.abs(y - q.y + h / 3) * .5; if (d < bd) { bd = d; b = { q }; } } } return b;
 }
+/** what of the world is under a point of the screen */
+const seenAt = (cx, cy) => { const r = $('stage').getBoundingClientRect(), k = GM.px; return pickAt((cx - r.left) / k + sc.x0, (cy - r.top) / k + sc.y0); }, foeAt = (cx, cy) => { const p = H && seenAt(cx, cy); return !!(p && p.e); };
 function tapAt(cx, cy) {
-  if (!H || H.dead || GM.pause || H.lying) return 0; const r = $('stage').getBoundingClientRect(), k = GM.px, p = pickAt((cx - r.left) / k + sc.x0, (cy - r.top) / k + sc.y0); clearTimeout(GM.tapT); if (!p) return 0;
+  if (!H || H.dead || GM.pause || H.lying) return 0; const p = seenAt(cx, cy); clearTimeout(GM.tapT); if (!p) return 0;
   if (p.e) { GM.target = p.e; GM.goal = { e: p.e }; AU.p('tap'); return 1; }
   GM.tapT = setTimeout(() => { if (GM.pause || !H || H.dead) return; ringFx(p.q.x, p.q.y, 34, 0xe8cf96, .3); GM.goal = { q: p.q, id: p.q.n || p.q.f }; }, S.dbl ? TAP.gap + 20 : 0); // with the double tap switched on, wait: it may be the first half of a dash
   return 1;
@@ -40,7 +42,7 @@ function touchInput() {
   const up = e => { const p = PT.get(e.pointerId); PT.delete(e.pointerId); if (e.pointerId === id) { id = null; IN.x = IN.y = 0; J.hidden = true; } if (!p || e.type !== 'pointerup' || p.moved || p.dash || e.timeStamp - p.t > TAP.ms) return; last = tapAt(p.x, p.y) && id !== null ? null : { t: e.timeStamp, x: p.x, y: p.y }; }; // a second finger that picks out foes while the first one walks is not asking for a dash
   el.addEventListener('pointerdown', e => {
     AU.start(); if (GM.pause) return; const p = { x: e.clientX, y: e.clientY, t: e.timeStamp }; PT.set(e.pointerId, p); try { el.setPointerCapture(e.pointerId); } catch (x) { }
-    if (S.dbl && last && e.timeStamp - last.t < TAP.gap && Math.hypot(p.x - last.x, p.y - last.y) < TAP.near) { last = null; p.dash = 1; clearTimeout(GM.tapT); GM.goal = null; dodge(); } // at the second touch, not when it ends
+    if (S.dbl && last && e.timeStamp - last.t < TAP.gap && Math.hypot(p.x - last.x, p.y - last.y) < TAP.near && !(id !== null && foeAt(p.x, p.y))) { last = null; p.dash = 1; clearTimeout(GM.tapT); GM.goal = null; dodge(); } // at the second touch, not when it ends
     if (id !== null) return; id = e.pointerId; ox = p.x; oy = p.y; const r = $('stage').getBoundingClientRect(); J.style.left = ox - r.left + 'px'; J.style.top = oy - r.top + 'px'; $('nub').style.transform = '';
   });
   /** forget every finger: the phone took the screen away, or a menu covers it */

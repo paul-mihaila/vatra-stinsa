@@ -94,7 +94,7 @@ const UNTAUGHT = { wood: [['Nu știi să tai lemne', 'You have not learned woodc
 /* ------------------------------------------------ souls: each brought home moves the story on */
 const SOULS = { soul: { go: 'm2', god: 'god3', who: SMITH, talk: 'smith1' }, soul2: { go: 'm3', god: 'god4', who: BAIES, talk: 'mine2', know: 'arg' }, soul3: { go: 'craft', god: 'god5', who: MOS, talk: 'elder1' } };
 function returnSoul() {
-  const q = SOULS[S.stage]; if (!q) return; const forge = S.stage === 'soul'; UI.flash(); AU.p('level'); S.stage = q.go; if (q.know) { S.know[q.know] = 1; S.know.min = 1; } /* known from now on, even if the game is closed before he has spoken */ S.tier = q.go === 'm2' ? 2 : q.go === 'm3' ? 3 : S.maxTier; forest = null; save(); const [x, y] = forge ? [Z.forge[0] - 20, Z.forge[1] + 40] : [Z.hearth[0], Z.hearth[1] + 74]; enter(genVillage('hub'), [x, y]);
+  const q = SOULS[S.stage]; if (!q) return; const forge = S.stage === 'soul'; UI.flash(); AU.p('level'); S.stage = q.go; S.maxTier = Math.max(S.maxTier, { m2: 2, m3: 3, craft: 4 }[q.go]); if (q.know) { S.know[q.know] = 1; S.know.min = 1; } /* known from now on, even if the game is closed before he has spoken */ S.tier = q.go === 'm2' ? 2 : q.go === 'm3' ? 3 : S.maxTier; forest = null; save(); const [x, y] = forge ? [Z.forge[0] - 20, Z.forge[1] + 40] : [Z.hearth[0], Z.hearth[1] + 74]; enter(genVillage('hub'), [x, y]);
   const n = N.find(n => FOLKS[n.k] && FOLKS[n.k].who === q.who) || { x, y }; burst(n.x, n.y - 30, 34, 0x8ff0ff, 200, 'star4', 1); UI.obj(); later(600, () => UI.say(q.who, () => TALK[q.talk].map(TT), () => { if (q.know) learn(q.know); UI.obj(); }));
 }
 /** how many of the three have come home */

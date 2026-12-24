@@ -50,7 +50,7 @@ function idleFoe(e, dt) {
 /** the lost pieces of Toma's hammer that lie on this map; they are only pointed out once he has asked for them */
 function hamSpots() { const M = []; if (Z.id !== 'codru' || !past('m2')) return M; for (const [i, f] of [() => Z.nodes.find(n => n.k === 'ham0' && !n.gone), () => E.find(e => e.ham) || D.find(d => d.q === 2), () => Z.nodes.find(n => n.k === 'ham2' && !n.gone) || D.find(d => d.q === 3)].entries()) if (!S.ham[i]) M.push(f()); return M.filter(Boolean).sort((a, b) => b.y - a.y); }
 function objective() {
-  const s = S.stage, nd = k => Z.nodes.find(n => n.k === k && !n.gone), home = () => nd('portal') || nd('iesire'), at = (x, y) => ({ x, y });
+  const s = S.stage, nd = k => Z.nodes.find(n => n.k === k && !n.gone), home = () => Z.nodes.filter(n => (n.k === 'portal' || n.k === 'iesire') && !n.gone).sort((a, b) => dist(a, H) - dist(b, H))[0], at = (x, y) => ({ x, y });
   if (Z.id === 'prolog') return dir && !dir.armed ? nd('par') : null; if (Z.id === 'sat') { if (s === 'ghost' || s === 'soul2' || s === 'soul3') return at(...Z.hearth); if (s === 'soul' || past('m2') && S.ham.every(Boolean) && !S.seen.ham) return at(...Z.forge); return at(Z.W / 2, 215); }
   if (SOULS[s]) return home(); const q = Z.folk.find(q => q.k === 'ilie' && !S.know.wood || q.k === 'baies' && !S.know.min); if (q && S.stage === mapNow().st && H.y > Z.H - 700) return q; // whoever can teach something stands near the gate: they come first
   const hm = sealed ? [] : hamSpots(), hk = hm.find(n => known(n.k)) || hm.length && Z.folk.find(f => f.k === 'baies'); /* the rock needs the miner's craft first */ return nd('suflet') || hk || (E.some(e => e.boss && !e.dead) ? at(...Z.boss) : home());
