@@ -159,7 +159,7 @@ function killFoe(e) {
   gainXp(xpOf(e));
   if (e.mods.includes('venin')) hazard({ x: e.x, y: e.y, r: 62, T: .9, dmg: e.dmg * 1.2, foe: e, col: 0x7fd040 });
   if (e.boss) return bossDead(e); if (e.k === 'ciot' && e.minion) return;
-  if (e.elite || R() < DROP.gold) dropG(e.x, e.y, Math.round(rf(4, 9) * (1 + e.lv * .25) * (e.elite ? 4 : 1))); if (e.d.mat && (e.elite || R() < (e.k === 'lup' && !S.know.herb && (S.mat.piele || 0) < 3 ? .4 : DROP.mat * (1 + ST.luck / 100)))) dropM(e.x, e.y, e.d.mat, e.elite ? 2 : 1); if (e.elite || R() < DROP.gear) dropI(e.x, e.y, mkItem(pick(Object.keys(SLOTS)), e.lv, 0)); if (e.ham && !S.ham[1]) dropHam(1, e.x, e.y);
+  if (e.elite || R() < DROP.gold) dropG(e.x, e.y, Math.round(rf(4, 9) * (1 + e.lv * .25) * (e.elite ? 4 : 1))); if (e.d.mat && (e.elite || R() < (e.k === 'lup' && !S.know.herb && (S.mat.piele || 0) < 3 ? .4 : DROP.mat * (1 + ST.luck / 100)))) dropM(e.x, e.y, e.d.mat, e.elite ? 2 : 1); S.dry = (S.dry || 0) + 1; if (e.elite ? R() < DROP.lead || S.dry > DROP.dry : R() < DROP.gear) { S.dry = 0; dropI(e.x, e.y, mkItem(slotFor(e.lv), e.lv + (e.elite ? 1 : 0), 0)); } if (e.ham && !S.ham[1]) dropHam(1, e.x, e.y);
 }
 /** what a foe teaches: a leader twice as much, one far below the hero little, and later nights more */
 const xpOf = e => { const u = S.lvl - e.lv; return Math.max(1, Math.round(e.d.xp * (e.elite ? 2 : 1) * (1 + .35 * (nightOf(Z.tier || 1) - 1)) * (u >= 5 ? .15 : u >= 3 ? .4 : 1))); };
@@ -167,25 +167,25 @@ function gainXp(v) { S.xp += v; while (S.xp >= need(S.lvl)) { S.xp -= need(S.lvl
 
 /* ---------- loot */
 function dropSprite(d) {
-  if (d.k === 'gold') d.s = spr('ban', d.x, d.y); else if (d.k === 'mat') d.s = spr('m_' + d.m, d.x, d.y); else { d.s = spr(d.q ? ['ciocan', 'coada', 'pana'][d.q - 1] : 'sac', d.x, d.y); const c = d.q ? '#7ff0ff' : RAR[d.it.r].c, n = Phaser.Display.Color.HexStringToColor(c).color; d.s.setTint(d.it && d.it.r ? mixInt(n) : 0xffffff); if (d.it && !d.it.r) sz(d.s, .8); if (d.q || d.it.r > 1) { d.s2 = spr('raza', d.x, d.y - 4, d.y - 1).setTint(n).setBlendMode(1).setAlpha(.8); sz(d.s2, d.q || d.it.r > 2 ? 1.3 : .9); d.lt = n; }
+  if (d.k === 'gold') d.s = spr('ban', d.x, d.y); else if (d.k === 'mat') d.s = spr('m_' + d.m, d.x, d.y); else { d.s = spr(d.q ? ['ciocan', 'coada', 'pana'][d.q - 1] : 'sac', d.x, d.y); const c = d.q ? '#7ff0ff' : RAR[d.it.r].c, n = Phaser.Display.Color.HexStringToColor(c).color; d.s.setTint(d.it && d.it.r ? mixInt(n) : 0xffffff); if (d.it && !d.it.r) sz(d.s, .8); if (d.q || d.it) { d.s2 = spr('raza', d.x, d.y - 4, d.y - 1).setTint(n).setBlendMode(1).setAlpha(.8); sz(d.s2, d.q || d.it.r > 2 ? 1.3 : .9); if (d.q || d.it.r) d.lt = n; }
     d.lab = new Label(d.q ? TT(HAM[d.q - 1]) : itName(d.it), c, 'it-l').setPosition(d.x, d.y - 32); d.lab.d = d; }
 }
 const mixInt = n => { const f = v => Math.round(v + (255 - v) * .35); return f(n >> 16) << 16 | f(n >> 8 & 255) << 8 | f(n & 255); };
 function dropAt(o) { for (let i = 0; i < 12; i++) { const a = R() * TAU, r = rf(14, 46), x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (fits(x, y)) { o.x = x; o.y = y; break; } } o.t = 0; dropSprite(o); D.push(o); }
-const dropG = (x, y, v) => dropAt({ k: 'gold', x, y, v }), dropM = (x, y, m, n = 1) => { for (let i = 0; i < n; i++) dropAt({ k: 'mat', x, y, m }); }, dropI = (x, y, it) => { dropAt({ k: 'item', x, y, it }); AU.p(it.r > 1 ? 'rare' : 'drop'); }, dropHam = (i, x, y) => { dropAt({ k: 'item', q: i + 1, x, y }); AU.p('rare'); };
+const dropG = (x, y, v) => dropAt({ k: 'gold', x, y, v }), dropM = (x, y, m, n = 1) => { for (let i = 0; i < n; i++) dropAt({ k: 'mat', x, y, m }); }, dropI = (x, y, it) => { dropAt({ k: 'item', x, y, it }); AU.p(it.r ? 'rare' : 'drop'); const c = parseInt(RAR[it.r].c.slice(1), 16); ringFx(x, y, 60 + it.r * 20, c, .6); burst(x, y - 16, 10 + it.r * 8, c, 130, 'star4', .8); }, dropHam = (i, x, y) => { dropAt({ k: 'item', q: i + 1, x, y }); AU.p('rare'); };
 function pickup(d) {
   if (d.k === 'gold') { S.gold += d.v; UI.got('gold', d.v); AU.p('coin'); } else if (d.k === 'mat') addMat(d.m, 1); else if (d.q) return gotHam(d.q - 1), true;
   else { if (S.bag.length >= 32) { if (!d.full) { d.full = 1; UI.toast(T('Traista e plină', 'Your bag is full'), T('Destramă ce nu porți', 'Salvage what you do not wear')); } return false; } S.bag.push(d.it); d.it.nw = 1; UI.gotItem(d.it); AU.p('pick'); } return true;
 }
 function addMat(m, n) { S.mat[m] = (S.mat[m] || 0) + n; UI.got(m, n); AU.p('pick'); UI.obj(); }
 function gotHam(i) { S.ham[i] = 1; save(); UI.toast(TT(HAM[i]), S.ham.filter(Boolean).length + ' / 3'); AU.p('level'); UI.obj(); if (S.ham.every(Boolean)) UI.say(null, [T('Ai toate bucățile. Du ciocanul acasă, la Toma.', 'You have every piece. Take the hammer home to Toma.')]); }
-/** what a piece is worth taken apart: gold, which component, how many */
-const worth = it => [Math.round((3 + it.lv * 1.5) * (1 + it.r * 1.4)), scrap(), 2 + it.r];
+/** what a piece is worth taken apart: gold, which component, how many; what Toma made gives back less than it cost */
+const worth = it => it.mk ? [0, scrap(), 1] : [Math.round((3 + it.lv * 1.5) * (1 + it.r * 1.4)), scrap(), 2 + it.r];
 function salvage(it) { const [g, m, n] = worth(it); S.gold += g; S.mat[m] = (S.mat[m] || 0) + n; return [g, m, n]; }
 
 /* ---------- interaction */
 const known = k => !CRAFT[k] || S.know[CRAFT[k]];
-const learn = k => { S.know[k] = 1; save(); AU.p('level'); if (H) { ringFx(H.x, H.y, 110, 0x7affc0, .8); burst(H.x, H.y - 30, 24, 0xaaffd8, 190, 'star4', .9); } UI.toast(TT(LEARN[k][0]), TT(LEARN[k][1])); UI.obj(); };
+const learn = k => { S.know[k] = 1; if (TOOLS[k]) UI.gotTool(k); save(); AU.p('level'); if (H) { ringFx(H.x, H.y, 110, 0x7affc0, .8); burst(H.x, H.y - 30, 24, 0xaaffd8, 190, 'star4', .9); } UI.toast(TT(LEARN[k][0]), TT(LEARN[k][1])); UI.obj(); };
 /** everything a hand can be put to, each with its place, reach and name */
 function things() {
   const L = [], c = (x, y, r, o) => L.push({ ...o, x, y, r });
@@ -200,12 +200,14 @@ function interact() {
   if (q.lock) return UI.toast(T('Nu te-a învățat nimeni', 'No one has taught you'), TT(UNTAUGHT[q.lock][1]));
   if (q.f === 'hearth') return H.ghost ? meetGod() : UI.hearth(); if (q.f === 'gate') return UI.gate();
   if (q.f === 'soul') return returnSoul(); 
-  const n = q.n; if (n.k === 'iesire' || n.k === 'portal') return goHome(); const T0 = { lemn: 1.2, fier: 1.5, argint: 1.8, ham2: 2.2, troita: .8, cufar: .5, suflet: .6, par: .3, ham0: .6 }[n.k] || .7; H.act = { n, t: 0, T: T0 };
+  const n = q.n; if (n.k === 'iesire' || n.k === 'portal') return goHome(); const T0 = { lemn: 1.2, fier: 1.5, argint: 1.8, ham2: 2.2, troita: .8, cufar: .5, suflet: .6, par: .3, ham0: .6 }[n.k] || .7; const c = craftOf(n.k); if (c && (H.roll > 0 || H.spin > 0 || H.breath > 0 || H.cast || H.stun > 0)) return; if (c) H.atk = null; H.act = { n, t: 0, T: T0, c, at: c && beside(n) };
 }
+/** where to stand to work on something: at an arm and a tool's length, on the side the hero is already on */
+function beside(n) { const s = H.x < n.x ? -1 : 1, far = CRAFT[n.k] === 'herb' ? 20 : 30; for (const q of [s, -s]) for (const d of [far, far + 7, far + 14]) { const x = n.x + q * d, y = n.y + 3; if (fits(x, y) && clearWay(H.x, H.y, x, y)) return [x, y]; } return null; }
 function doneNode(n) {
   if (n.gone || n.open) return;
   const k = n.k; if (k === 'troita') { for (const m of Z.nodes) m.last = 0; n.on = n.last = 1; S.pot = potMax(); H.hp = ST.mhp; ringFx(n.x, n.y - 40, 90, 0xffd870, .7); AU.p('level'); UI.toast(T('Troița te ocrotește', 'The cross watches over you'), T('Viață și apă vie pline. De aici pornești data viitoare.', 'Life and living water restored. You will start here next time.')); return; }
-  if (k === 'cufar') { n.open = 1; setF(n.s, 'cufar2'); const lv = Z.lvl(n.y); burst(n.x, n.y - 20, 14, 0xffd860, 130, 'star4'); const first = !S.seen.chest; S.seen.chest = 1; dropI(n.x, n.y + 14, first ? mkItem('arma', lv + 1, 1) : mkItem(pick(Object.keys(SLOTS)), lv + 1, Math.max(1, rollRar(ST.luck, .2 * nightOf(Z.tier))))); // the first chest always holds a weapon
+  if (k === 'cufar') { n.open = 1; setF(n.s, 'cufar2'); const lv = Z.lvl(n.y); burst(n.x, n.y - 20, 14, 0xffd860, 130, 'star4'); const first = !S.seen.chest; S.seen.chest = 1; dropI(n.x, n.y + 14, first ? mkItem('arma', lv + 1, 1) : mkItem(slotFor(lv + 1), lv + 1, Math.max(1, rollRar(ST.luck, .2 * nightOf(Z.tier))))); // the first chest always holds a weapon
   dropG(n.x, n.y, ri(8, 16) + lv * 3); return; }
   n.gone = 1; Z.nav = null; drop(n.s); n.s = null; if (k === 'suflet') { S.stage = mapNow().soul; save(); UI.obj(); AU.p('level'); burst(n.x, n.y, 20, 0x8ff0ff, 160); UI.say(GOD, TALK[SOULS[S.stage].god].map(TT)); return; }
   if (k === 'par') { S.eq.arma = { id: 1, slot: 'arma', b: 'par', st: 0, c: 4, r: 0, lv: 1, af: [], d: [1, 2], as: 1 }; dressed(); dir.armed = 1; AU.p('pick'); UI.obj(); return; } if (k === 'ham0') return gotHam(0); if (k === 'ham2') { burst(n.x, n.y - 14, 18, 0xdfeaf6, 170); dropHam(2, n.x, n.y); return; }
@@ -252,6 +254,8 @@ function skill(i, aim) {
 function dodge() { if (!H || H.dead || GM.pause || !(H.dn >= 1) || H.stun > 0) return; const m = Math.hypot(IN.x, IN.y); if (m > .15) { H.fx = IN.x / m; H.fy = IN.y / m; } if (!(H.spin > 0)) H.fd = d8(H.fx, H.fy); H.roll = DASH; H.gp = { x: H.x, y: H.y }; if (H.cast && !H.cast.hit) H.cd[H.cast.n] = 0; H.cast = null; H.dn--; dodged(); H.atk = null; H.act = null; UI.act(0); AU.p('roll'); puff(H.x - H.fx * 6, H.y, 7, 90, 0xb0a4a0, 6); }
 function drink() { if (!H || H.dead || H.ghost || GM.pause || !S.cls || S.pot < 1 || H.potT > 0 || H.hp >= ST.mhp) return; S.pot--; H.potT = 1; H.heal = .8; AU.p('drink'); }
 
+/** which drawing of the stroke he is in; the work always ends with a full stroke */
+const reap = a => { const n = Math.max(1, Math.round(a.T / .56)); return Math.min(REAP - 1, Math.floor(a.t / a.T * n % 1 * REAP)); };
 function updHero(dt) {
   const h = H; if (h.dn < ST.dash) h.dn = Math.min(ST.dash, h.dn + dt); for (const k of ['inv', 'hurt', 'acd', 'potT', 'slowT', 'stun', 'mom', 'pur', 'rep']) if (h[k] > 0) h[k] -= dt; for (let i = 0; i < 2; i++) if (h.cd[i] > 0) h.cd[i] -= dt;
   if (h.dead) { h.dead += dt; setD(h.s, 'hd' + Math.min(6, Math.floor(h.dead / .085)), h.fd).setTint(h.dead < .12 ? 0xff8a80 : 0xb8b0c0); return; }
@@ -264,14 +268,15 @@ function updHero(dt) {
   if (h.breath > 0) { h.bt -= Math.min(dt, h.breath); h.breath -= dt; const t = aimFor(220); if (t) { const w = Math.atan2(t.y - h.y, t.x - h.x); let d = Math.atan2(Math.sin(w - h.ba), Math.cos(w - h.ba)); h.ba += clamp(d, -2.4 * dt, 2.4 * dt); } if (!(h.roll > 0)) h.fd = d8(Math.cos(h.ba), Math.sin(h.ba)); for (let i = 0; h.bt <= 0 && i < 8; i++) { h.bt += .055; const a = h.ba + rf(-.28, .28); const [fx0, fy0] = maw(h); if (R() < .3) gleam(fx0, fy0, 34, 0xff9a3a, .14, .5); if (blockedLine(h.x, h.y, h.x + Math.cos(h.ba) * 50, h.y + Math.sin(h.ba) * 30)) continue; shoot(fx0, fy0, a, rf(230, 350), { f: 'sufl0', d0: rf(-.06, .1), own: 1, mul: .34, sk: 1, src: 'b', life: .55, r: 18, pierce: 3, burn: 2, spin: 1, grow: 1, quiet: 1, lift: Math.max(0, h.y - 22 + Math.sin(h.ba) * 30 - fy0), sink: 70 }); } }
   if (h.roll > 0) dashStep(h, dt);
   else {
-    if (m > .12) { h.fx = mx / m; h.fy = my / m; if (!h.atk && !h.cast && !(h.spin > 0) && !(h.breath > 0)) { if (Math.abs(mx) > .12) h.dir = mx > 0 ? 1 : -1; h.fd = d8(mx, my, h.fd); } if (h.act && h.act.t > .08) { h.act = null; UI.act(0); } const v = ST.sp * (h.atk ? .55 : h.spin > 0 ? .85 : h.breath > 0 ? .4 : h.cast ? h.cast.d.mv : 1) * (h.slowT > 0 ? .6 : 1) * (h.ghost ? .85 : 1) * (h.grab || 1); move(h, mx * v * dt, my * v * dt, 9); const st0 = Math.floor((h.wt || 0) * 2); h.wt = (h.wt || 0) + dt * v * m / PACE; if (Math.floor(h.wt * 2) !== st0 && !h.ghost) AU.p('step'); }
+    if (m > .12) { h.fx = mx / m; h.fy = my / m; if (!h.atk && !h.cast && !(h.spin > 0) && !(h.breath > 0)) { if (Math.abs(mx) > .12) h.dir = mx > 0 ? 1 : -1; h.fd = d8(mx, my, h.fd); } if (h.act && (h.act.t > .08 || h.act.w > .08)) { h.act = null; UI.act(0); } const v = ST.sp * (h.atk ? .55 : h.spin > 0 ? .85 : h.breath > 0 ? .4 : h.cast ? h.cast.d.mv : 1) * (h.slowT > 0 ? .6 : 1) * (h.ghost ? .85 : 1) * (h.grab || 1); move(h, mx * v * dt, my * v * dt, 9); const st0 = Math.floor((h.wt || 0) * 2); h.wt = (h.wt || 0) + dt * v * m / PACE; if (Math.floor(h.wt * 2) !== st0 && !h.ghost) AU.p('step'); }
     else h.wt = .2;
     const can = !h.ghost && !h.act && S.eq.arma && h.stun <= 0 && !(h.spin > 0) && !(h.breath > 0) && !h.cast; if (can && !h.atk && !(h.acd > 0) && (S.auto || IN.atk || GM.target)) attack();
   }
   if (h.atk) { const a = h.atk; a.t += dt; if (!a.hit && a.t > a.T * .55) { a.hit = 1; strike(); } if (a.t >= a.T) h.atk = null; }
-  if (h.act) { const a = h.act; a.t += dt; UI.act(a.t / a.T); if (a.n && !['troita', 'cufar', 'suflet', 'par', 'ham0'].includes(a.n.k)) { const k = a.t % .45 / .45; if (k < (a.lk || 1)) { AU.p(['fier', 'argint', 'ham2'].includes(a.n.k) ? 'mine' : a.n.k === 'lemn' ? 'chop' : 'rustle'); burst(a.n.x, a.n.y - 14, 3, 0xffffff, 80); } a.lk = k; } if (a.n) h.fd = d8(a.n.x - h.x, a.n.y - h.y, h.fd); if (a.t >= a.T) { const n = a.n; h.act = null; UI.act(0); if (a.home) goHome(); else doneNode(n); } }
+  if (h.act && h.act.at) { const a = h.act, x = a.at[0] - h.x, y = a.at[1] - h.y, L = Math.hypot(x, y); a.w = (a.w || 0) + dt; if (L < 3) a.at = null; else if (a.w > 1.2) { a.at = null; if (dist(a.n, h) > a.n.r) h.act = null; } else { const v = Math.min(L, 120 * dt); move(h, x / L * v, y / L * v, 9); h.fd = d8(x, y, h.fd); h.wt = (h.wt || 0) + v / PACE; } }
+  else if (h.act) { const a = h.act; a.t += dt; UI.act(a.t / a.T); if (a.c) { const k = reap(a); if (k >= BITES && (a.lk ?? 0) < BITES) { const sx = (h.x + a.n.x) / 2 + (a.n.x > h.x ? 5 : -5); AU.p({ wood: 'chop', min: 'mine', herb: 'rustle' }[a.c]); burst(sx, a.n.y - (a.c === 'wood' ? 34 : a.c === 'min' ? 18 : 6), a.c === 'herb' ? 3 : 6, { wood: 0xd8a468, min: 0xffe0a0, herb: 0x8fc07a }[a.c], 90); } a.lk = k; h.fd = a.n.x < h.x ? 4 : 0; } else if (a.n) h.fd = d8(a.n.x - h.x, a.n.y - h.y, h.fd); if (a.t >= a.T) { const n = a.n; h.act = null; UI.act(0); if (a.home) goHome(); else doneNode(n); } }
   if (H !== h) return; // the zone changed under us
-  if (h.spin > 0) f = 'hs' + spinF(h); else if (h.roll > 0) f = 'ht' + Math.min(5, Math.floor((1 - h.roll / DASH) * 6)); else if (cf) f = cf; else if (h.breath > 0) f = 'ha3'; else if (h.atk) { const k = Math.min(5, Math.floor(h.atk.t / h.atk.T * 6)); f = m > .12 ? 'hr' + (h.atk.b || S.cls === 'arcas' || S.cls === 'solomonar' ? 'a' : 'b') + k + Math.floor(h.wt * 8) % 8 : (h.atk.b ? 'ha' : 'hb') + k; } else if (h.act && h.act.n) f = ['fier', 'argint', 'ham2', 'lemn'].includes(h.act.n.k) ? 'ha' + Math.floor(h.act.t % .45 / .45 * 6) : 'hk0'; else if (m > .12) f = 'hw' + Math.floor(h.wt * WALK) % WALK; else f = 'hi' + Math.floor(GM.t * 7.5) % BREATH;
+  if (h.spin > 0) f = 'hs' + spinF(h); else if (h.roll > 0) f = 'ht' + Math.min(5, Math.floor((1 - h.roll / DASH) * 6)); else if (cf) f = cf; else if (h.breath > 0) f = 'ha3'; else if (h.atk) { const k = Math.min(5, Math.floor(h.atk.t / h.atk.T * 6)); f = m > .12 ? 'hr' + (h.atk.b || S.cls === 'arcas' || S.cls === 'solomonar' ? 'a' : 'b') + k + Math.floor(h.wt * 8) % 8 : (h.atk.b ? 'ha' : 'hb') + k; } else if (h.act && h.act.at) f = 'hw' + Math.floor(h.wt * WALK) % WALK; else if (h.act && h.act.c && FR['hg' + h.act.c[0] + '0']) f = 'hg' + h.act.c[0] + reap(h.act); else if (h.act && h.act.n) f = 'hk0'; else if (m > .12) f = 'hw' + Math.floor(h.wt * WALK) % WALK; else f = 'hi' + Math.floor(GM.t * 7.5) % BREATH;
   setD(h.s, viewed(f, f[1] === 'r' ? d8(h.fx, h.fy) : h.fd), h.fd); const gh = h.ghost ? Math.sin(GM.t * 3) * 3 - 7 : 0; h.s.setPosition(h.x, h.y + gh).setDepth(h.y + (Z.id === 'prolog' ? 14 : h.ghost ? 6 : 0)).setTint(h.ghost ? 0x8fdcff : h.hurt > 0 ? 0xff8a80 : h.slowT > 0 ? 0xa0c8ff : 0xffffff).setRotation(0); sz(h.s, 1); h.mvd = h.x !== was[0] || h.y !== was[1]; ghostly(h, gh); if (h.roll > 0) { if (!(h.spin > 0)) dashDress(h); horaDress(h); if (h.dr) dragon(h); } else castDress(h); drawAim(h, dt); if (h.atk) { const u = h.atk.t / h.atk.T, bow = S.cls === 'arcas', p = u < .4 ? -u / .4 * 2.5 : u < .62 ? (u - .4) / .22 * 8 - 2.5 : 5.5 * (1 - (u - .62) / .38), q = bow ? (u > .55 && u < .8 ? -3 : 0) : S.cls === 'solomonar' ? p * .4 : p; h.s.x += Math.round((h.ax || 0) * q); h.s.y += Math.round((h.ay || 0) * q * .7); if (S.cls === 'solomonar' && u > .1 && u < .55 && R() < .5) crackle(h.x + h.dir * 6, h.y - 74, 8 + u * 14, 0x6ab8ff); }
 }
 

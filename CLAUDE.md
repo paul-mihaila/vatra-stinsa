@@ -26,11 +26,11 @@ Portrait action RPG for phones: Android first, maybe iOS later; for now a browse
 - Each boss keeps a soul; bringing it home brings back Toma, the miner, then the elder. Toma must be home after the first map, so that gear matters early.
 - Danger: with grey gear a normal foe takes about 6 to 13% of the hero's life a blow, a leader up to 24%, a big telegraphed boss attack 15 to 34%. Map 1 is gentler. In `FO`, `dmg` is the prologue blow and `hit` the one in the maps; `teste/cazuri/danger.js` guards the limits.
 - Pace: levels about 4, 7 and 9 to 10 at the end of the maps, about 50 enemies a map. One point a level, 11 in all.
-- Enemies drop gold, materials and only common (grey) gear; enchanted gear comes from chests and bosses, better gear from the forge. Only pieces the class can wear drop.
+- Gear is seldom and matters: about five pieces a map, from three chests, the boss and one or two leaders; common foes almost never leave any, and what foes leave is always common (grey). A long time without a piece makes the next leader leave one. Enchanted gear comes from chests and bosses, better gear from the forge. Only pieces the class can wear drop, bare and outgrown places first (`DROP`, `slotFor`). Every piece that falls gets a light, a ring and a sound, never a window.
 - Armour belongs to the class: mail and plate (Voinic), leather (Arcaș), cloth (Solomonar). Belt, cloak and talisman are shared.
 - No attributes: figures come from level and gear, powers from the tree. The first point goes into the first power; until then it does not exist on the screen. Forgetting is free at the hearth.
-- Forge: a grey piece takes an ingredient as its heart (one sure property, can be changed for ever); what a boss left makes it rare. No tempering, no +1 to +5, no timing game.
-- Wood, ore and herbs cannot be gathered until someone teaches it: Ilie at the mill, the miner on the ridge, Dochia on the ridge.
+- Forge: a grey piece takes an ingredient as its heart (one sure property, can be changed for ever); what a boss left makes it rare. No tempering, no +1 to +5, no timing game. Once home, Toma only improves pieces; crafting new ones opens when the three pieces of his hammer are brought to him.
+- Wood, ore and herbs cannot be gathered until someone teaches it: Ilie at the mill, the miner on the ridge, Dochia on the ridge. Each gives the tool (axe, pick, sickle), and the hero is seen working with it, not with his weapon (`GATHER` in `hero.js`). Knowing the craft is owning the tool: nothing extra is saved.
 - It should be neither too complex nor brainless.
 - All worn gear is visible on the hero.
 

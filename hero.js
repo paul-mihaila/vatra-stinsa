@@ -66,6 +66,15 @@ const dashV = up => [[-29, .95, 4, 3, 0], [-25, .8, 8, 7, 3], [-23.5, .72, 10, 9
 /** how each weapon is carried when it is not striking: what is heavy lies on the shoulder, a sabre points where he looks, or streams out behind him when he runs */
 /** the round dance: the whole man turns, once round in SPIN drawings, beginning and ending with his face to the viewer (see whirl) */
 const SPIN = 24, TILT = .5, hSpin = i => ({ run: 1, wl: 1, wv: i / SPIN, br: .3, y: -28 + .8 * Math.cos(i / SPIN * TAU * 2), sp: 0, tw: 0, af: [0, 0], ab: [0, 0], lf: [-6, -1, -1], lb: [6, -1, 1], cl: 0 });
+/** gathering: eight drawings a stroke; the tool lands in the sixth. The axe comes round from the shoulder, the pick from overhead, the sickle is drawn along the ground */
+const REAP = 8, BITES = 5, twoHand = (L, y) => L.map(([gx, gy, wa, sp, tw, dy], i) => ({ two: 1, gr: [gx, gy], wa, sp, tw, br: .4, y: y + dy, lf: [-8, -1, -1], lb: [9, -1, 1], af: [0, 0], ab: [0, 0], cl: .1 + Math.abs(tw) * .3, wv: i / REAP }));
+const GATHER = {
+  wood: twoHand([[9, -41, 2.35, .04, .1, 0], [5, -42, 2.95, -.02, -.2, .2], [1, -42, 4, -.06, -.5, .4], [-1, -42, 4.2, -.08, -.6, .4], [10, -43, 2.6, .06, .2, -.2], [13, -38, 1.5, .18, .8, -1.2], [13, -37.5, 1.46, .19, .85, -1.3], [12, -39, 1.8, .12, .5, -.6]].map(q => [...q.slice(0, 5), -q[5]]), -31.6),
+  min: twoHand([[10, -40, 2.2, .06, .1, 0], [12, -48, 2.8, 0, -.05, .2], [11.5, -58, 3.3, -.05, -.15, .5], [10.5, -60, 3.55, -.06, -.2, .6], [14, -49, 2.4, .08, .2, 0], [14, -33, 1.02, .3, .7, -2.4], [14, -33, 1.06, .31, .7, -2.5], [13, -37, 1.6, .2, .4, -1]].map(q => [...q.slice(0, 5), -q[5]]), -31.6),
+  herb: [[.72, .36, 1.6, .17], [.88, .4, 1.85, .14], [.94, .42, 1.95, .13], [.78, .36, 1.65, .16], [.48, .3, 1.15, .22], [.18, .28, .75, .26], [.2, .29, .8, .26], [.46, .33, 1.25, .21]].map(([a, b, wa, sp], i) => ({ ...HP.k[0], sp, af: [a, b], ab: [.72 + (i > 4 ? .08 : 0), .35], wa, br: .4, wv: i / REAP }))
+};
+/** the tool of a craft, drawn as a weapon in the hand */
+const toolOf = k => ({ b: 'u_' + k, st: 1, c: 4 });
 const HEAVY = { buzdugan: 1, topor: 1, par: 1 };
 const carry = (q, w) => HEAVY[w] ? { ...q, car: 1, af: q.idle ? [-.16 - q.br * .05, 2.3 + q.br * .05] : [-.12 + (q.tw || 0) * .25, 2.28], wa: -2.36 + (q.tw || 0) * .12 } : w === 'palos' ? q.idle ? { ...q, car: 1, af: [-.05 - q.br * .05, 1.15], wa: 2.42 + q.br * .05 } : { ...q, af: [-.62 + (q.tw || 0) * .3, .5], wa: -1.82 } : w === 'arc' ? { ...q, ab: q.idle ? [.75 + q.br * .06, .25] : [.55, .5] } : w === 'toiag' ? q.idle ? { ...q, wh: 1, ab: [.3 + q.br * .05, .95 - q.br * .05], wa: 3.1 } : { ...q, wh: 1, ab: [.5 + (q.br - .5) * .12, .8], wa: 2.92, af: [q.af[0] * .8, .8] } : q;
 /** the same for a dash: a staff stays upright in the hand that carries it */
@@ -188,7 +197,7 @@ function bakeHero(scene, L, key = 'hero', pre = 'h', kit = { i: BREATH, w: WALK,
   const w = L.g.arma ? L.g.arma.b : '', O = [], add = (n, q) => O.push({ n: pre + n, px: heroPx(L, q) }); for (let i = 0; i < kit.i; i++) add('i' + i, carry(hIdle(i), w)); for (let i = 0; i < kit.w; i++) add('w' + i, carry(hRun(i, w), w));
   if (kit.a) { const A = w === 'arc' ? HP.bow : w === 'toiag' ? HP.staff : 0; for (let i = 0; i < 6; i++) { add('a' + i, A ? A[i] : HP.a[i]); add('b' + i, A ? A[i] : HP.b[i]); } } if (kit.t) { for (const k of 'tsk') HP[k].forEach((q, i) => add(k + i, k === 't' ? tuck(q, w) : q)); for (let i = 0; i < SPIN; i++) add('s' + i, hSpin(i)); FALL.forEach((o, i) => O.push({ n: pre + 'd' + i, px: fallen(L, o) })); const A = w === 'arc' ? HP.bow : w === 'toiag' ? HP.staff : 0; for (const c of 'ab') if (!A || c === 'a') for (let i = 0; i < 6; i++) for (let p = 0; p < 8; p++) { const q = (A || HP[c])[i], r = hRun(p, w, 8); add('r' + c + i + p, { ...q, lf: r.lf, lb: r.lb, y: r.y, j: 0, run: 1, sp: q.sp * .55 + .12, cl: .7, wv: p / 8 }); } }
   packPx(scene, key, O); if (!kit.t) return;
-  const turn = bakeHero.n = (bakeHero.n || 0) + 1; for (let part = 0; part < 3; part++) setTimeout(() => { if (turn !== bakeHero.n) return; const V = [], w = L.g.arma ? L.g.arma.b : '', add = (n, q) => V.push({ n: pre + n, px: heroPx(L, q) }); turned(add, w, kit, part); packPx(scene, key + 'v' + part, V); }, 30 + part * 40);
+  const turn = bakeHero.n = (bakeHero.n || 0) + 1; for (let part = 0; part < 4; part++) setTimeout(() => { if (turn !== bakeHero.n) return; const V = [], w = L.g.arma ? L.g.arma.b : '', add = (n, q) => V.push({ n: pre + n, px: heroPx(L, q) }); if (part === 3) for (const k in GATHER) { const T = { ...L, g: { ...L.g, arma: toolOf(k) } }; GATHER[k].forEach((q, i) => V.push({ n: pre + 'g' + k[0] + i, px: heroPx(T, q) })); } else turned(add, w, kit, part); packPx(scene, key + 'v' + part, V); }, 30 + part * 40);
 }
 /** everything that is not seen from the side, in three helpings */
 function turned(add, w, kit, part) {
