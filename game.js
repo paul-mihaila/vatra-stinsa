@@ -73,8 +73,8 @@ function reveal() { const cx = Math.floor(H.x / C), cy = Math.floor(H.y / C); fo
 /* ---------- foes */
 function spawn(k, x, y, lv, o = {}) {
   const d = FO[k], el = o.elite, tl = 1 + (nightOf(Z.tier || 1) - 1) * .3, e = { k, d, x, y, hx: x, hy: y, lv, v: k === 'strigoi' && R() < .45, st: o.awake ? 'chase' : 'sleep', t: 0, cd: rf(.2, 1.2), fd: ri(0, 7), ph: R(), stun: 0, slow: 0, burn: 0, kx: 0, ky: 0, sc: el ? 1.3 : 1, mods: [], ...o };
-  e.mhp = d.hp * (1 + (lv - 1) * .2) * tl; e.dmg = d.dmg * (1 + (lv - 1) * .12) * tl; e.sp = d.sp;
-  if (el) { const m = Z.tier === 1 ? MAPS[0].mods : Object.keys(MODS), n = nightOf(Z.tier || 1); while (e.mods.length < Math.min(3, n)) { const q = pick(m); if (!e.mods.includes(q)) e.mods.push(q); } e.mhp *= (e.mods.includes('vanjos') ? 5 : 3.6) * (e.ox ? .5 : k === 'varcolac' ? .7 : 1); e.dmg *= 1.25; if (e.mods.includes('iute')) e.sp *= 1.35; }
+  e.mhp = d.hp * (1 + (lv - 1) * .2) * tl; e.dmg = Z.id === 'prolog' ? d.dmg : (d.hit || d.dmg) * (1 + (lv - 1) * .16); e.sp = d.sp;
+  if (el) { const m = Z.tier === 1 ? MAPS[0].mods : Object.keys(MODS), n = nightOf(Z.tier || 1); while (e.mods.length < Math.min(3, n)) { const q = pick(m); if (!e.mods.includes(q)) e.mods.push(q); } e.mhp *= (e.mods.includes('vanjos') ? 5 : 3.6) * (e.ox ? .5 : k === 'varcolac' ? .7 : 1); e.dmg *= 1.6; if (e.mods.includes('iute')) e.sp *= 1.35; }
   e.r = d.r * e.sc; e.hp = e.mhp; E.push(e); return e;
 }
 function spawnPacks() { for (const p of Z.packs) p.list.forEach((k, i) => { let x = p.x, y = p.y; for (let t = 0; t < 20; t++) { const a = R() * TAU, r = R() * p.r * C; x = p.x + Math.cos(a) * r; y = p.y + Math.sin(a) * r; if (fits(x, y)) break; [x, y] = freeSpot(p.x, p.y); } spawn(k, x, y, Z.lvl(y), { elite: p.elite && i === 0, ham: p.ham && i === 0, ox: p.big && i === 0, pack: p }); }); const b = spawn(mapNow().boss, Z.boss[0], Z.boss[1] - 110, Z.lvl(Z.boss[1]), { boss: 1 }); resetBoss(b); }
@@ -292,7 +292,7 @@ function updFoe(e, dt) {
   else if (e.st === 'chase') {
     const D0 = e.d; if (H.dead) { } else if (e.prey) prey(e, dt); else if (d < D0.rg + 4 && e.cd <= 0 && (D0.phase || (D0.at === 'dash' || D0.at === 'leap' ? clearWay(e.x, e.y, H.x, H.y) : d <= 60 || !blockedLine(e.x, e.y, H.x, H.y)))) begin(e, d); else if (D0.keep && d < D0.keep) steer(e, e.sp * .75, dt, 1); else if (d > (D0.keep || (D0.at === 'dash' || D0.at === 'leap' ? 44 : D0.rg * .72)) || d > 40 && blockedLine(e.x, e.y, H.x, H.y)) steer(e, e.sp, dt);
   } else if (e.st === 'wind') { const T = e.d.wu; fr = '_a' + Math.min(5, Math.floor(e.t / T * 6)); if (e.t >= T) { e.st = 'act'; e.t = 0; act(e); } }
-  else if (e.st === 'act') { fr = '_a' + (e.dash ? 6 + Math.min(2, Math.floor(e.t / e.dT * 3)) : 6 + Math.min(2, Math.floor(e.t / .05))); if (e.dash) { const hit = move(e, e.dash[0] * dt, e.dash[1] * dt, 9); if (!e.dh && d < e.r + 16) { e.dh = 1; hurtHero(e.dmg, e); } if (e.t > e.dT || hit) { e.dash = null; if (e.k === 'varcolac') { hazard({ x: e.x, y: e.y, r: 48, T: .3, dmg: e.dmg, foe: e }); } e.st = 'rec'; e.t = 0; } } else if (e.t > .16) { e.st = 'rec'; e.t = 0; } }
+  else if (e.st === 'act') { fr = '_a' + (e.dash ? 6 + Math.min(2, Math.floor(e.t / e.dT * 3)) : 6 + Math.min(2, Math.floor(e.t / .05))); if (e.dash) { const hit = move(e, e.dash[0] * dt, e.dash[1] * dt, 9); if (!e.dh && d < e.r + 16) { e.dh = hurtHero(e.dmg, e) ? 2 : 1; } if (e.t > e.dT || hit) { e.dash = null; if (e.k === 'varcolac') { hazard({ x: e.x, y: e.y, r: 48, T: .3, dmg: e.dmg, foe: e, soft: e.dh === 2 }); } e.st = 'rec'; e.t = 0; } } else if (e.t > .16) { e.st = 'rec'; e.t = 0; } }
   else if (e.st === 'rec') { fr = '_a' + (9 + Math.min(3, Math.floor(e.t / .11))); if (e.t > .42) { e.st = 'chase'; e.cd = e.d.cd * rf(.8, 1.3) * (e.mods.includes('iute') ? .7 : 1); } }
   if (e.dead || !e.s) return;
   // keep bodies apart

@@ -18,7 +18,7 @@ const CLS = {
     { n: ['Izbitura', 'Earthbreaker'], d: ['Lovește pământul și amețește tot ce e aproape.', 'Strikes the ground and stuns everything near.'], cd: 6, i: 'izb' }, { n: ['Hora', 'Whirling dance'], d: ['Te învârți ca la horă și lovești în jur cât mergi.', 'Spin like the round dance, striking all around as you walk.'], cd: 10, i: 'hora', lv: 4 }] },
   arcas: { n: ['Arcaș', 'Archer'], d: ['Săgeți de departe. Poartă piele și merge mai iute.', 'Arrows from afar. Wears leather and moves faster.'], w: ['arc'], hp: 140, tough: .73, rng: 230, as: 1.95, sk: [
     { n: ['Săgeata de foc', 'Fire arrow'], d: ['Trece prin toți dușmanii și îi aprinde.', 'Passes through every enemy and sets them alight.'], cd: 5, i: 'foc' }, { n: ['Ploaia de săgeți', 'Rain of arrows'], d: ['Săgețile cad peste un loc timp de 2 secunde.', 'Arrows fall on one spot for 2 seconds.'], cd: 10, i: 'ploaie', lv: 4 }] },
-  solomonar: { n: ['Solomonar', 'Storm Mage'], d: ['Stăpânul vremii din Școala Solomonarilor. Fulgerul lui sare de la unul la altul. Poartă pânză și își reîncarcă puterile mai repede.', 'A weather-master of the wizards’ school. His lightning leaps between foes. Wears cloth, and his powers return sooner.'], w: ['toiag'], hp: 124, tough: .725, rng: 210, as: 1.3, sk: [
+  solomonar: { n: ['Solomonar', 'Storm Mage'], d: ['Stăpânul vremii din Școala Solomonarilor. Fulgerul lui sare de la unul la altul. Poartă pânză și își reîncarcă puterile mai repede.', 'A weather-master of the wizards’ school. His lightning leaps between foes. Wears cloth, and his powers return sooner.'], w: ['toiag'], hp: 124, tough: .66, rng: 210, as: 1.3, sk: [
     { n: ['Grindina', 'Hail'], d: ['Cheamă grindina peste dușmani și îi încetinește.', 'Calls hail on the enemies and slows them.'], cd: 6, i: 'grind' }, { n: ['Suflarea balaurului', "Dragon's breath"], d: ['Balaurul pe care îl călărești suflă foc în față.', 'The dragon you ride breathes fire ahead of you.'], cd: 11, i: 'balaur', lv: 4 }] }
 };
 /** five pieces belong to the class, each class its own make; belt, cloak and talisman fit everyone */
@@ -82,19 +82,20 @@ const SCRAP = { voinic: 'zale', arcas: 'curele', solomonar: 'petice' }, scrap = 
 const CRAFT = { lemn: 'wood', fier: 'min', ham2: 'min', argint: 'arg', matraguna: 'herb' };
 /* how often a common foe drops something: gold, components, and now and then a plain piece the hero's class can wear */
 const DROP = { gold: .22, mat: .17, gear: .11 };
+/* dmg is the blow in the prologue, hit the one in the three maps; bosses have only one */
 /* k:[ro,en] hp dmg speed xp radius attack range windup cooldown */
 const FO = {
-  strigoi: { n: ['Strigoi', 'Risen'], hp: 46, dmg: 11, sp: 62, xp: 5, r: 12, at: 'swipe', rg: 40, wu: .5, cd: 1.1, h: 58, mat: 'panza', sign: 0xe8d8a8 },
-  lup: { n: ['Lup', 'Wolf'], hp: 38, dmg: 11, sp: 108, xp: 8, r: 12, at: 'dash', rg: 118, wu: .5, cd: 1.9, h: 36, mat: 'piele', sign: 0xffd23a },
-  moroi: { n: ['Moroi', 'Wraith'], hp: 40, dmg: 12, sp: 52, xp: 7, r: 12, at: 'bolt', rg: 200, wu: .55, cd: 2, h: 58, mat: 'esenta', keep: 130, glow: 0x6fa8ff, sign: 0xb8ecff },
-  iele: { n: ['Iele', 'Wood Maiden'], hp: 54, dmg: 17, sp: 70, xp: 13, r: 12, at: 'hora', rg: 210, wu: .6, cd: 2.8, h: 66, mat: 'esenta', keep: 140, glow: 0x7fffc0, sign: 0xa0ffd0 },
-  capcaun: { n: ['Căpcăun', 'Ogre'], hp: 205, dmg: 31, sp: 46, xp: 25, r: 20, at: 'slam', rg: 72, wu: .95, cd: 1.7, h: 84, mat: 'colt', sign: 0xff9a4a },
-  varcolac: { n: ['Vârcolac', 'Werewolf'], hp: 145, dmg: 22, sp: 96, xp: 26, r: 16, at: 'leap', rg: 165, wu: .6, cd: 1.9, h: 62, mat: 'colt', sign: 0xff6a4a },
-  ciot: { n: ['Ciot viu', 'Living stump'], hp: 30, dmg: 11, sp: 76, xp: 8, r: 12, at: 'swipe', rg: 36, wu: .5, cd: 1.2, h: 40, mat: 'lemn', sign: 0xb8e070 },
+  strigoi: { n: ['Strigoi', 'Risen'], hp: 46, dmg: 11, hit: 20, sp: 62, xp: 5, r: 12, at: 'swipe', rg: 40, wu: .5, cd: 1.1, h: 58, mat: 'panza', sign: 0xe8d8a8 },
+  lup: { n: ['Lup', 'Wolf'], hp: 38, dmg: 11, hit: 27, sp: 108, xp: 8, r: 12, at: 'dash', rg: 118, wu: .5, cd: 1.9, h: 36, mat: 'piele', sign: 0xffd23a },
+  moroi: { n: ['Moroi', 'Wraith'], hp: 40, dmg: 12, hit: 22, sp: 52, xp: 7, r: 12, at: 'bolt', rg: 200, wu: .55, cd: 2, h: 58, mat: 'esenta', keep: 130, glow: 0x6fa8ff, sign: 0xb8ecff },
+  iele: { n: ['Iele', 'Wood Maiden'], hp: 54, dmg: 17, hit: 30, sp: 70, xp: 13, r: 12, at: 'hora', rg: 210, wu: .6, cd: 2.8, h: 66, mat: 'esenta', keep: 140, glow: 0x7fffc0, sign: 0xa0ffd0 },
+  capcaun: { n: ['Căpcăun', 'Ogre'], hp: 205, dmg: 31, hit: 38, sp: 46, xp: 25, r: 20, at: 'slam', rg: 72, wu: .95, cd: 1.7, h: 84, mat: 'colt', sign: 0xff9a4a },
+  varcolac: { n: ['Vârcolac', 'Werewolf'], hp: 145, dmg: 22, hit: 29, sp: 96, xp: 26, r: 16, at: 'leap', rg: 165, wu: .6, cd: 1.9, h: 62, mat: 'colt', sign: 0xff6a4a },
+  ciot: { n: ['Ciot viu', 'Living stump'], hp: 30, dmg: 11, hit: 25, sp: 76, xp: 8, r: 12, at: 'swipe', rg: 36, wu: .5, cd: 1.2, h: 40, mat: 'lemn', sign: 0xb8e070 },
   umbra: { n: ['???', '???'], hp: 99999, dmg: 9999, sp: 78, xp: 0, r: 20, at: 'swipe', rg: 60, wu: .55, cd: .8, h: 130, phase: 1 },
-  moara: { n: ['Moroiul Morii', 'The Mill Wraith'], hp: 620, dmg: 16, sp: 44, xp: 45, r: 30, at: 'boss', h: 118, glow: 0x6fa8ff },
-  lupb: { n: ['Vârcolacul bătrân', 'The Old Werewolf'], hp: 900, dmg: 20, sp: 74, xp: 90, r: 32, at: 'boss', h: 104, glow: 0xd8b070 },
-  muma: { n: ['Muma Pădurii', 'The Forest Hag'], hp: 1500, dmg: 29, sp: 48, xp: 150, r: 34, at: 'boss', h: 176, glow: 0xffb040 }
+  moara: { n: ['Moroiul Morii', 'The Mill Wraith'], hp: 620, dmg: 30, sp: 44, xp: 45, r: 30, at: 'boss', h: 118, glow: 0x6fa8ff },
+  lupb: { n: ['Vârcolacul bătrân', 'The Old Werewolf'], hp: 900, dmg: 38, sp: 74, xp: 90, r: 32, at: 'boss', h: 104, glow: 0xd8b070 },
+  muma: { n: ['Muma Pădurii', 'The Forest Hag'], hp: 1500, dmg: 37, sp: 48, xp: 150, r: 34, at: 'boss', h: 176, glow: 0xffb040 }
 };
 const MODS = { iute: ['Iute', 'Swift'], vanjos: ['Vânjos', 'Hulking'], venin: ['Veninos', 'Venomous'], ger: ['De ger', 'Frostbound'], spini: ['Cu duhuri', 'Haunted'] };
 const HAM = [['Capul ciocanului', 'Hammer head'], ['Coada de corn', 'Cornel handle'], ['Pana de argint', 'Silver wedge']];
