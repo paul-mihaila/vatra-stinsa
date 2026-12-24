@@ -76,7 +76,7 @@ Every check is printed as `ok` or `FAIL`; it takes about a minute. `npm test -- 
 | `audio.js` | Sound effects, mixing, volume |
 | `music.js` | The tunes: melody, chords and tempo, all 8-bit |
 | `index.html` | Page, styles and the font |
-| `teste/` | Automatic checks: fights, bosses, the tree, saves, touch, items, story, maps, screens |
+| `teste/` | Automatic checks: fights, how hard foes hit, bosses, the tree, saves, touch, items, story, maps, screens |
 | `link/` | Builds the page protected by a password |
 
 Library included: Phaser 3.90 (MIT). Font included: Jersey 10 (SIL Open Font License).

@@ -69,6 +69,8 @@ function growForest(tier) {
 }
 
 /* ------------------------------------------------ those met on the way, and those brought home */
+/** what each of them teaches out in the wild */
+const TEACH = { ilie: 'wood', baies: 'min', doch: 'herb' };
 const FOLKS = {
   ilie: { who: ILIE, art: 'padurar', v: 118, l: () => T('Vorbește cu Ilie', 'Talk to Ilie') }, doch: { who: DOCHIA, art: 'dochia', v: 290, l: () => T('Vorbește cu Baba Dochia', 'Talk to Old Dochia') }, baies: { who: BAIES, art: 'baies', v: 150, l: () => T('Vorbește cu băieșul', 'Talk to the miner') },
   mos: { who: MOS, art: 'mos', v: 175, l: () => T('Vorbește cu moșul', 'Talk to the elder') }, smith: { who: SMITH, art: 'faur', v: 130, l: () => T('Vorbește cu Toma', 'Talk to Toma') }

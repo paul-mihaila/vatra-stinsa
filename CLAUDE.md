@@ -24,6 +24,7 @@ Portrait action RPG for phones: Android first, maybe iOS later; for now a browse
 - The prologue (burning village) cannot be won: constant waves, the hero does almost no damage, it should feel like being hunted.
 - Chapter 1 is three maps, each with its own boss, enemies and one or two things to gather: Moara Strigoilor (Moroiul Morii), Creasta Lupilor (the old werewolf), Codrul Adormit (Muma Pădurii, the chapter's last and hardest). Mechanics come slowly: bolts, then charges, then splitting seeds. After it the maps return as harder nights, nine in all.
 - Each boss keeps a soul; bringing it home brings back Toma, the miner, then the elder. Toma must be home after the first map, so that gear matters early.
+- Danger: with grey gear a normal foe takes about 6 to 13% of the hero's life a blow, a leader up to 24%, a big telegraphed boss attack 15 to 34%. Map 1 is gentler. In `FO`, `dmg` is the prologue blow and `hit` the one in the maps; `teste/cazuri/danger.js` guards the limits.
 - Pace: levels about 4, 7 and 9 to 10 at the end of the maps, about 50 enemies a map. One point a level, 11 in all.
 - Enemies drop gold, materials and only common (grey) gear; enchanted gear comes from chests and bosses, better gear from the forge. Only pieces the class can wear drop.
 - Armour belongs to the class: mail and plate (Voinic), leather (Arcaș), cloth (Solomonar). Belt, cloak and talisman are shared.
