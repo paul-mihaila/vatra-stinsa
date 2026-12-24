@@ -81,10 +81,12 @@ function talkTo(k) {
   if (k === 'ilie') return S.know.wood ? one(TALK.wood2) : say(TALK.wood1, () => learn('wood'));
   if (k === 'baies') return Z.id === 'sat' ? one(TALK.mine3) : S.know.min ? one([TALK.mine1[2], TALK.mine1[0]]) : say(TALK.mine1, () => learn('min'));
   if (k === 'mos') return one(TALK.elder2);
-  if (k === 'smith') return S.ham.every(Boolean) && !S.seen.ham ? say(TALK.smith2, () => { S.seen.ham = 1; save(); UI.obj(); UI.forge(); }) : UI.forge();
+  if (k === 'smith') return S.ham.every(Boolean) && !S.seen.ham ? say(TALK.smith2, () => { S.seen.ham = 1; save(); UI.obj(); UI.forge('mk'); }) : UI.forge();
   if (S.know.herb) return one(TALK.doch3); const have = S.mat.piele || 0, met = S.seen.doch, L = met ? [] : TALK.doch1; S.seen.doch = 1;
   if (have >= 3) return say(L.concat(TALK.doch2), () => { S.mat.piele -= 3; learn('herb'); }); UI.say(DOCHIA, met ? [T('Trei piei de lup. Ai adus ', 'Three wolf hides. You have brought ') + have + '.'] : L.map(TT), () => { save(); UI.obj(); });
 }
+/** the tool that comes with a craft; whoever knows the craft has it, so it is never lost and takes no room */
+const TOOLS = { wood: ['Toporul lui Ilie', "Ilie's axe"], min: ['Târnăcopul băieșului', "The miner's pick"], herb: ['Secera Dochiei', "Dochia's sickle"] }, craftOf = k => CRAFT[k] === 'arg' ? 'min' : CRAFT[k];
 /** what learning a craft says on the screen */
 const LEARN = { wood: [['Ai învățat pădurăritul', 'You have learned woodcutting'], ['Acum poți tăia lemn', 'You can now cut wood']], min: [['Ai învățat minatul', 'You have learned mining'], ['Acum poți sparge fier', 'You can now mine iron']], arg: [['Ai învățat să scoți argint', 'You have learned to mine silver'], ['Argintul e în Codrul Adormit', 'Silver lies in the Sleeping Forest']], herb: [['Ai învățat ierburile', 'You have learned herbs'], ['Acum poți culege mătrăgună', 'You can now pick mandrake']] };
 const UNTAUGHT = { wood: [['Nu știi să tai lemne', 'You have not learned woodcutting'], ['Ilie Pădurarul te poate învăța. Stă lângă poarta morii', 'Ilie the woodcutter can teach you. He is near the gate at the mill']], min: [['Nu știi să sapi', 'You have not learned mining'], ['Caută-l pe băieș, la intrarea pe Creasta Lupilor', 'Look for the miner, at the foot of Wolf Ridge']], arg: [['Nu știi să scoți argint', 'You cannot mine silver yet'], ['Băieșul știe, dar sufletul lui e la lup', 'The miner knows how, but the old wolf has his soul']], herb: [['Nu cunoști ierburile', 'You do not know herbs'], ['Baba Dochia, de pe Creasta Lupilor, le știe', 'Old Dochia, on Wolf Ridge, knows them']] };

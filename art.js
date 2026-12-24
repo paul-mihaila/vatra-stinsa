@@ -61,5 +61,5 @@ function bakeStatic(scene) {
 }
 /* ------------------------------------------------ pictures for menus */
 const ICO = {};
-function mico(m) { if (ICO[m]) return ICO[m]; const o = OBJ['m_' + m], X = new Fx(...o); o[4](X); return ICO[m] = X.outline().trim(24, 3).toDataURL(); }
+function mico(m) { if (ICO[m]) return ICO[m]; const o = OBJ['m_' + m] || OBJ[m], X = new Fx(...o); o[4](X); return ICO[m] = X.outline().trim(24, 3).toDataURL(); }
 
