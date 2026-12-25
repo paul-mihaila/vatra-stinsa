@@ -27,10 +27,17 @@ function updLife(dt) {
   for (const p of GM.shk) { p.shk -= dt; if (p.shk <= 0 || !p.s) { p.shk = 0; GM.shk.delete(p); if (p.s) p.s.x = p.x; } else p.s.x = p.x + Math.round(Math.sin(p.shk * 40) * 1.6); }
   // far voices
   if (Z.id === 'codru' && !sealed) { let n = 0; for (const e of E) if (!e.dead && e.st !== 'sleep' && dist(e, H) < 480) n += e.elite ? 2 : 1; const q = H.dead ? 0 : Math.min(1, (n ? .16 + n * .11 : 0) + (n && H.hp < ST.mhp * .35 ? .25 : 0)); GM.hs = (GM.hs || 0) + (q - (GM.hs || 0)) * Math.min(1, dt * (q > (GM.hs || 0) ? 2.6 : .35)); } // how much of the forest is awake: far voices keep quiet in a fight
-  GM.farT = (GM.farT || 5) - dt; if (GM.farT <= 0) { const calm = (GM.hs || 0) < .3; GM.farT = calm ? rf(5, 12) : rf(10, 18); const g = R() * TAU, r = rf(150, 260), at = { x: H.x + Math.cos(g) * r, y: H.y + Math.sin(g) * r }, deep = wood && H.y < Z.H * .5; if (!H.dead && !sealed) { let k; do k = pick(wood ? deep ? ['geamat', 'tipat', 'plans', 'ras', 'pasi', 'lant', 'gafait', 'trosc', 'whisper'] : ['owl', 'wolf', 'trosc', 'pasi', 'plans', 'geamat', 'creak', 'whisper', 'gafait'] : ['creak', 'caw2', 'whisper', 'clopot', 'plans', 'lant', 'geamat', 'owl']); while (k === GM.farK); GM.farK = k; AU.p(k, at); } }
+  if (wood) farWoods(dt); GM.farT = (GM.farT || 5) - dt; if (!wood && GM.farT <= 0) { const calm = (GM.hs || 0) < .3; GM.farT = calm ? rf(5, 12) : rf(10, 18); const g = R() * TAU, r = rf(150, 260), at = { x: H.x + Math.cos(g) * r, y: H.y + Math.sin(g) * r }; if (!H.dead && !sealed) { let k; do k = pick(['creak', 'caw2', 'whisper', 'clopot', 'plans', 'lant', 'geamat', 'owl']); while (k === GM.farK); GM.farK = k; AU.p(k, at); } }
   if (wood && !sealed && !H.dead) { const k = mapNow().mus; if (k !== GM.zk) { GM.zk = k; GM.zt = 1.6; } else if (GM.zt > 0 && (GM.zt -= dt) <= 0) AU.zone(k); }
 }
 GM.shk = new Set();
+/** the forest out of sight: small things often, animals now and then, fear seldom; dread only in the far half. Seconds between them, and what is heard from afar (echo) or close by.
+    All of it keeps quiet in a fight, so that a warning is never covered */
+const WOODS = { mic: [9, 20, ['cioc', 'greieri', 'creanga', 'creak', 'whisper']], fiare: [25, 55, ['owl', 'corb', 'urlet', 'cerb', 'vulpe']], adanc: [45, 90, ['geamat', 'pasi', 'lant', 'gafait', 'trosc']], spaima: [120, 200, ['tipat', 'chemare']] }, AFAR = ['urlet', 'cerb', 'vulpe', 'tipat', 'chemare'];
+function farWoods(dt) {
+  const T = GM.woods || (GM.woods = { mic: 5, fiare: 14, adanc: 40, spaima: 100, last: {} }); if (sealed || H.dead) return;
+  for (const k in WOODS) { const [a, b, L] = WOODS[k]; if (k === 'adanc' && H.y > Z.H * .5) continue; T[k] -= dt; if (T[k] > 0) continue; if ((GM.hs || 0) >= .16) { T[k] = 4; continue; } T[k] = rf(a, b); let n; do n = pick(L); while (n === T.last[k]); T.last[k] = n; const g = R() * TAU, r = rf(130, 210); if (AFAR.includes(n)) AU.far(n, Math.cos(g) * .8); else AU.p(n, { x: H.x + Math.cos(g) * r, y: H.y + Math.sin(g) * r }); return; }
+}
 /** eyes open while the hero is a little way off, follow, and are gone when looked for */
 function updEyes(dt) {
   if (Z.id === 'prolog') return; GM.eyeT = (GM.eyeT || 0) - 1; const all = GM.eyeT <= 0; if (all) { GM.eyeT = 12; for (const e of Z.eyes) { const n = Math.abs(e.x - H.x) < 260 && Math.abs(e.y - H.y) < 500; if (n && !e.s) { e.s = spr('ochi0', e.x, e.y, DEEP + 1).setAlpha(0); e.a = 0; e.t = rf(0, 5); e.c = e.h ? 0xffb03a : pick([0xffd84a, 0xffd84a, 0xff4a3a, 0xc8ff8a, 0xdfe8ff]); } else if (!n && e.s) { drop(e.s); e.s = null; } } }

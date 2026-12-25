@@ -63,6 +63,7 @@ They are being reworked one at a time, with approval on each. Starting abilities
 - No attack button: tap to act or attack. The dodge button is the biggest, bottom right; it goes where the thumb steers, else where the hero looks. Double-tap dodge is an option, off by default. Powers: tap to use, hold and drag to aim. The phone's Back closes what is on top, and pauses while playing. HP bar and dash pips sit under the hero. The minimap stays big.
 - Dialogue goes in bubbles over the speaker while the world stays alive. A tap goes on.
 - Music: calm, dark, melodic 8-bit, in the spirit of the sad doina (long notes, a knot in the throat, slow descents, two voices), always our own melodies. Dark by scale and silence, **never by bass**: a phone cannot play it (`teste/cazuri/music.js` measures it). Each map has one tune of about three minutes from gate to lair, Dochia's house included (`mus` in `MAPS`): changing it half way was tried and felt like a fault. Each boss has his (`war`); the village gains a voice with every soul brought home. Combat music for bosses only. Separate sliders for music and effects.
+- Sounds: menus and HUD speak like the old console; blows are bone, wood and iron, little boom. Foes warn by ear at the wind-up (`w_` + kind), not in the prologue. The forest (`WOODS` in `life.js`): animals every 25 to 55 s, a scream at most every two minutes, nothing in a fight.
 
 ## Code
 

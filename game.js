@@ -45,7 +45,7 @@ const shake = v => { if (S.shk && !CALM.matches) GM.shake = Math.max(GM.shake, v
 /* ---------- zones */
 /** something that happens a little later, unless the place has been left by then */
 const later = (ms, f) => { const r = GM.run; setTimeout(() => { if (GM.run === r) f(); }, ms); };
-function clearZone() {
+function clearZone() { AU.leaves(0);
   SOON.length = 0;  GM.run = (GM.run || 0) + 1; if (sc && sc.aimG) sc.aimG.clear();
   for (const L of [E, P, HZ, D, F, N]) for (const o of L) { drop(o.s); drop(o.s2); o.s = o.s2 = null; for (const k of ['sh', 'b0', 'b1', 'gl']) { drop(o[k]); o[k] = null; } if (o.hl) { o.hl.forEach(drop); o.hl = null; } if (o.rings) { for (const r of o.rings) drop(r.s); o.rings = []; } if (o.lab) { o.lab.destroy(); o.lab = null; } }
   if (Z) { for (const p of Z.props) { drop(p.s); p.s = null; } for (const n of Z.nodes) { drop(n.s); n.s = null; } for (const m of Z.marks) { m.lab && m.lab.destroy(); } Z.marks = []; for (const f of Z.flames || []) drop(f.s); Z.flames = []; for (const k in sc.chunks) freeChunk(k); if (Z === forest) { Z.E = E.filter(e => !e.minion); Z.D = D.filter(d => !d.done); } }
@@ -65,7 +65,7 @@ function enter(z, at, ghost = 0) {
   for (const f of Z.flames) { f.ph = R() * 8; f.s = spr(f.n + '0', f.x, f.y, f.d); }
   if (Z.id === 'sat' && !ghost) { H.hp = ST.mhp; S.pot = potMax(); }
   if (!ghost) for (const q of Z.folk || []) N.push({ k: q.k, x: q.x, y: q.y, gh: q.gh, s: spr(q.f + 'i0', q.x, q.y).setAlpha(q.gh ? .6 : 1), get f() { return q.k === 'smith' && S.seen.ham ? 'S' : q.f; } });
-  sc.cx = H.x; sc.cy = H.y; GM.flowT = 0; GM.fresh = 1.2; GM.lifeT = GM.wayT = 0; { const in1 = Z.npcs || (Z.npcs = new Set()); for (const n of N) if (n.f && !in1.has(n.k)) { in1.add(n.k); solid(Z, 'npc', n.x, n.y); } } /* once each: the forest is kept between visits */ reveal(); buildNodes(); GM.on = 1; UI.zone(TT(Z.name)); GM.zk = ''; AU.zone(Z.id === 'prolog' ? 'burn' : Z.id === 'sat' ? (ghost ? 'ghost' : past('craft') ? 'sat4' : past('m3') ? 'sat3' : past('m2') ? 'sat2' : 'sat') : mapNow().mus); save();
+  sc.cx = H.x; sc.cy = H.y; GM.flowT = 0; GM.fresh = 1.2; GM.lifeT = GM.wayT = 0; { const in1 = Z.npcs || (Z.npcs = new Set()); for (const n of N) if (n.f && !in1.has(n.k)) { in1.add(n.k); solid(Z, 'npc', n.x, n.y); } } /* once each: the forest is kept between visits */ reveal(); buildNodes(); GM.on = 1; UI.zone(TT(Z.name)); GM.zk = ''; AU.leaves(Z.id === 'codru'); AU.zone(Z.id === 'prolog' ? 'burn' : Z.id === 'sat' ? (ghost ? 'ghost' : past('craft') ? 'sat4' : past('m3') ? 'sat3' : past('m2') ? 'sat2' : 'sat') : mapNow().mus); save();
 }
 const NODE = { fier: 'fier', argint: 'argint', lemn: 'lemn', matraguna: 'matraguna', troita: 'troita', cufar: 'cufar', ham0: 'ciocan', ham2: 'argint', iesire: 'portal', suflet: 'suflet', portal: 'portal', par: 'stick' };
 function buildNodes() { for (const n of Z.nodes) if (!n.gone && !n.s) { n.s = spr(n.k === 'cufar' && n.open ? 'cufar2' : NODE[n.k], n.x, n.y); if (n.st) wound(n); } }
@@ -281,7 +281,7 @@ function drink() { if (!H || H.dead || H.ghost || GM.pause || !S.cls || !potMax(
 /** which drawing of the stroke he is in; the work always ends with a full stroke */
 const reap = a => Math.min(REAP - 1, Math.floor(a.t / STRK % 1 * REAP));
 function updHero(dt) {
-  const h = H; if (h.dn < ST.dash) h.dn = Math.min(ST.dash, h.dn + dt); for (const k of ['inv', 'hurt', 'acd', 'potT', 'slowT', 'stun', 'mom', 'pur', 'rep']) if (h[k] > 0) h[k] -= dt; for (let i = 0; i < 2; i++) if (h.cd[i] > 0) h.cd[i] -= dt;
+  const h = H; if (h.dn < ST.dash) h.dn = Math.min(ST.dash, h.dn + dt); for (const k of ['inv', 'hurt', 'acd', 'potT', 'slowT', 'stun', 'mom', 'pur', 'rep']) if (h[k] > 0 && (h[k] -= dt) <= 0 && k === 'potT' && S.pot > 0 && !h.dead) AU.p('uapa'); for (let i = 0; i < 2; i++) if (h.cd[i] > 0) h.cd[i] -= dt;
   if (h.dead) { h.dead += dt; setD(h.s, 'hd' + Math.min(6, Math.floor(h.dead / .085)), h.fd).setTint(h.dead < .12 ? 0xff8a80 : 0xb8b0c0); return; }
   if (!h.ghost && Z.id !== 'prolog') h.hp = Math.min(ST.mhp, h.hp + ST.regen * dt); if (h.heal > 0) { h.hp = Math.min(ST.mhp, h.hp + ST.mhp * .4 * Math.min(dt, h.heal)); h.heal -= dt; if (R() < .4) burst(h.x, h.y - 26, 1, 0x7fffc0, 60, 'star4'); }
   let mx = IN.x, my = IN.y; if (mx || my) GM.goal = null; else if (GM.goal && !(h.roll > 0) && !h.cast) [mx, my] = goalDir(dt); if (H !== h || GM.pause) return; let m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; m = 1; } if (h.stun > 0) mx = my = m = 0; let f; const was = [h.x, h.y];
@@ -333,7 +333,7 @@ function updFoe(e, dt) {
   if (e.lab) e.lab.setPosition(e.x, e.y - e.d.h * e.sc - 11);
 }
 function begin(e, d) {
-  e.st = 'wind'; e.t = 0; e.fd = d8(H.x - e.x, H.y - e.y); const a = Math.atan2(H.y - e.y, H.x - e.x), T = e.d.wu; e.a = a;
+  e.st = 'wind'; e.t = 0; if (Z.id !== 'prolog') AU.p('w_' + e.k, e); e.fd = d8(H.x - e.x, H.y - e.y); const a = Math.atan2(H.y - e.y, H.x - e.x), T = e.d.wu; e.a = a;
   if (e.d.at === 'swipe') hazard({ x: e.x + Math.cos(a) * 24 * e.sc, y: e.y + Math.sin(a) * 24 * e.sc, r: (e.k === 'umbra' ? 70 : 27) * e.sc, T, dmg: e.dmg, foe: e });
   if (e.d.at === 'dash') hazard({ kind: 'l', x: e.x, y: e.y, a, len: 150, w: 24, T, foe: e, soft: 1 }); if (e.d.at === 'leap') hazard({ kind: 'l', x: e.x, y: e.y, a, len: Math.min(190, d + 30), w: 34, T, foe: e, soft: 1 });
   if (e.d.at === 'slam') hazard({ x: e.x + Math.cos(a) * 44, y: e.y + Math.sin(a) * 44, r: 58 * e.sc, T, dmg: e.dmg, foe: e, big: 1 }); if (e.d.at === 'hora') hazard({ x: H.x, y: H.y, r: 50, T: 1.15, dmg: e.dmg, foe: e, col: 0x60e8a0, slow: 1.4 });
