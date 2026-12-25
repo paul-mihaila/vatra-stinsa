@@ -65,7 +65,7 @@ function enter(z, at, ghost = 0) {
   for (const f of Z.flames) { f.ph = R() * 8; f.s = spr(f.n + '0', f.x, f.y, f.d); }
   if (Z.id === 'sat' && !ghost) { H.hp = ST.mhp; S.pot = potMax(); }
   if (!ghost) for (const q of Z.folk || []) N.push({ k: q.k, x: q.x, y: q.y, gh: q.gh, s: spr(q.f + 'i0', q.x, q.y).setAlpha(q.gh ? .6 : 1), get f() { return q.k === 'smith' && S.seen.ham ? 'S' : q.f; } });
-  sc.cx = H.x; sc.cy = H.y; GM.flowT = 0; GM.fresh = 1.2; GM.lifeT = GM.wayT = 0; { const in1 = Z.npcs || (Z.npcs = new Set()); for (const n of N) if (n.f && !in1.has(n.k)) { in1.add(n.k); solid(Z, 'npc', n.x, n.y); } } /* once each: the forest is kept between visits */ reveal(); buildNodes(); GM.on = 1; UI.zone(TT(Z.name)); GM.zk = ''; AU.zone(Z.id === 'prolog' ? 'burn' : Z.id === 'sat' ? (ghost ? 'ghost' : past('m2') ? 'sat2' : 'sat') : 'codru'); save();
+  sc.cx = H.x; sc.cy = H.y; GM.flowT = 0; GM.fresh = 1.2; GM.lifeT = GM.wayT = 0; { const in1 = Z.npcs || (Z.npcs = new Set()); for (const n of N) if (n.f && !in1.has(n.k)) { in1.add(n.k); solid(Z, 'npc', n.x, n.y); } } /* once each: the forest is kept between visits */ reveal(); buildNodes(); GM.on = 1; UI.zone(TT(Z.name)); GM.zk = ''; AU.zone(Z.id === 'prolog' ? 'burn' : Z.id === 'sat' ? (ghost ? 'ghost' : past('craft') ? 'sat4' : past('m3') ? 'sat3' : past('m2') ? 'sat2' : 'sat') : mapNow().mus); save();
 }
 const NODE = { fier: 'fier', argint: 'argint', lemn: 'lemn', matraguna: 'matraguna', troita: 'troita', cufar: 'cufar', ham0: 'ciocan', ham2: 'argint', iesire: 'portal', suflet: 'suflet', portal: 'portal', par: 'stick' };
 function buildNodes() { for (const n of Z.nodes) if (!n.gone && !n.s) { n.s = spr(n.k === 'cufar' && n.open ? 'cufar2' : NODE[n.k], n.x, n.y); if (n.st) wound(n); } }

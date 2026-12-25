@@ -28,7 +28,7 @@ function updLife(dt) {
   // far voices
   if (Z.id === 'codru' && !sealed) { let n = 0; for (const e of E) if (!e.dead && e.st !== 'sleep' && dist(e, H) < 480) n += e.elite ? 2 : 1; const q = H.dead ? 0 : Math.min(1, (n ? .16 + n * .11 : 0) + (n && H.hp < ST.mhp * .35 ? .25 : 0)); GM.hs = (GM.hs || 0) + (q - (GM.hs || 0)) * Math.min(1, dt * (q > (GM.hs || 0) ? 2.6 : .35)); } // how much of the forest is awake: far voices keep quiet in a fight
   GM.farT = (GM.farT || 5) - dt; if (GM.farT <= 0) { const calm = (GM.hs || 0) < .3; GM.farT = calm ? rf(5, 12) : rf(10, 18); const g = R() * TAU, r = rf(150, 260), at = { x: H.x + Math.cos(g) * r, y: H.y + Math.sin(g) * r }, deep = wood && H.y < Z.H * .5; if (!H.dead && !sealed) { let k; do k = pick(wood ? deep ? ['geamat', 'tipat', 'plans', 'ras', 'pasi', 'lant', 'gafait', 'trosc', 'whisper'] : ['owl', 'wolf', 'trosc', 'pasi', 'plans', 'geamat', 'creak', 'whisper', 'gafait'] : ['creak', 'caw2', 'whisper', 'clopot', 'plans', 'lant', 'geamat', 'owl']); while (k === GM.farK); GM.farK = k; AU.p(k, at); } }
-  if (wood && !sealed && !H.dead) { const k = Z.m === 1 && dist(H, { x: Z.hut[0], y: Z.hut[1] }) < 250 ? 'hut' : H.y < Z.gateY + 430 ? 'prag' : H.y < Z.H * .52 ? 'adanc' : 'codru'; if (k !== GM.zk) { GM.zk = k; GM.zt = 1.6; } else if (GM.zt > 0 && (GM.zt -= dt) <= 0) AU.zone(k); }
+  if (wood && !sealed && !H.dead) { const k = mapNow().mus; if (k !== GM.zk) { GM.zk = k; GM.zt = 1.6; } else if (GM.zt > 0 && (GM.zt -= dt) <= 0) AU.zone(k); }
 }
 GM.shk = new Set();
 /** eyes open while the hero is a little way off, follow, and are gone when looked for */
