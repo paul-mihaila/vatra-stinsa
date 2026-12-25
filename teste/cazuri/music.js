@@ -1,0 +1,17 @@
+// every map, boss and stage of the village has its own tune, well written, not drowned in bass, and the map's tune comes back after the fight
+module.exports = async ({ g, ev, wait, ok, start }) => {
+  const bad = await ev(`Object.entries(TUNES).flatMap(([k, t]) => t.bars.flatMap((b, i) => ['m', 'v'].filter(x => { let e = 0; return (b[x] || []).some(([at, m, l]) => { const no = at < e || at + l > t.L || !Number.isFinite(m); e = at + l; return no; }); }).map(x => k + ' ' + i + x)))`);
+  ok('no note runs over its bar', !bad.length, bad);
+  for (const [t, st, mus, war] of [[1, 'hunt', 'moara', 'boss1'], [2, 'm2', 'creasta', 'boss2'], [3, 'm3', 'adormit', 'boss3']]) {
+    await start({ stage: st, forest: t, lvl: t * 3 }); await ev(`GM.pause = 0; sc.game.loop.stop(); GM.god = 1; S.auto = 0; UI.say = (w, l, cb) => cb && cb(); E = E.filter(e => e.boss); 0`);
+    const at = (x, y) => ev(`(() => { H.x = ${x}; H.y = ${y}; for (let i = 0; i < 150; i++) updLife(1 / 60); return AU.now(); })()`);
+    const near = await at('Z.spawn[0]', 'Z.spawn[1] - 200'), far = await at('Z.boss[0]', 'Z.H * .5'); const lair = await at('Z.boss[0]', 'Z.gateY + 200'); ok(`${mus} plays from the gate to the lair, without a change`, [near, far, lair].every(k => k === mus), [near, far, lair]);
+    const f = await ev(`(() => { H.x = Z.boss[0]; H.y = Z.boss[1] + 120; const b = E.find(e => e.boss); for (let i = 0; i < 60; i++) stepWorld(1 / 60); const a = AU.now(); b.hidden = 0; hitFoe(b, 1e7, {}); return [a, AU.now()]; })()`); ok(`${war} in the fight, ${mus} after it`, f[0] === war && f[1] === mus, f);
+    await ev(`sc.game.loop.start(sc.game.step.bind(sc.game)); 0`);
+  }
+  const T = await ev(`['moara', 'creasta', 'adormit'].map(k => { const t = TUNES[k]; return [k, Math.round((t.bars.length - t.in) * t.L * 30 / t.bpm), t.bars.slice(t.in).findIndex(b => b.m.length)]; })`); ok('the tune of a map lasts over two and a half minutes and comes back with its melody, not its opening', T.every(q => q[1] > 150 && q[2] === 0), T); if (process.env.VEZI) console.log(JSON.stringify(T));
+  await start({ stage: 'm2', forest: 2, lvl: 6 }); const hut = await ev(`(() => { GM.pause = 0; H.x = Z.hut[0]; H.y = Z.hut[1] + 40; for (let i = 0; i < 150; i++) updLife(1 / 60); return AU.now(); })()`); ok('the tune does not change at the house of Dochia', hut === 'creasta', hut);
+  for (const [st, k] of [['hunt', 'sat'], ['m2', 'sat2'], ['m3', 'sat3'], ['craft', 'sat4']]) { await start({ stage: st }); ok(`the village at ${st} plays ${k}`, await ev(`enter(genVillage('hub')), AU.now() === '${k}'`), await ev('AU.now()')); }
+  const low = await ev(`(async () => { const part = async (b, type) => { const o = new OfflineAudioContext(1, b.length, 44100), s = o.createBufferSource(); s.buffer = b; let n = s; for (let i = 0; i < 2; i++) { const q = o.createBiquadFilter(); q.type = type; q.frequency.value = 300; n = n.connect(q); } n.connect(o.destination); s.start(); return (await o.startRendering()).getChannelData(0).reduce((a, v) => a + v * v, 0); }; const r = {}; await Promise.all(['title', 'sat', 'sat2', 'sat4', 'moara', 'creasta', 'adormit', 'boss1', 'boss2', 'boss3', 'burn', 'ghost'].map(async k => { const b = await AU.render(k, .5, 26) /* long enough to hear the tune after its opening bars */, L = await part(b, 'lowpass'), U = await part(b, 'highpass'); r[k] = Math.round(100 * L / (L + U)); })); return r; })()`);
+  ok('no tune is mostly bass', Object.values(low).every(v => v > 0 && v < 65), low); if (process.env.VEZI) console.log(JSON.stringify(low));
+};

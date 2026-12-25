@@ -6,7 +6,7 @@ module.exports = async ({ ev, g, wait, ok, start }) => {
   const ro = await ev(`(() => { H.breath = 1.2; H.bt = 0; H.ba = 0; dropDragon(H); H.dr = null; H.cd = [0, 0]; LANDS.balaur({ a: 0 }); for (let i = 0; i < 12; i++) stepWorld(1 / 60); const b0 = H.breath; IN.x = 1; dodge(); IN.x = 0; for (let i = 0; i < 8; i++) stepWorld(1 / 60); return { roll: H.roll > 0, went: b0 - H.breath, off: H.dr ? Math.abs(H.dr.h.x - H.x) : -1 }; })()`);
   ok('the dragon and its breath go with a dodge', ro.roll && ro.went > .1 && ro.off >= 0 && ro.off < 60, ro);
   await start({ forest: 1, lvl: 9 }); await ev('GM.god = 1; sc.game.loop.stop(); 0');
-  const be = await ev(`(() => { const out = [], o = AU.p; for (const f of [24, 30, 60, 90, 120]) { let n = 0; AU.p = (k, ...a) => { if (k === 'swing' && H.spin > 0) n++; }; H.atk = null; H.cd = [0, 0]; H.spin = 0; H.cast = null; H.stun = 0; skill(1); for (let i = 0; i < f * 2.6; i++) stepWorld(1 / f); out.push(n); } AU.p = o; return out; })()`);
+  const be = await ev(`(() => { const out = [], o = AU.p; for (const f of [24, 30, 60, 90, 120]) { let n = 0; AU.p = (k, ...a) => { if (k === 'p_hora' && H.spin > 0) n++; }; H.atk = null; H.cd = [0, 0]; H.spin = 0; H.cast = null; H.stun = 0; skill(1); for (let i = 0; i < f * 2.6; i++) stepWorld(1 / f); out.push(n); } AU.p = o; return out; })()`);
   ok('the whirl strikes as often on a slow phone', be.every(v => v === 10), be);
   const po = await ev(`(() => { HZ.length = 0; const e = E.find(e => !e.boss && !e.dead); e.mods = ['venin']; e.x = H.x + 200; e.y = H.y; e.hp = 1; hitFoe(e, 9, { stun: 1.5 }); const h = HZ.find(h => h.col === 0x7fd040); if (!h) return 'none'; updHaz(1 / 60); return !h.done; })()`);
   ok('a venomous foe bursts even when it dies stunned', po === true, po);

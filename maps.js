@@ -3,15 +3,15 @@
    A tier is a night on a map: tiers 1-3 are the first night, 4-6 the second, 7-9 the third. */
 const mapOf = t => (t - 1) % 3, nightOf = t => Math.floor((t - 1) / 3) + 1, ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const MAPS = [
-  { n: ['Moara Strigoilor', 'Mill of the Risen'], st: 'hunt', soul: 'soul', boss: 'moara', lair: 'moara', glow: 0x6fa8ff, ring: '#8fc4ff', amb: 0x5c6358, mats: ['lemn', 'panza', 'esenta'], nodes: [['lemn', 5]], far: 'oak',
+  { n: ['Moara Strigoilor', 'Mill of the Risen'], st: 'hunt', soul: 'soul', boss: 'moara', mus: 'moara', war: 'boss1', lair: 'moara', glow: 0x6fa8ff, ring: '#8fc4ff', amb: 0x5c6358, mats: ['lemn', 'panza', 'esenta'], nodes: [['lemn', 5]], far: 'oak',
     pal: { base: '#070806', floor: ['#20221a', '#2a2c20', '#171812'], cliff: '#1f1e19', path: ['#33322c', '#3e3c34', '#292822'], tuft: '#62663a' },
     main: [['strigoi', 'strigoi', 'strigoi'], ['strigoi', 'strigoi', 'strigoi', 'strigoi'], ['strigoi', 'strigoi', 'strigoi', 'moroi'], ['strigoi', 'strigoi', 'strigoi', 'strigoi', 'moroi'], ['strigoi', 'strigoi', 'strigoi', 'strigoi', 'moroi'], ['strigoi', 'strigoi', 'strigoi', 'moroi', 'strigoi']],
     side: [['strigoi', 'strigoi', 'strigoi'], ['strigoi', 'strigoi', 'strigoi', 'strigoi'], ['strigoi', 'strigoi', 'strigoi', 'moroi'], ['strigoi', 'strigoi', 'strigoi', 'strigoi', 'moroi']], mods: ['vanjos', 'venin', 'ger'] },
-  { n: ['Creasta Lupilor', 'Wolf Ridge'], st: 'm2', soul: 'soul2', boss: 'lupb', lair: 'vizuina', glow: 0xd89a50, ring: '#e0a860', amb: 0x64565c, mats: ['fier', 'piele', 'colt', 'lemn'], nodes: [['fier', 5]], far: 'brad',
+  { n: ['Creasta Lupilor', 'Wolf Ridge'], st: 'm2', soul: 'soul2', boss: 'lupb', mus: 'creasta', war: 'boss2', lair: 'vizuina', glow: 0xd89a50, ring: '#e0a860', amb: 0x64565c, mats: ['fier', 'piele', 'colt', 'lemn'], nodes: [['fier', 5]], far: 'brad',
     pal: { base: '#080609', floor: ['#231d22', '#2c252a', '#181318'], cliff: '#292530', path: ['#3a3438', '#46403f', '#2e2a2e'], tuft: '#7a5a4e' },
     main: [['lup', 'lup', 'lup'], ['ciot', 'ciot', 'ciot', 'ciot'], ['lup', 'lup', 'lup', 'lup'], ['ciot', 'ciot', 'ciot', 'lup', 'lup'], ['lup', 'lup', 'lup', 'lup'], ['lup', 'lup', 'lup', 'ciot', 'ciot']],
     side: [['lup', 'lup', 'lup'], ['ciot', 'ciot', 'ciot', 'ciot'], ['lup', 'lup', 'lup', 'lup'], ['ciot', 'ciot', 'ciot', 'lup']], event: ['capcaun', 'ciot', 'ciot'] },
-  { n: ['Codrul Adormit', 'The Sleeping Forest'], st: 'm3', soul: 'soul3', boss: 'muma', lair: 'scorbura', glow: 0x7fe8ff, ring: '#7affd0', amb: 0x525f6e, mats: ['argint', 'matraguna', 'esenta', 'colt'], nodes: [['argint', 3], ['matraguna', 4]], far: '',
+  { n: ['Codrul Adormit', 'The Sleeping Forest'], st: 'm3', soul: 'soul3', boss: 'muma', mus: 'adormit', war: 'boss3', lair: 'scorbura', glow: 0x7fe8ff, ring: '#7affd0', amb: 0x525f6e, mats: ['argint', 'matraguna', 'esenta', 'colt'], nodes: [['argint', 3], ['matraguna', 4]], far: '',
     pal: { base: '#05080b', floor: ['#182129', '#202b34', '#10171d'], cliff: '#18222c', path: ['#2c3944', '#384652', '#222c36'], tuft: '#5a7a8a' },
     main: [['ciot', 'ciot', 'ciot', 'moroi'], ['iele', 'iele', 'iele'], ['moroi', 'moroi', 'ciot', 'ciot'], ['iele', 'iele', 'moroi', 'ciot'], ['ciot', 'ciot', 'ciot', 'iele', 'iele'], ['iele', 'iele', 'moroi', 'moroi']],
     side: [['ciot', 'ciot', 'moroi', 'moroi'], ['iele', 'iele', 'ciot', 'ciot'], ['moroi', 'moroi', 'moroi'], ['iele', 'iele', 'iele', 'moroi']], lead: 'varcolac' }
