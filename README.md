@@ -15,7 +15,7 @@ git pull --no-rebase origin main
 ```
 
 3. Play it and run the tests, as described below.
-4. For Claude Code, type `claude` in the `vatra-stinsa` folder. It reads `CLAUDE.md` by itself: the decisions, art rules and code traps of the game.
+4. For Claude Code, type `claude` in the `vatra-stinsa` folder. It reads `CLAUDE.md` by itself, and from there the notes in `docs/` that the task needs. Start a new chat for each issue.
 
 ## Work together
 
@@ -77,6 +77,7 @@ Every check is printed as `ok` or `FAIL`; it takes about a minute. `npm test -- 
 | `audio.js` | Sound effects, mixing, volume |
 | `music.js` | The tunes: melody, chords and tempo, all 8-bit |
 | `index.html` | Page, styles and the font |
+| `docs/` | Notes for both developers and their Claude Code: the game, art, sound, interface, decisions |
 | `teste/` | Automatic checks: music, sounds, fights, how hard foes hit, tools, crafting and loot, bosses, the tree, saves, touch, items, story, maps, screens |
 | `link/` | Builds the page protected by a password |
 
