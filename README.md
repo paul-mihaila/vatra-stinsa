@@ -57,7 +57,7 @@ Every check is printed as `ok` or `FAIL`; it takes about a minute. `npm test -- 
 | `bosses.js` | The first two bosses drawn, and how all three fight |
 | `maps.js` | The three maps: who lives there, what grows there, the ground, the people met and their souls |
 | `tree.js` | The tree of powers: forms, gifts, what they do, its page and icons |
-| `forge.js` | Toma's forge: hearts, rare pieces, crafting, the three hammer blows |
+| `forge.js` | Toma's forge: cores (hearts), iron, rare pieces, plain crafting, the three hammer blows |
 | `sprites.js` | Pixel drawing tools, weapons, trees and rocks |
 | `retro.js` | The 8-bit look: the whole picture in 57 colours, dithered, in one WebGL pass |
 | `props.js` | Houses, church, fires, graves and other objects: 2D pixel art |

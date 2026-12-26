@@ -56,7 +56,7 @@ const D2 = soft => { let c, g; return Object.assign((it, x, y, w, h) => { g.save
 function bakeStatic(scene) {
   const SOFT = ['glow', 'umbraf', 'ceata', 'raza', 'disc']; pack(scene, 'soft', SOFT.map(n => ({ n, b: FX[n], d: FX[n][4] })), D2(1));
   pack(scene, 'fx', Object.entries(FX).filter(([n]) => !SOFT.includes(n) && !OBJ[n]).map(([n, p]) => ({ n, b: p, d: p[4] })).concat([...'0123456789!+'].map(d => ({ n: 'n' + d, b: [12, 18, 6, 9], d: g => { g.font = '700 14px "Jersey 10",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.strokeStyle = INK; g.strokeText(d, 0, 1); g.fillStyle = '#fff'; g.fillText(d, 0, 1); } }))), D2());
-  packPx(scene, 'wood', Object.entries(PIX).map(([n, p]) => { const X = new Px(...p); p[4](X); return { n, px: X.outline() }; })); packPx(scene, 'sign', Object.entries(SIGN).map(([n, p]) => { const X = new Px(...p); p[4](X); return { n, px: n === 'way' ? X.outline() : X }; })); bakeFauna(scene); bakeSkill(scene); bakeProps(scene); bakeFolk(scene); packPx(scene, 'lash', SLASH.map((px, i) => ({ n: 'sl' + i, px })));
+  packPx(scene, 'wood', Object.entries(PIX).map(([n, p]) => { const X = new Px(...p); p[4](X); return { n, px: X.outline() }; })); packPx(scene, 'sign', Object.entries(SIGN).map(([n, p]) => { const X = new Px(...p); p[4](X); return { n, px: n === 'way' ? X.outline() : X }; })); bakeFauna(scene); bakeSkill(scene); bakeProps(scene); bakeFolk(scene); packPx(scene, 'lash', SLASH.flatMap((L, h) => L.map((px, i) => ({ n: (h ? 'sm' : 'sl') + i, px }))));
   for (const k in CREA) if (k !== 'umbra') bakeFoe(scene, k);
 }
 /* ------------------------------------------------ pictures for menus */
