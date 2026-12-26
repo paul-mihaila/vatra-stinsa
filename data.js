@@ -25,7 +25,9 @@ const CLS = {
 };
 /** five pieces belong to the class, each class its own make; belt, cloak and talisman fit everyone */
 const ARM5 = ['cap', 'piept', 'maini', 'picioare', 'picior2'], FAM = { voinic: 'z', arcas: 'p', solomonar: 'c' }, FAMN = { z: ['zale și fier', 'mail and plate'], p: ['piele', 'leather'], c: ['pânză', 'cloth'] }, famOf = it => it.b && it.b[1] === '_' ? it.b[0] : '', myFam = () => FAM[S.cls] || 'z';
-const SLOTS = { arma: ['Armă', 'Weapon'], cap: ['Cap', 'Head'], piept: ['Piept', 'Chest'], maini: ['Mâini', 'Hands'], brau: ['Brâu', 'Belt'], picioare: ['Picioare', 'Legs'], picior2: ['Încălțări', 'Feet'], mantie: ['Mantie', 'Cloak'], talisman: ['Talisman', 'Talisman'] };
+const SLOTS = { arma: ['Armă', 'Weapon'], cap: ['Cap', 'Head'], piept: ['Piept', 'Chest'], maini: ['Mâini', 'Hands'], brau: ['Brâu', 'Belt'], picioare: ['Picioare', 'Legs'], picior2: ['Încălțări', 'Feet'], mantie: ['Mantie', 'Cloak'], talisman: ['Talisman', 'Talisman'], tolba: ['Tolbă', 'Quiver'] };
+/** the places the hero's class has: only the archer carries a quiver */
+const mySlots = () => Object.keys(SLOTS).filter(k => k !== 'tolba' || S.cls === 'arcas');
 /* base names by visual tier 1..3 */
 const BASES = {
   par: [['Par', 'Stick']], buzdugan: [['Ghioagă', 'Club'], ['Buzdugan de fier', 'Iron mace'], ['Buzdugan domnesc', 'Princely mace']], topor: [['Baltag', 'Shepherd axe'], ['Topor de luptă', 'War axe'], ['Topor domnesc', 'Princely axe']], palos: [['Cosor', 'Billhook'], ['Paloș', 'Broadsword'], ['Paloș domnesc', 'Princely sword']],
@@ -34,20 +36,22 @@ const BASES = {
   p_cap: [['Căciulă de miel', 'Lambskin cap'], ['Cușmă de vulpe', 'Fox cap'], ['Glugă de râs', 'Lynx hood']], p_piept: [['Bondă', 'Sheepskin vest'], ['Pieptar înfundat', 'Closed jerkin'], ['Cojoc haiducesc', 'Outlaw coat']], p_maini: [['Mănuși de ied', 'Kidskin gloves'], ['Apărătoare de arc', 'Bow bracer'], ['Gheare de urs', 'Bear claws']], p_picioare: [['Nădragi de piele', 'Hide breeches'], ['Jambiere de cerb', 'Stag leggings'], ['Pulpare de zimbru', 'Bison guards']], p_picior2: [['Opinci', 'Rawhide shoes'], ['Cizme vânătorești', 'Hunting boots'], ['Ciubote de haiduc', 'Outlaw boots']],
   c_cap: [['Năframă', 'Kerchief'], ['Glugă de dimie', 'Wool hood'], ['Căciulă de negură', 'Mist cap']], c_piept: [['Cămașă de in', 'Linen shirt'], ['Zeghe', 'Wool coat'], ['Anteriu de furtună', 'Storm robe']], c_maini: [['Feși', 'Wraps'], ['Mânecuțe cusute', 'Stitched cuffs'], ['Mănuși solare', 'Sun gloves']], c_picioare: [['Ițari', 'Linen trousers'], ['Cioareci', 'Wool breeches'], ['Șalvari de nor', 'Cloud pantaloons']], c_picior2: [['Obiele', 'Footwraps'], ['Ciorapi de lână', 'Wool stockings'], ['Pâslari vrăjiți', 'Enchanted felt boots']],
   brau: [['Brâu țesut', 'Woven sash'], ['Chimir', 'Studded belt'], ['Brâu domnesc', 'Princely belt']],
-  mantie: [['Suman', 'Wool cloak'], ['Sarică', 'Shaggy cloak'], ['Hlamidă', 'Royal mantle']], talisman: [['Cățel de usturoi', 'Garlic clove'], ['Talger de argint', 'Silver disc'], ['Soare de aur', 'Golden sun']]
+  mantie: [['Suman', 'Wool cloak'], ['Sarică', 'Shaggy cloak'], ['Hlamidă', 'Royal mantle']], talisman: [['Cățel de usturoi', 'Garlic clove'], ['Talger de argint', 'Silver disc'], ['Soare de aur', 'Golden sun']],
+  tolba: [['Tolbă de scoarță', 'Bark quiver'], ['Tolbă de piele', 'Leather quiver'], ['Tolbă domnească', 'Princely quiver']]
 };
 const RAR = [{ n: ['Simplu', 'Common'], c: '#d8cfc0' }, { n: ['Fermecat', 'Enchanted'], c: '#6fb4ff' }, { n: ['Rar', 'Rare'], c: '#ffd84a' }, { n: ['De basm', 'Legendary'], c: '#ff8a3a' }];
 const AFF = { // [ro, en, min, max, growth/level, slots]
   dmg: ['% daune', '% damage', 8, 14, 1], hp: [' viață', ' life', 14, 24, 3.4], arm: [' apărare', ' armour', 5, 9, 1.3], crit: ['% lovituri critice', '% critical chance', 4, 8, .2], cdmg: ['% daune critice', '% critical damage', 18, 32, 1.1], as: ['% viteză de atac', '% attack speed', 7, 12, .4], ms: ['% viteză de mers', '% move speed', 5, 8, .2], leech: [' viață la răpunere', ' life per kill', 2, 5, .4], regen: [' viață pe secundă', ' life per second', .8, 1.6, .15], cdr: ['% reîncărcare', '% cooldown recovery', 6, 11, .3], luck: ['% noroc la pradă', '% loot luck', 10, 20, .8], fire: [' daune de foc', ' fire damage', 3, 6, .9]
 };
-const SLAFF = { arma: ['dmg', 'crit', 'cdmg', 'as', 'fire', 'leech'], cap: ['hp', 'arm', 'cdr', 'crit'], piept: ['hp', 'arm', 'regen', 'leech'], maini: ['dmg', 'as', 'crit', 'cdmg', 'arm'], brau: ['hp', 'regen', 'cdr', 'arm'], picioare: ['hp', 'arm', 'ms', 'regen'], picior2: ['ms', 'arm', 'hp', 'regen'], mantie: ['hp', 'cdr', 'regen', 'ms'], talisman: ['dmg', 'crit', 'fire', 'luck', 'cdr', 'leech'] };
+const SLAFF = { arma: ['dmg', 'crit', 'cdmg', 'as', 'fire', 'leech'], cap: ['hp', 'arm', 'cdr', 'crit'], piept: ['hp', 'arm', 'regen', 'leech'], maini: ['dmg', 'as', 'crit', 'cdmg', 'arm'], brau: ['hp', 'regen', 'cdr', 'arm'], picioare: ['hp', 'arm', 'ms', 'regen'], picior2: ['ms', 'arm', 'hp', 'regen'], mantie: ['hp', 'cdr', 'regen', 'ms'], talisman: ['dmg', 'crit', 'fire', 'luck', 'cdr', 'leech'], tolba: ['dmg', 'crit', 'cdmg', 'as', 'ms', 'luck'] };
 /* names from the folk tales collected by Petre Ispirescu and others */
 const LEG = {
   buzdugan: ['Buzduganul lui Greuceanu', "Sun-Bringer's Mace", 'fire', ['„A frânt zmeii și a adus înapoi soarele și luna.”', '“It broke the dragons and brought back the sun and moon.”']], topor: ['Toporul lui Strâmbă-Lemne', "Tree-Bender's Axe", 'cdmg', ['„Codrul întreg i se pleca înainte.”', '“The whole forest bowed before him.”']], palos: ['Paloșul lui Făt-Frumos', "Prince Charming's Sword", 'crit', ['„Știe singur drumul spre inima balaurului.”', '“It knows its own way to the dragon’s heart.”']],
   arc: ['Arcul lui Prâslea', "Youngest Brother's Bow", 'as', ['„A păzit merele de aur până în zori.”', '“It guarded the golden apples until dawn.”']], toiag: ['Toiagul din Solomanță', 'Staff of the Storm School', 'cdr', ['„Al zecelea ucenic nu s-a mai întors.”', '“The tenth pupil never came back.”']],
   cap: ['Căciula nevăzutului', 'Cap of the Unseen', 'crit', ['„Trei frați s-au certat pentru ea.”', '“Three brothers fought over it.”']], piept: ['Zalele Zmeului Zmeilor', "The Dragon King's Mail", 'hp', ['„Încă miroase a foc.”', '“It still smells of fire.”']], maini: ['Mâinile lui Sfarmă-Piatră', "Stone-Crusher's Hands", 'dmg', ['„Strângea piatra până ieșea apă.”', '“He squeezed stone until water came.”']],
   brau: ['Brâul Ilenei Cosânzene', "Golden Ileana's Sash", 'regen', ['„Țesut din păr de aur.”', '“Woven from golden hair.”']], picioare: ['Pasul lui Păsări-Lăți-Lungilă', "Long-Stretcher's Stride", 'ms', ['„O pădure la un pas.”', '“One forest to a step.”']], picior2: ['Opincile de fier', 'The Iron Shoes', 'ms', ['„Se rup abia la capătul pământului.”', '“They wear out only at the end of the earth.”']],
-  mantie: ['Aripa Zburătorului', "Night Flyer's Wing", 'cdr', ['„Vine noaptea, pe horn.”', '“He comes at night, down the chimney.”']], talisman: ['Darul Sfintei Vineri', "Saint Friday's Gift", 'luck', ['„Să-l deschizi doar la mare nevoie.”', '“Open it only in great need.”']]
+  mantie: ['Aripa Zburătorului', "Night Flyer's Wing", 'cdr', ['„Vine noaptea, pe horn.”', '“He comes at night, down the chimney.”']], talisman: ['Darul Sfintei Vineri', "Saint Friday's Gift", 'luck', ['„Să-l deschizi doar la mare nevoie.”', '“Open it only in great need.”']],
+  tolba: ['Tolba lui Ochilă', "Sharp-Eye's Quiver", 'crit', ['„Vedea până și iarba cum crește.”', '“He could see the very grass grow.”']]
 };
 /** a tale belongs to a kind of weapon or to a place on the body, whatever make the piece is */
 const legOf = it => LEG[it.slot === 'arma' ? it.b : it.slot];
@@ -63,12 +67,12 @@ let uid = Date.now() % 1e9;
 /** one property rolled for a piece of this level */
 const roll = (k, lv, m = 1) => { const a = AFF[k], v = (rf(a[2], a[3]) + a[4] * (lv - 1) * .8) * m; return [k, k === 'regen' ? Math.round(v * 10) / 10 : Math.max(1, Math.round(v))]; };
 /** what each make gives without any property: mail protects most, leather walks faster, cloth recovers sooner */
-const inborn = it => { const q = famOf(it); return q === 'p' ? ['ms', it.st] : q === 'c' ? ['cdr', it.st] : null; };
+const inborn = it => { const q = famOf(it); return q === 'p' ? ['ms', it.st] : q === 'c' ? ['cdr', it.st] : it.slot === 'tolba' ? ['as', it.st * 2] : null; };
 function mkItem(slot, lv, r, o = {}) {
   const b = slot === 'arma' ? o.b || pick(CLS[S.cls || 'voinic'].w) : ARM5.includes(slot) ? (o.fam || myFam()) + '_' + slot : slot, st = o.st || clamp(lv < 4 ? 1 : lv < 7 ? ri(1, 2) : lv < 10 ? ri(2, 3) : 3, 1, 3), it = { id: ++uid, slot, b, st: r === 3 ? 3 : st, c: r === 3 ? pick([0, 1, 3]) : ri(0, 4), r, lv, af: [] }, tr = it.st; // a legend is always of the third make
   const q = 1 + (lv - 1) * .16;
   if (slot === 'arma') { const k = { buzdugan: [11, 15, 1], topor: [9, 19, .95], palos: [9, 12, 1.18], arc: [10, 15, 1], toiag: [12, 18, 1] }[b]; it.d = [k[0], k[1]].map(v => Math.round(v * q * (.96 + tr * .1) * 10) / 10); it.as = k[2]; }
-  else it.a = Math.max(1, Math.round({ cap: 4, piept: 8, maini: 3, brau: 3, picioare: 5, picior2: 3, mantie: 3, talisman: 1 }[slot] * q * (.8 + tr * .2) * ({ z: 1.25, p: 1, c: .7 }[famOf(it)] || 1)));
+  else if (slot !== 'tolba') it.a = Math.max(1, Math.round({ cap: 4, piept: 8, maini: 3, brau: 3, picioare: 5, picior2: 3, mantie: 3, talisman: 1 }[slot] * q * (.8 + tr * .2) * ({ z: 1.25, p: 1, c: .7 }[famOf(it)] || 1)));
   const pool = SLAFF[slot].slice(), n = o.bare ? 0 : [1, 1, ri(2, 3), 2][r]; if (r === 3) { const L = legOf(it); it.leg = 1; it.af.push(roll(L[2], lv, 2)); if (pool.includes(L[2])) pool.splice(pool.indexOf(L[2]), 1); }
   if (r) { const m = pick(heartsFor(it).filter(m => fits1(it, m))); it.h = heartOf(m, lv); pool.splice(pool.indexOf(HEART[m]), 1); } // the heart comes first: what is rolled after it must leave it its place
   for (let i = 0; i < n; i++) { const L = r === 2 ? spare(it, pool) : pool; if (!L.length) break; const k = pick(L); pool.splice(pool.indexOf(k), 1); it.af.push(roll(k, lv)); }
@@ -78,7 +82,7 @@ const itName = it => it.leg ? TT(legOf(it)) : TT(BASES[it.b][it.st ? it.st - 1 :
 /** everything a piece gives besides its damage or armour: what its make is good at, its properties, its heart */
 const props = it => [...(inborn(it) ? [inborn(it)] : []), ...it.af, ...(it.h ? [it.h] : [])];
 const rollRar = (luck, bonus = 0) => { const x = R() / (1 + luck / 100 + bonus); return x < .012 ? 3 : x < .1 ? 2 : x < .42 ? 1 : 0; };
-const itScore = it => (it.d ? (it.d[0] + it.d[1]) / 2 * it.as * 6 : it.a * 3) + props(it).reduce((s, [k, v]) => s + v * ({ dmg: 2.4, hp: .7, arm: 2, crit: 3.4, cdmg: .8, as: 2.4, ms: 2.2, leech: 3, regen: 7, cdr: 1.8, luck: .5, fire: 3 }[k]), 0);
+const itScore = it => (it.d ? (it.d[0] + it.d[1]) / 2 * it.as * 6 : (it.a || 0) * 3) + props(it).reduce((s, [k, v]) => s + v * ({ dmg: 2.4, hp: .7, arm: 2, crit: 3.4, cdmg: .8, as: 2.4, ms: 2.2, leech: 3, regen: 7, cdr: 1.8, luck: .5, fire: 3 }[k]), 0);
 
 const MATS = { zale: ['Bucăți de zale', 'Mail scraps'], curele: ['Curele de piele', 'Leather strips'], petice: ['Petice de pânză', 'Cloth patches'], lemn: ['Lemn de stejar', 'Oak wood'], fier: ['Fier', 'Iron'], argint: ['Argint', 'Silver'], matraguna: ['Mătrăgună', 'Mandrake'], panza: ['Pânză de giulgiu', 'Shroud cloth'], esenta: ['Esență de duh', 'Spirit essence'], piele: ['Piele', 'Hide'], colt: ['Colți', 'Fangs'], piatra: ['Ciob de piatră de moară', 'Millstone shard'], blana: ['Blana lupului bătrân', "Old wolf's pelt"], radac: ['Rădăcina Mumei', "Hag's root"] };
 /** what a class gets from pieces taken apart, and what each boss leaves */
@@ -90,7 +94,7 @@ const CRAFT = { lemn: 'wood', fier: 'min', ham2: 'min', argint: 'arg', matraguna
 const DROP = { gold: .22, mat: .17, gear: .01, lead: .25, dry: 45 };
 /** the place on the body a found piece is for: what is bare or outgrown comes first, and what protects most */
 const SLOTW = { piept: 2.2, cap: 1.5, picioare: 1.7 };
-function slotFor(lv) { const L = Object.keys(SLOTS).map(k => { const it = S.eq[k]; return [k, !it || it.b === 'par' ? 6 : 1 + Math.max(0, lv - it.lv) * .6 + (it.r ? 0 : .8)]; }).map(([k, w]) => [k, w * (SLOTW[k] || 1)]); let x = R() * L.reduce((s, q) => s + q[1], 0); for (const [k, w] of L) if ((x -= w) <= 0) return k; return L[0][0]; }
+function slotFor(lv) { const L = mySlots().map(k => { const it = S.eq[k]; return [k, !it || it.b === 'par' ? 6 : 1 + Math.max(0, lv - it.lv) * .6 + (it.r ? 0 : .8)]; }).map(([k, w]) => [k, w * (SLOTW[k] || 1)]); let x = R() * L.reduce((s, q) => s + q[1], 0); for (const [k, w] of L) if ((x -= w) <= 0) return k; return L[0][0]; }
 /* dmg is the blow in the prologue, hit the one in the three maps; bosses have only one */
 /* k:[ro,en] hp dmg speed xp radius attack range windup cooldown */
 const FO = {

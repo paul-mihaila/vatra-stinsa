@@ -15,7 +15,7 @@ Object.assign(UI, {
   /** the round of nine places about the hero, the chosen one lit */
   ring(on) {
     const cell1 = k => { const it = S.eq[k]; return `<button class="it ${k === on ? 'sel' : ''}" data-a="sl" data-k="${k}" style="--r:${it ? RAR[it.r].c : '#54405e'}" aria-pressed="${k === on}" aria-label="${TT(SLOTS[k])}">${it ? `<img src="${icon(it)}" alt="">` : ''}<small>${TT(SLOTS[k])}</small></button>`; };
-    return `<div class="gear fg"><div>${['cap', 'arma', 'maini', 'brau'].map(cell1).join('')}</div><div id="dollbox"></div><div>${['mantie', 'talisman', 'piept', 'picioare', 'picior2'].map(cell1).join('')}</div></div>`;
+    return `<div class="gear fg"><div>${['cap', 'arma', 'maini', 'brau', 'tolba'].filter(k => mySlots().includes(k)).map(cell1).join('')}</div><div id="dollbox"></div><div>${['mantie', 'talisman', 'piept', 'picioare', 'picior2'].map(cell1).join('')}</div></div>`;
   },
   forge(tab = FORGE.tab, slot = FORGE.slot) {
     if (!hamWhole()) return; if (tab !== FORGE.tab || slot !== FORGE.slot) { FORGE.pick = null; } FORGE.tab = tab; FORGE.slot = slot; const y0 = $('panel').querySelector('.fg') ? $('panel').scrollTop : 0;

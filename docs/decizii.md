@@ -4,6 +4,10 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 26 Dec 2026 | Basic attacks redrawn as one flowing movement for every class; damage and speed unchanged (`pavel`) | six drawings, with a jump to rest between blows, looked strange |
+| 26 Dec 2026 | The archer has a quiver as a piece of its own; the bow is held in both hands; basic attacks are plain for every class (`pavel`) | fire-like arrows and a red blade at level 1 left no room for upgrades |
+| 26 Dec 2026 | A new body for the hero in plain clothes, feet close together, the older look kept in armour (#87, `pavel`) | the figures stood with their legs apart, and man and woman had the same body; wholly new figures were tried and rejected |
+| 26 Dec 2026 | The base clothes are a plain long linen shirt for both (#87, `pavel`) | the embroidered ones hid what each piece of armour changes; the short shirt and the brown skirt were the other choices |
 | 26 Dec 2026 | The notes are split by area in `docs/`, one chat for one issue | `CLAUDE.md` had grown to hold everything; both developers must start from the same knowledge |
 | 25 Dec 2026 | A tune for every map and every boss, in the spirit of the sad doina, with little bass; voices for bosses and powers (#47, #48) | the old music was mostly below what a phone can play |
 | 25 Dec 2026 | The hero's light no longer adds up with lamps (#79) | colours washed out near people |
