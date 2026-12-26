@@ -111,5 +111,14 @@ const PIX = {
   piatra: [84, 62, 42, 50, X => { X.poly([-30, 2, -33, -10, -24, -26, -8, -32, 6, -28, 12, -16, 22, -18, 32, -8, 33, 2, 10, 5, -14, 5], '#3e4450', { flat: 1, tx: 'rag' }); X.poly([-24, -26, -8, -32, 6, -28, 0, -20, -16, -17], '#646c78', { flat: 2, tx: 'rag' }); X.poly([-33, -10, -24, -26, -16, -17, -20, -2], '#525a66', { flat: 2, tx: 'rag' }); X.poly([12, -16, 22, -18, 32, -8, 20, -7], '#5a626e', { flat: 2, tx: 'rag' }); for (const p of [[-16, -17, -12, -4], [0, -20, 6, -6], [6, -6, 2, 3], [20, -7, 18, 2]]) X.ln(...p, '#171a22'); X.ln(-24, -26, -9, -32, '#8a929c'); for (let i = 0; i < 26; i++) X.p(-20 + hsh(i, 1) * 24, -29 + hsh(i, 2) * 8, '#3e5236'); }]
 };
 /* ------------------------------------------------ the blade's wake: blood red, with a barbed spine */
-/* a plain blow: only the air the blade has cut, thin and grey. Colour and size are kept for what gear and powers may bring later */
-const SLASH = [0, 1, 2, 3, 4].map(i => { const X = new Px(200, 200, 100, 100), a1 = [-.7, .35, 1.35, 1.55, 1.7][i], a0 = [-1.5, -1.2, -.6, .3, 1.0][i], n = 260; for (let j = 0; j <= n; j++) { const u = j / n, a = a0 + (a1 - a0) * u, th = 7 * Math.pow(u, .9) * Math.min(1, (1 - u) * 6) * [.8, 1, 1, .6, .3][i]; for (let r = 0; r <= th; r += .6) { const q = 78 - r; X.p(Math.cos(a) * q, Math.sin(a) * q, r < 1.4 && u > .3 ? '#d8d4cc' : r < 3.6 ? '#98969c' : '#626070'); } } return X; });
+/** a dot of air that can be seen through, a from 0 to 1 */
+const mist = (X, x, y, c, a) => { x = Math.round(x) + X.ox; y = Math.round(y) + X.oy; if (x >= 0 && y >= 0 && x < X.w && y < X.h) X.d[y * X.w + x] = (Math.round(a * 255) << 24 | pc(c) & 0xffffff) >>> 0; };
+/* a plain blow: only the air the blade has cut, pale and see-through. Five drawings: it opens, tears round, is widest where it lands, breaks up, and two wisps are left.
+   A blade leaves a long clean ribbon, a heavy weapon (1) a shorter and blunter wedge. Colour, light and size are kept for what gear and powers may bring later */
+const SLASH = [0, 1].map(heavy => [0, 1, 2, 3, 4].map(i => {
+  const X = new Px(200, 200, 100, 100), from = heavy ? -.85 : -1.2, span = heavy ? 1.55 : 2.2, head = [.24, .74, 1, 1, 1][i], tail = [0, 0, .14, .36, .6][i], T = [3, 7, 10, 6, 2.6][i] * (heavy ? 1.3 : 1), f = [.85, 1, 1, .8, .55][i];
+  for (let u = tail; u <= head; u += .002) { const s = (u - tail) / (head - tail), a = from + span * u, w = T * Math.pow(Math.sin(Math.PI * Math.pow(s, heavy ? 1.25 : 1.7)), .75); if (i === 4 && s > .4 && s < .62) continue;
+    for (let r = 0; r <= w; r += .5) { if (i > 2 && hsh(Math.round(u * 34) + 7, Math.round(r / 1.5) + i * 5) < (i - 2) * .24) continue; const q = 68 - r; mist(X, Math.cos(a) * q, Math.sin(a) * q, r < 1.6 ? '#f4eedf' : r < 4.4 ? '#c8c6cc' : '#8f8d9a', (r < 1.6 ? .95 : r < 4.4 ? .62 : .4) * f); } }
+  if (i && i < 4) for (const [r, at, l] of heavy ? [[74, .3, .16], [55, .42, .2]] : [[73, .22, .2], [78, .46, .13], [57, .34, .24]]) for (let t = 0; t < 1; t += .02) { const u = (at + (i - 1) * .16) + l * t, a = from + span * u; if (u < 1.05) mist(X, Math.cos(a) * r, Math.sin(a) * r, '#d8d6dc', .38 * Math.sin(Math.PI * t) * [0, 1, .9, .5][i]); }
+  return X;
+}));

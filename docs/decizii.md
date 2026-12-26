@@ -4,6 +4,11 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 26 Dec 2026 | Two wrecks of one broken cart on the road of the mill that open into shortcuts, with woods and stream beside them (straight hedges were refused: out of place); ruins on the way up, without bodies; turned earth instead of black pits (#88, `pavel`) | one could run straight to the boss; the attack on the mill has to be seen; bodies on the ground and dark holes did not look right |
+| 26 Dec 2026 | Moara Strigoilor is an open plain round a real mill; Dochia moves there and Ilie to the third map, each with what they teach (#88, `pavel`) | all three maps were one zigzag road, tiring; the first proposal still wound like a corridor. Dochia now asks for shroud cloths, as there are no wolves at the mill |
+| 26 Dec 2026 | Mace, axe and club rest on the shoulder (`pavel`) | held up beside the shoulder they did not look natural |
+| 26 Dec 2026 | The archer is drawn live while he shoots and his bow turns smoothly to the mark; he shoots about a quarter less often, each arrow a third stronger, same damage per second; the hero keeps to one foe; axe and pick are swung over the head with both hands (`pavel`) | shooting felt too fast and robotic, jumping between up and ahead; the hands looked odd at the tree |
+| 26 Dec 2026 | Wind on arrows, a fuller cut, a mark and a push on every plain hit; the fire arrow about half as big, in picture and in reach (`pavel`) | plain attacks felt bland, the fire arrow was too big for the map |
 | 26 Dec 2026 | Basic attacks redrawn as one flowing movement for every class; damage and speed unchanged (`pavel`) | six drawings, with a jump to rest between blows, looked strange |
 | 26 Dec 2026 | The archer has a quiver as a piece of its own; the bow is held in both hands; basic attacks are plain for every class (`pavel`) | fire-like arrows and a red blade at level 1 left no room for upgrades |
 | 26 Dec 2026 | A new body for the hero in plain clothes, feet close together, the older look kept in armour (#87, `pavel`) | the figures stood with their legs apart, and man and woman had the same body; wholly new figures were tried and rejected |

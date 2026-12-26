@@ -8,5 +8,5 @@ module.exports = async ({ ev, wait, ok, start }) => {
     await ev(`S.stage = MAPS[${t - 1}].soul; enter(genVillage('hub')); returnSoul(); sc.game.loop.start(sc.game.step.bind(sc.game)); 0`); await wait(300); ok('the soul brought home opens the next step', await ev(`S.stage === '${next}' && soulsHome() === ${t}`), await ev('S.stage'));
   }
   await start({ stage: 'soul2', lvl: 7 }); await ev(`S.know = { wood: 1, min: 0, herb: 0, arg: 0 }; S.maxTier = 5; UI.say = () => {}; returnSoul(); 0`); ok('the miner brought home teaches his craft even if he is never heard out', await ev(`(s => s.know.min && s.know.arg && s.tier === 3)(JSON.parse(localStorage.getItem(KEY)))`));
-  await start({ stage: 'hunt', forest: 1 }); ok('nobody can cut wood before being taught', await ev(`(S.know.wood = 0, !known('lemn') && Z.folk.some(f => f.k === 'ilie'))`)); await ev(`UI.say = (w, l, cb) => cb && cb(); talkTo('ilie')`); ok('Ilie teaches it', await ev(`known('lemn')`));
+  await start({ stage: 'm3', forest: 3 }); ok('nobody can cut wood before being taught', await ev(`(S.know.wood = 0, !known('lemn') && Z.folk.some(f => f.k === 'ilie'))`)); await ev(`UI.say = (w, l, cb) => cb && cb(); talkTo('ilie')`); ok('Ilie teaches it', await ev(`known('lemn')`));
 };
