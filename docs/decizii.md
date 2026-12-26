@@ -4,6 +4,13 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 27 Dec 2026 | Every new map, place or concept is shown as a sketch first and built only after a choice; every issue carries a reference picture (Paul) | one sees early what it will be, and changing a sketch costs little |
+| 27 Dec 2026 | Vadul Rece is built after the sketch of the chapter plan and is needed: it lies between the cellar and the ridge; water slows everyone and stones do not, the first wolves, Neagu saved, the first ember moved here from the ridge; his shop waits for approval (`pavel`) | a choice of footing instead of a new number, and one new foe learned alone before it comes in pairs |
+| 27 Dec 2026 | The road page shows the valley from the plan of the chapter, with all ten maps; one pin a map, nights chosen below (`pavel`) | the zigzag of nine numbered pins had nothing to do with the plan |
+| 27 Dec 2026 | Pivnița Morii is built after the sketch of the chapter plan and is needed: Toma's hammer is there, guarded by the miller; foes hide in barrels; the first barrel teaches it, the two side rooms play differently, the hammer stands alone before the tunnel (`pavel`) | the hammer should be won, not simply come home with the soul; the last three points came out of a review with Codex, asked for by Paul |
+| 27 Dec 2026 | Pieces have fixed figures that only Toma changes; the level strengthens the hero himself; points at levels 2, 3, 4 and then every second one up to 20; the tree stays as it is until the new pace is felt (`pavel`) | a level that made things stronger was not understood; the tree was full halfway through the chapter |
+| 26 Dec 2026 | On the first three nights chests hold gold, scraps and something for a core, no finished pieces; seldom a pattern; the first three are Frost Step, Fate's Thread and Tin Mirror (`pavel`) | a finished piece from a chest took Toma's place |
+| 26 Dec 2026 | A piece is kept and grows at Toma: plain, core, iron, rare; the level of a piece no longer matters; his hammer opens the forge and three embers open the steps, one by one (`pavel`) | gear found in chests was as good as his, so crafting meant nothing; progress should be slow but felt, and never make worthless what was made before |
 | 26 Dec 2026 | Two wrecks of one broken cart on the road of the mill that open into shortcuts, with woods and stream beside them (straight hedges were refused: out of place); ruins on the way up, without bodies; turned earth instead of black pits (#88, `pavel`) | one could run straight to the boss; the attack on the mill has to be seen; bodies on the ground and dark holes did not look right |
 | 26 Dec 2026 | Moara Strigoilor is an open plain round a real mill; Dochia moves there and Ilie to the third map, each with what they teach (#88, `pavel`) | all three maps were one zigzag road, tiring; the first proposal still wound like a corridor. Dochia now asks for shroud cloths, as there are no wolves at the mill |
 | 26 Dec 2026 | Mace, axe and club rest on the shoulder (`pavel`) | held up beside the shoulder they did not look natural |
@@ -18,7 +25,6 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 | 25 Dec 2026 | The hero's light no longer adds up with lamps (#79) | colours washed out near people |
 | 24 Dec 2026 | Gathering lasts 2 to 4 seconds; real trees that fall; things wear down and leave something behind (#77) | it was too short, and a stump with an axe did not belong to the world |
 | 24 Dec 2026 | Living water comes from Dochia, not from the start | nobody used it when it was given for free |
-| 24 Dec 2026 | Toma's hammer is all on Creasta Lupilor, and his forge stays shut until it is whole | the pieces could be found before he was home |
 | 24 Dec 2026 | Foes hit about twice as hard; blows grow with gear | the game was far too easy |
 | 24 Dec 2026 | Fewer and better pieces of gear; gathering is taught and done with a tool | drops were too many to mean anything |
 | 24 Dec 2026 | Chapter 1 is three maps with three bosses; class armour; a tree of powers instead of attributes; a dodge button (#45, #46) | gear and resources were all over the place; neither too complex nor brainless |

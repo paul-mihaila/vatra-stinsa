@@ -29,8 +29,8 @@ Before you change something, read the file of every area it touches; leave the o
 - Finished work reaches `main` by pull request. Write `Closes #N` in it.
 - Commit or push only when the developer asks.
 - `game.js`, `ui.js`, `hero.js` and `skills.js` have long lines, so two people editing the same file conflict easily. Keep a change small and never reformat a file.
-- **Ask before changing the design.** Propose, say what fits and what does not, wait for a yes. Bug fixes do not need this. Issues labelled `idee` need a yes from both developers.
-- Read an issue and its comments before working on it. Priorities are the labels `prioritate: mare / medie / mică`. Issues are written in Romanian, in plain words.
+- **Ask before changing the design.** Propose, say what fits and what does not, wait for a yes. **A new map, place or concept starts with a sketch**: show it, let the developer choose, and only then build it (Paul, 27 Dec 2026). Bug fixes do not need this. Issues labelled `idee` need a yes from both developers.
+- Read an issue and its comments before working on it. Priorities are the labels `prioritate: mare / medie / mică`. Issues are written in Romanian, in plain words, each with a reference picture (Paul, 27 Dec 2026).
 - Answer in the language the developer writes in.
 - This repository is PUBLIC. No passwords, tokens or personal details in files, commits or issues. The password of the play page is never written down here.
 - If Codex is installed, have it review changes and help with art. Check what it finds before applying it.

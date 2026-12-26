@@ -1,5 +1,5 @@
 'use strict';
-/* ------------------------------------------------ the tree of powers. One point a level. Both powers grow into one of two forms, and one
+/* ------------------------------------------------ the tree of powers. Points come fast at first, then every other level (ptsAt). Both powers grow into one of two forms, and one
    of them into its last shape; six quiet gifts stand beside. Everything can be forgotten at the hearth, for nothing. */
 const FORMS = {
   voinic: {
@@ -24,7 +24,7 @@ const FORMS = {
 const GIFTS = { mom: [['Avânt', 'Momentum'], ['După eschivă ataci cu 30% mai repede, timp de 3 secunde.', 'After a dodge you attack 30% faster for 3 seconds.'], 'mom'], wind: [['Suflu nou', 'Second wind'], ['Trei dușmani răpuși în 4 secunde îți dau înapoi 6% din viață.', 'Slaying three enemies within 4 seconds restores 6% of your life.'], 'wind'], rep: [['Răsplata', 'Reprisal'], ['Când ești lovit, prima putere se reîncarcă cu o secundă mai repede. Cel mult o dată la 3 secunde.', 'When you are hit, your first power recovers one second sooner. At most once every 3 seconds.'], 'rep'] };
 /** id: place on the screen in hundredths, what must be known before (any one of them), the level it asks for */
 const TREE = { a: [25, 9, []], b: [75, 9, ['a'], 4], a1: [11, 31, ['a']], a2: [39, 31, ['a']], b1: [61, 31, ['b']], b2: [89, 31, ['b']], cA: [25, 52, ['a1', 'a2'], 10], cB: [75, 52, ['b1', 'b2'], 10], mom: [17, 72, ['a']], pur: [50, 72, ['mom']], wind: [83, 72, ['pur']], hvy: [17, 89, ['a']], exe: [50, 89, ['hvy']], rep: [83, 89, ['exe']] }, RIVAL = { a1: 'a2', a2: 'a1', b1: 'b2', b2: 'b1', cA: 'cB', cB: 'cA' };
-const PMAX = 11, spent = () => Object.keys(S.tree).length, pts = () => Math.min(PMAX, S.lvl - 1) - spent();
+const PMAX = 11, spent = () => Object.keys(S.tree).length, ptsAt = l => Math.min(PMAX, l < 5 ? l - 1 : 3 + Math.floor((l - 4) / 2)), pts = () => Math.max(0, ptsAt(S.lvl) - spent()), nextPt = () => { let l = S.lvl + 1; while (ptsAt(l) <= spent()) l++; return l; }; // levels 2, 3, 4, then 6, 8 ... 20. A story that had more keeps what it learned
 const nodeOf = k => k === 'a' || k === 'b' ? (s => [s.n, s.d, s.i])(CLS[S.cls].sk[k === 'a' ? 0 : 1]) : GIFTS[k] || FORMS[S.cls][k];
 /** why a node cannot be taken now: nothing, or a reason in words */
 function barred(k) {
@@ -50,10 +50,23 @@ function onKill(e) {
 }
 /** the dance grows by whole turns, so that he still ends it facing the viewer */
 function danceOn(h) { if (h.xt >= TURN && (h.ext || 0) < 2 && HORA - h.spin > TURN * 1.5) { h.spin += TURN; h.xt -= TURN; h.ext = (h.ext || 0) + TURN; } }
-function dodged() { if (HTREE('mom')) H.mom = 3; if (HTREE('pur')) H.pur = 1.6; }
+function dodged() { H.rm = null; if (HTREE('mom')) H.mom = 3; if (HTREE('pur')) H.pur = 1.6; }
 function dashEnd(h) { if (S.cls !== 'solomonar' || !(h.pur > 0)) return; h.pur = 0; AU.p('zap'); ringFx(h.x, h.y, 96, 0x8fd0ff, .3); let n = 0; for (const e of E) if (!e.dead && e.s && !e.hidden && dist(e, h) < 96 + e.r) { if (n++ < 6) bolt(h.x, h.y - 26, e.x, e.y - 24, 0x5aa8ff, .22, 1.5); hitFoe(e, .9, { quiet: n > 2 }); } }
 /** the first blow after a dash carries him to his foe */
 function lunge(t) { H.pur = 0; if (!t) return; const d = Math.hypot(t.x - H.x, t.y - H.y), g = Math.max(0, d - t.r - 24); if (g < 6) return; H.kx = (t.x - H.x) / d * g * 9.4; H.ky = (t.y - H.y) / d * g * 9.4; puff(H.x, H.y, 5, 70, 0xb0a4a0, 5); }
+/* ---- the patterns (TIPARE) at work */
+/** Frost Step: a patch every few steps of the dash */
+function rime(h) { if (!sewn('bruma') || h.rm && dist(h.rm, h) < 24) return; if (!h.rm) AU.p('ice'); h.rm = { x: h.x, y: h.y }; HZ.push({ kind: 'frost', x: h.x, y: h.y, r: 26, t: 0, T: 2.4, s: spr('bruma' + ri(0, 1), h.x, h.y, FLOOR + 6).setAlpha(0) }); }
+function frostStep(h) { h.s.setAlpha(.8 * Math.min(1, h.t / .12, (h.T - h.t) / .6)); if (h.t >= h.T) h.done = 1; else for (const e of E) if (!e.dead && e.s && !e.hidden && e.st !== 'sleep' && dist(e, h) < h.r + e.r) e.slow = Math.max(e.slow || 0, .35); }
+/** Fate's Thread: what the water would heal above full life is kept, up to one skin, and closes the next wounds */
+function spill(v) { if (sewn('fir')) H.fir = Math.min(ST.mhp * .4, (H.fir || 0) + v); }
+function mend() { H.fir = sewn('fir') ? Math.min(H.fir, ST.mhp * .4) : 0; const v = Math.min(H.fir, ST.mhp - H.hp); if (v < 1) return; H.hp += v; H.fir -= v; if (H.fir < 1) H.fir = 0; num(H.x, H.y - 94, '+' + Math.round(v), 0x7fffc0, 1.05); gleam(H.x, H.y - 28, 44, 0x7fffc0, .3, .7); burst(H.x, H.y - 26, 8, 0x7fffc0, 80, 'star4', .7); }
+/** Tin Mirror: true when what flies at his back was sent home. A dash still only lets it pass */
+function mirrored(p) {
+  if (!sewn('oglinda') || H.dead || H.ghost || H.roll > 0 || H.inv > 0) return false; const a = H.fd * Math.PI / 4, x = Math.cos(a), y = Math.sin(a) * KY, v = Math.hypot(p.vx, p.vy) * Math.hypot(x, y); if (!v || (p.vx * x + p.vy * y) / v < .5) return false;
+  const e = p.foe, w = e && !e.dead && e.s && !e.hidden ? Math.atan2(e.y - e.d.h * e.sc * .4 - p.y, e.x - p.x) : Math.atan2(-p.vy, -p.vx); Object.assign(p, { own: 1, foe: null, back: e, home: 7, split: 0, pierce: 0, mul: 1, life: 1.6, vx: Math.cos(w) * 320, vy: Math.sin(w) * 320 }); p.hits.clear(); p.s.setRotation(p.spin ? 0 : w).setTint(0xf0f4ff);
+  gleam(H.x, H.y - 28, 46, 0xdfeaff, .25, .8); burst(p.x, p.y, 7, 0xe8f0ff, 100, 'star4', .5); AU.p('ice'); return true;
+}
 /** what one drop of the rain or the hail does */
 function rainHit(h, e) { if (!h.ice) return hitFoe(e, .62, { sk: 1, src: 'b', slow: HTREE('b2') ? .8 : 0, quiet: 1 }); const fz = HTREE('a2') && !(h.fz || (h.fz = new Set())).has(e); if (fz) h.fz.add(e); hitFoe(e, .62 * (HTREE('a1') ? 1.4 : 1), { sk: 1, src: 'a', slow: 1.2, stun: fz ? .8 : 0, quiet: 1 }); }
 
@@ -62,7 +75,7 @@ Object.assign(UI, {
   tree() {
     if (!S.cls) return this.char(); const n = pts(), L = [['a', 'b'], ['a', 'a1'], ['a', 'a2'], ['b', 'b1'], ['b', 'b2'], ['a1', 'cA'], ['a2', 'cA'], ['b1', 'cB'], ['b2', 'cB'], ['mom', 'pur'], ['pur', 'wind'], ['hvy', 'exe'], ['exe', 'rep']];
     const node = k => { const [x, y, , lv] = TREE[k], q = nodeOf(k), why = barred(k), on = S.tree[k], cap = k === 'cA' || k === 'cB'; return `<button class="tn ${on ? 'on' : why ? 'lk' : 'can'} ${k === 'a' || k === 'b' ? 'pw' : cap ? 'cp' : ''}" data-a="nd" data-k="${k}" style="left:${x}%;top:${y}%" aria-label="${esc(TT(q[0]))}${on ? ', ' + T('învățată', 'learned') : ''}"><img src="${ski(q[2])}" alt="">${!on && lv > S.lvl ? `<b>${T('Niv.', 'Lvl')} ${lv}</b>` : ''}<span>${TT(q[0])}</span></button>`; };
-    this.open(this.tabs('tree') + `<p class="mid tp">${n > 0 ? T('Puncte de pus: ', 'Points to spend: ') + `<b class="good">${n}</b>` : spent() >= PMAX ? T('Ai pus toate punctele', 'All points are spent') : T('Un punct la fiecare nivel', 'One point every level')}</p><div id="tree"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${L.map(([a, b]) => `<path d="M${TREE[a][0]} ${TREE[a][1]}L${TREE[b][0]} ${TREE[b][1]}" class="${S.tree[a] && S.tree[b] ? 'on' : S.tree[a] ? 'can' : ''}"/>`).join('')}</svg>${Object.keys(TREE).map(node).join('')}</div><p class="mid dim">${T('Poți uita totul la vatră, oricând, fără plată.', 'You can forget everything at the hearth, at any time, for free.')}</p>`, { ...this.tacts(), nd: b => this.power(b.dataset.k) });
+    this.open(this.tabs('tree') + `<p class="mid tp">${n > 0 ? T('Puncte de pus: ', 'Points to spend: ') + `<b class="good">${n}</b>` : spent() >= PMAX ? T('Ai pus toate punctele', 'All points are spent') : T('Următorul punct: la nivelul ', 'Next point: at level ') + nextPt()}</p><div id="tree"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${L.map(([a, b]) => `<path d="M${TREE[a][0]} ${TREE[a][1]}L${TREE[b][0]} ${TREE[b][1]}" class="${S.tree[a] && S.tree[b] ? 'on' : S.tree[a] ? 'can' : ''}"/>`).join('')}</svg>${Object.keys(TREE).map(node).join('')}</div><p class="mid dim">${T('Poți uita totul la vatră, oricând, fără plată.', 'You can forget everything at the hearth, at any time, for free.')}</p>`, { ...this.tacts(), nd: b => this.power(b.dataset.k) });
   },
   power(k) {
     const [, , , lv] = TREE[k], q = nodeOf(k), why = barred(k), t = $('tip'), i = k === 'a' ? 0 : k === 'b' ? 1 : -1, r = RIVAL[k];

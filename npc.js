@@ -131,6 +131,23 @@ function elder(X,b,w) {
   X.poly([-6,y-12,-7,y-21,-4,y-24,4,y-25,7,y-22,7,y-12,1,y-13],'#383440',{tx:'fur'});
   X.limb(-5,y-12,6,y-13,3,2,'#282330','fur');
 }
+function carter(X,b,w) {
+  const y=-52-Math.round(b), l='#c9b893', v='#6a4630', d='#4a3226', s='#c08a63', f=ramp6(s), h='#3a2c28', fur='#d2bd90';
+  for(const x of [6,-6]) { X.limb(x,-22,x+w*.2,-9,7.4,6,'#8a7a62','rag'); X.limb(x+w*.2,-10,x+w*.2,-4,6,5.4,'#6a4a36'); X.limb(x-1,-3,x+5,-2,6,4,'#4a3026'); X.ln(x-3,-9,x+3,-7,'#2c1e1a'); }
+  X.limb(12,y+6,17,-32,7.4,6,farc(l)); X.disc(17,-30,3,3.4,s);
+  X.poly([-11,y+4,2,y-1,12,y+4,11,-30,12+w*.4,-17,-11+w*.4,-17],l,{folds:4,tx:'rag'});
+  // sheepskin vest, wool out at every edge
+  X.poly([-13,y+4,-4,y,-3,-24,-3+w*.3,-19,-14+w*.3,-19],v,{folds:2}); X.poly([14,y+4,6,y,6,-24,6+w*.3,-19,14+w*.3,-19],v,{folds:2});
+  X.limb(-4,y+1,-3,-20,3,3,fur,'fur'); X.limb(6,y+1,6,-20,3,3,fur,'fur'); X.limb(-13,-20,-4,-19,3,3,fur,'fur'); X.limb(6,-19,14,-20,3,3,fur,'fur');
+  X.limb(-3,-31,6,-31,4,4,'#7a2a2c');
+  // the whip, coiled over his shoulder, and the hand that holds it
+  for(let j=0;j<40;j++) { const t=j*TAU/40; X.disc(-13+4.4*Math.cos(t),y+13+9*Math.sin(t),1,1,j<20?'#6a4028':'#8a5636'); }
+  X.limb(-13,y+6,-15,y+17,8,6.4,l,'rag'); X.limb(-15,y+17,-8,y+11,6,5,l); X.disc(-8,y+10,3.2,3.2,s); X.ln(-8,y+4,-9,y+20,'#8a5636'); X.ln(-7,y+4,-8,y+20,'#5a3422');
+  X.limb(1,y-4,1,y+1,6.4,6,farc(s));
+  X.map(['.hsSSSSsss.','.sSSSLLSss.','shhhhSShhh.','ssdekSLdeks','ssSSsSLLss.','.sSsdsLLSs.','.hhhhhhhhhh','hhhdssssdhh','h.ddsSSsd.h','...dsSSsd..','....dddd...'],-4,y-13,{h,d:f[2],s:f[3],S:f[4],L:f[5],e:'#decab0',k:'#201522'});
+  // a tall cap of black lamb, leaning back
+  X.poly([-7,y-11,-9,y-19,-8,y-26,-3,y-29,3,y-26,7,y-18,8,y-11],'#3a3436',{tx:'fur'}); X.limb(-6,y-12,7,y-12,3,3,'#2a2428','fur');
+}
 const px5 = (X, x0, y0, x1, y1, c) => { const R = ramp6(c); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) X.p(x, y, R[idx6(3.6 - (x - x0) / (x1 - x0) * 1.6 - (y - y0) / (y1 - y0) * 1.2 + (hsh(x, y) < .12 ? -.8 : 0))]); };
 /* the neighbours: each a different age, build and dress */
 const FOLK = [
@@ -138,7 +155,7 @@ const FOLK = [
   { sex: 'm', skin: 0, hair: 1, hairc2: '#7a4426', linen: '#8a7c68', g: { brau: { st: 1, c: 1 } } }, { sex: 'f', skin: 0, hair: 1, hairc2: '#d8d4d8', scarf: '#5a4a3a', apron: '#38343e', linen: '#9a917e' }, { sex: 'm', skin: 2, hair: 3, hairc: 0, beard: 1, linen: '#a89a7c', g: { mantie: { st: 1, c: 1 } } }
 ].map(f => ({ g: {}, ...f }));
 function bakeFolk(scene) {
-  const O = []; for (let i = 0; i < BREATH; i++) { const a = i / BREATH * TAU, b = (1 - Math.cos(a)) / 2, w = Math.sin(a - .9) * 1.4; for (const [n, f, box] of [['b', X => crone(X, b, w), [76, 78, 36, 72]], ['s', X => smith(X, b, w, 0), [84, 92, 42, 86]], ['S', X => smith(X, b, w, 1), [84, 92, 42, 86]], ['P', X => woodman(X, b, w), [84, 92, 42, 86]], ['M', X => miner(X, b, w), [84, 92, 42, 86]], ['E', X => elder(X, b, w), [84, 92, 42, 86]]]) { const X = new Fx(...box); f(X); O.push({ n: n + 'i' + i, px: X.outline() }); } }
+  const O = []; for (let i = 0; i < BREATH; i++) { const a = i / BREATH * TAU, b = (1 - Math.cos(a)) / 2, w = Math.sin(a - .9) * 1.4; for (const [n, f, box] of [['b', X => crone(X, b, w), [76, 78, 36, 72]], ['s', X => smith(X, b, w, 0), [84, 92, 42, 86]], ['S', X => smith(X, b, w, 1), [84, 92, 42, 86]], ['P', X => woodman(X, b, w), [84, 92, 42, 86]], ['M', X => miner(X, b, w), [84, 92, 42, 86]], ['E', X => elder(X, b, w), [84, 92, 42, 86]], ['N', X => carter(X, b, w), [84, 92, 42, 86]]]) { const X = new Fx(...box); f(X); O.push({ n: n + 'i' + i, px: X.outline() }); } }
   FOLK.forEach((L, j) => { for (let i = 0; i < WALK; i++) O.push({ n: 'v' + j + 'w' + i, px: heroPx(L, hFlee(i), [90, 100, 45, 90]) }); for (const k of [3, 6]) O.push({ n: 'v' + j + 'd' + k, px: fallen(L, FALL[k]) }); });
   packPx(scene, 'folk', O);
 }

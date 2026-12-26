@@ -16,7 +16,17 @@ const MAPS = [
     main: [['ciot', 'ciot', 'ciot', 'moroi'], ['iele', 'iele', 'iele'], ['moroi', 'moroi', 'ciot', 'ciot'], ['iele', 'iele', 'moroi', 'ciot'], ['ciot', 'ciot', 'ciot', 'iele', 'iele'], ['iele', 'iele', 'moroi', 'moroi']],
     side: [['ciot', 'ciot', 'moroi', 'moroi'], ['iele', 'iele', 'ciot', 'ciot'], ['moroi', 'moroi', 'moroi'], ['iele', 'iele', 'iele', 'moroi']], lead: 'varcolac' }
 ];
-const mapNow = () => MAPS[mapOf(Z.tier || 1)];
+/** the cellar under the mill: a small place of its own between the first two maps, with no master of the forest in it */
+const CELLAR = { n: ['Pivnița Morii', 'The Mill Cellar'], st: '', soul: '', mus: 'moara', amb: 0x4c4a56, mats: ['panza', 'esenta'], nodes: [], mods: ['vanjos'], lv: [3, 4],
+  pal: { base: '#060609', floor: ['#25232a', '#2f2c33', '#1a181e'], cliff: '#4c4854', path: ['#3c3840', '#47424a', '#302c34'], tuft: '#6a5c40' } };
+/** the ford: out of the cellar's tunnel, over a narrow stream three times and up to the ridge */
+const FORD = { n: ['Vadul Rece', 'Cold Ford'], st: '', soul: '', mus: 'creasta', amb: 0x7c8a98, mats: ['piele', 'colt', 'panza'], nodes: [], mods: ['iute', 'vanjos'], lv: [4, 5],
+  pal: { base: '#06090a', floor: ['#252c26', '#2f372d', '#1b211d'], cliff: '#22282a', path: ['#4e463a', '#5a5144', '#3d372f'], tuft: '#6a7a52' } };
+const mapNow = () => Z.map || MAPS[mapOf(Z.tier || 1)];
+/** Toma's hammer: taken out of the cellar, and then given back to him */
+const hamGot = () => !!(S.seen.ham || S.seen.hamg);
+/** has the ford been crossed? A story that was already on the ridge has been past it */
+const vadGot = () => !!S.seen.vad || S.maxTier > 1;
 /** the foes' levels on a map: from the gate to the lair */
 const tierLv = t => [1 + (t - 1) * 3, 3 + (t - 1) * 3];
 
@@ -93,15 +103,15 @@ function growForest(tier) {
   }
   const px = c => (c + .5) * C, free = (n, r) => { for (let t = 0; t < 40; t++) { const a = R() * TAU, q = Math.sqrt(R()) * r, x = px(n[0]) + Math.cos(a) * q * C, y = px(n[1]) + Math.sin(a) * q * C; if (!cell(Z, x, y) && !(ml && (boxAt(Z, x, y, 30, 16) || roundAt(Z, x, y, 2))) && !Z.nodes.some(k => Math.hypot(k.x - x, k.y - y) < 60)) return [x, y]; } return [px(n[0]), px(n[1])]; };
   // the lair, and the clearing beside the gate where someone may live
-  Z.boss = [px(boss[0]), px(boss[1])]; Z.bossR = 8.3 * C; Z.gateY = Z.boss[1] + 8.8 * C; prop(Z, M.lair, Z.boss[0], Z.boss[1] - 290, { fl: !!ml }); /* the wheel of the mill turns on the side of the pond */ Z.lights.push([Z.boss[0], Z.boss[1] - 330, 130, M.glow]); Z.deco = [[...Z.boss, 230, M.ring], [px(main[0][0]), px(main[0][1]), 90, '#ffc070']]; Z.hut = [px(hut[0]) + 14, px(hut[1]) + 44];
+  Z.boss = [px(boss[0]), px(boss[1])]; Z.bossR = 8.3 * C; Z.gateY = Z.boss[1] + 8.8 * C; prop(Z, M.lair, Z.boss[0], Z.boss[1] - 290, { fl: !!ml }); /* the wheel of the mill turns on the side of the pond */ Z.lights.push([Z.boss[0], Z.boss[1] - 330, 130, M.glow]); if (ml) nodeAt(Z, 'beci', Z.boss[0] + 62, Z.boss[1] - 262, { r: 66 }); Z.deco = [[...Z.boss, 230, M.ring], [px(main[0][0]), px(main[0][1]), 90, '#ffc070']]; Z.hut = [px(hut[0]) + 14, px(hut[1]) + 44];
   const [bl, tl] = tierLv(tier); Z.lvl = y => bl + clamp(Math.round((tl - bl) * (1 - (y - 900) / (Z.H - 1300))), 0, tl - bl);
   const s0 = [px(main[0][0]), px(main[0][1])]; Z.spawn = [s0[0], s0[1] + 30]; nodeAt(Z, 'troita', s0[0] + 70, s0[1] - 20, { on: 1 }); nodeAt(Z, 'iesire', s0[0] - 74, s0[1] + 46); for (const c of ml ? ml.cross : [main[3], main[6]]) nodeAt(Z, 'troita', ...free(c, ml ? .4 : 2.4));
   const [hx, hy] = [px(hut[0]), px(hut[1])]; if (mi === 2) { Z.folk.push({ k: 'ilie', f: 'P', x: Z.hut[0], y: Z.hut[1] - 10 }); prop(Z, 'busteni', hx - 62, hy - 14); prop(Z, 'busteni', hx - 50, hy + 10); prop(Z, 'ciotp', hx + 52, hy - 24); Z.lights.push([hx, hy, 170, 0xffb060, 1]); } else if (mi === 0) { Z.folk.push({ k: 'doch', f: 'b', x: Z.hut[0], y: Z.hut[1] }); prop(Z, 'coliba', hx - 24, hy - 6); Z.lights.push([hx - 10, hy, 190, 0x7affa0, 1]); } else { nodeAt(Z, 'fier', hx, hy); Z.lights.push([hx, hy, 150, 0xb07a60, 1]); if (!past('m3')) { Z.folk.push({ k: 'baies', f: 'M', x: s0[0] - 78, y: s0[1] - 58, gh: 1 }); Z.lights.push([s0[0] - 78, s0[1] - 80, 100, 0x7fc8ff]); } }
   // who lives here: a pack at every turn of the road and one in every side clearing; three of them have a leader
   const more = night - 1, pack = (n, list, r, o = {}) => { const p = { list: list.slice(), at: n, x: px(n[0]), y: px(n[1]), r, ...o }; for (let i = 0; i < more; i++) p.list.push(pick(p.list)); if (p.elite && M.lead && !p.ham) p.list[0] = M.lead; Z.packs.push(p); return p; };
-  const poi = sides.map((s, i) => i); for (let i = poi.length - 1; i > 0; i--) { const j = ri(0, i);[poi[i], poi[j]] = [poi[j], poi[i]]; } const quest = mi === 1 && past('m2'); // the three pieces of the hammer lie on the ridge, and only once Toma has asked for them
+  const poi = sides.map((s, i) => i); for (let i = poi.length - 1; i > 0; i--) { const j = ri(0, i);[poi[i], poi[j]] = [poi[j], poi[i]]; } const quest = mi === 1 && past('m2'); // two of the embers lie on the ridge, and only once Toma has asked for them
   main.forEach((n, i) => { if (i) pack(n, M.main[i - 1], 3.4, { elite: !ml && i === 5 || more > 0 && i === 3 }); });
-  sides.forEach((s, i) => { if (ml) { pack(s, M.side[i], 2.6, { elite: i > 2 }); return; } const at = poi.indexOf(i); if (!at && M.event) { pack(s, M.event, 2, { elite: 1, ham: quest && !S.ham[1], big: 1 }); return; } const [hx1, hy1] = [px(s[0]), px(s[1])]; if (quest && at === 5 && !S.ham[2]) nodeAt(Z, 'ham2', hx1, hy1, { q: 1 }); if (quest && at === 4 && !S.ham[0]) { prop(Z, 'bocsa', hx1, hy1 - 20); Z.lights.push([hx1, hy1 - 40, 130, 0xff7a3a, 1]); nodeAt(Z, 'ham0', hx1, hy1 + 34, { q: 1 }); } pack(s, M.side[[0, 1, 1, 2, 3, 3][i]], 2.6, { elite: at === 1 || at === 2 }); });
+  sides.forEach((s, i) => { if (ml) { pack(s, M.side[i], 2.6, { elite: i > 2 }); return; } const at = poi.indexOf(i); if (!at && M.event) { pack(s, M.event, 2, { elite: 1, ham: quest && !S.ham[1], big: 1 }); return; } const [hx1, hy1] = [px(s[0]), px(s[1])]; if (quest && at === 5 && !S.ham[2]) nodeAt(Z, 'ham2', hx1, hy1, { q: 1 }); pack(s, M.side[[0, 1, 1, 2, 3, 3][i]], 2.6, { elite: at === 1 || at === 2 }); });
   Z.decal = []; if (ml) millRuins(Z); for (const c of ml ? ml.chests : [1, 2, 3].map(i => sides[poi[i]])) nodeAt(Z, 'cufar', ...free(c, ml ? .4 : 2)); if (ml) { ml.herbs.slice(0, M.nodes[0][1]).forEach(c => nodeAt(Z, 'matraguna', ...free(c, .5))); millThings(Z, ml); }
   // what can be gathered: few things, off the road or beside it
   if (!ml) { const spots = [...main.slice(1), ...sides]; for (let i = spots.length - 1; i > 0; i--) { const j = ri(0, i);[spots[i], spots[j]] = [spots[j], spots[i]]; } let k = 0; for (const [f, n] of M.nodes) for (let i = (mi === 1 ? 1 : 0); i < n; i++) { let p; for (let t = 0; t < 12; t++) { p = free(spots[k++ % spots.length], 3.4); if (f !== 'lemn' || ![...Z.nodes, ...Z.folk].some(q => Math.abs(q.x - p[0]) < 84 && q.y < p[1] + 40 && q.y > p[1] - 170)) break; } nodeAt(Z, f, ...p); } }
@@ -120,11 +130,81 @@ function growForest(tier) {
     let u = q; const hit = p => (u -= p) < 0; if (hit(.036)) prop(Z, pick(BUSH), X, Y); else if (hit(few)) { prop(Z, 'ciuperci', X, Y); Z.lights.push([X, Y - 12, 74, 0x4affe0]); } else if (hit(st)) { if (n || mi === 1 && R() < .4) prop(Z, 'piatra', X, Y); } else if (hit(.014)) { if (n) { const h = R() < .4; prop(Z, h ? 'ciotp' : pick(TR), X, Y, { fl: R() < .5 }); if (h && R() < .6) Z.eyes.push({ x: X, y: Y - 13, k: R(), h: 1 }); } } else if (hit(logs) && n) prop(Z, 'busteni', X, Y); }
   forestEdge(Z, 1); tidy(Z); placeEyes(Z); Z.amb = M.amb; Z.name = M.n; return Z;
 }
+/** the cellar, after the sketch of the chapter: stairs, grain, barrels and the miller's room, joined in a ring. Cells, not units */
+function genCellar() {
+  const Z = mkZone(44, 50, 'codru'), W = Z.w, at = (x, y) => y * W + x, p = c => (c + .5) * C, open = (x, y) => { if (x > 1 && y > 3 && x < W - 2 && y < Z.h - 1) Z.g[at(x, y)] = 0, Z.path[at(x, y)] = 1; };
+  Object.assign(Z, { tier: 1, m: 0, under: 1, small: 0, map: CELLAR, pal: CELLAR.pal, amb: CELLAR.amb, name: CELLAR.n, folk: [], far: '', deco: [], decal: [] });
+  const room = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) open(x, y); }, way = (...P) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.ceil(Math.hypot(c - a, d - b) * 3); for (let k = 0; k <= n; k++) { const X = Math.round(a + (c - a) * k / n), Y = Math.round(b + (d - b) * k / n); room(X - 1, Y - 1, X + 1, Y + 1); } } };
+  room(15, 35, 28, 44); room(4, 23, 16, 32); room(28, 23, 40, 32); room(14, 9, 30, 20); way([17, 37], [11, 31]); way([26, 37], [32, 31]); way([10, 24], [10, 16], [15, 15]); way([34, 24], [34, 16], [29, 15]); room(21, 45, 23, 48);
+  const put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = (k, x, y) => Z.decal.push([k, p(x), p(y), ri(1, 9999)]), lamp = (x, y) => { put('opait', x, y - .35); Z.lights.push([p(x), p(y) - 46, 190, 0xffa850, 1]); };
+  Z.spawn = [p(22), p(42)]; Z.lvl = y => y < 21 * C ? 4 : 3; nodeAt(Z, 'troita', p(26), p(41), { on: 1 }); nodeAt(Z, 'iesire', p(22), p(46.4), { bare: 1, r: 70 }); Z.lights.push([p(22), p(48), 210, 0x8fb0e0]); dec('trepte', 22, 47); dec('zavor', 19.4, 43.2);
+  /** a foe that waits inside a barrel: near is how close the hero may come, mill: it waits for the miller's call */
+  const lurk = (x, y, o) => Z.packs.push({ list: ['strigoi'], at: [x, y], x: p(x), y: p(y), r: 0, cask: put('butoi', x, y), ...o });
+  const foes = (x, y, list, o = {}) => Z.packs.push({ list, at: [x, y], x: p(x), y: p(y), r: .8, ...o });
+  // the first barrel that opens stands alone, in spilled flour, where whoever comes in has to see it
+  dec('faina', 22, 37.2); lurk(22, 36.6, { near: 215 }); for (const [x, y] of [[15.6, 36.4], [16.8, 36], [27.6, 43.4]]) put('butoi', x, y, { fl: 1 }); lamp(20, 35);
+  // the grain room is walked in a circle, round a heap of sacks. Somebody small slept here
+  put('saci3', 10, 28); put('saci3', 11.1, 28.7, { fl: 1 }); dec('graunte', 9, 29.4); dec('graunte', 12.6, 29.6); for (const [x, y] of [[4.8, 24.2], [6.4, 23.8], [4.8, 32], [14.8, 24], [15.6, 32]]) put('saci3', x, y, { fl: x > 9 }); dec('culcus', 6.7, 30.6); dec('graunte', 14, 25.2); lamp(7, 23); foes(7.3, 26.4, ['strigoi']); foes(13.6, 26.6, ['strigoi']);
+  // the barrel room is crossed on the slant, and one of the barrels by the way out is not empty
+  for (const [x, y] of [[29, 24.4], [30.3, 24], [39.6, 28.2], [39.2, 29.4], [39.5, 32], [38, 31.8], [29.2, 27.4]]) put('butoi', x, y, { fl: R() < .5 }); dec('scanduri', 32, 26.4); dec('cioburi', 36.6, 31); foes(36, 28.4, ['strigoi']); lurk(37, 25.2, { near: 150 }); Z.lights.push([p(34), p(27), 130, 0x6a7aa8]);
+  // the miller, between two barrels; behind him what he guards, and the way on
+  dec('faina', 22, 15.4); dec('faina', 19, 17.6); foes(22, 14.4, ['strigoi'], { r: 0, elite: 1, miller: 1 }); lurk(18, 12.2, { mill: 1 }); lurk(26, 11.8, { mill: 2 }); for (const [x, y] of [[14.8, 10.4], [15.8, 9.9], [14.8, 19.4], [29.4, 19.2]]) put('butoi', x, y); put('saci3', 16, 19.6);
+  put('gura', 22, 8.5); nodeAt(Z, 'tunel', p(22), p(8.9), { bare: 1, r: 62 }); put('butuc', 22, 11.2); if (!hamGot()) nodeAt(Z, 'ciocan', p(22), p(11.2) + 1, { q: 1, r: 60 }); nodeAt(Z, 'cufar', p(29.2), p(13)); lamp(19, 9); lamp(25, 9);
+  return Z;
+}
+/** down into the cellar: by the stairs, or back in through the tunnel */
+let cellar = null;
+function goCellar(fresh, tunnel) { UI.fade(() => { if (fresh || !cellar) cellar = genCellar(); enter(cellar, tunnel && [24.5 * C, 11 * C]); UI.obj(); }); }
+
+/** the ford, after the sketch of the chapter: a glade that the stream crosses three times. The water can be waded anywhere, but it holds the feet; the stones do not. Cells, not units */
+function genFord() {
+  const Z = mkZone(44, 60, 'codru'), W = Z.w, at = (x, y) => y * W + x, p = c => (c + .5) * C, G = Z.g, wob = (x, y) => land(x / 4 + Z.seed % 89, y / 4) - .5;
+  Object.assign(Z, { tier: 1, m: -1, small: -1, map: FORD, pal: FORD.pal, amb: FORD.amb, name: FORD.n, folk: [], far: 'brad', deco: [], decal: [], soil: [], dirt: 1, crossed: 0, plot: new Uint8Array(W * Z.h), ford: new Uint8Array(W * Z.h), dry: new Uint8Array(W * Z.h) });
+  const line = (P, f) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.ceil(Math.hypot(c - a, d - b) * 3); for (let k = 0; k <= n; k++) f(a + (c - a) * k / n, b + (d - b) * k / n); } }, disc = (X, Y, r, f) => { for (let y = Math.max(0, Math.ceil(Y - r)); y <= Math.min(Z.h - 1, Y + r); y++) for (let x = Math.max(0, Math.ceil(X - r)); x <= Math.min(W - 1, X + r); x++) if ((x - X) ** 2 + (y - Y) ** 2 <= r * r) f(x, y); };
+  for (let y = 7; y < 58; y++) for (let x = 3; x < 41; x++) if (((x - 22) / 16.9) ** 2 + ((y - 31.4) / 25.2) ** 2 < 1 + wob(x, y) * .3) G[at(x, y)] = 0;
+  for (const P of [[[22, 56], [22, 50]], [[22, 14], [22, 6]]]) line(P, (X, Y) => disc(X, Y, 3.1, (x, y) => { if (y > 3) G[at(x, y)] = 0; })); line([[31, 21.4], [38, 19.6]], (X, Y) => disc(X, Y, 1.5, (x, y) => G[at(x, y)] = 0));
+  // at its two bends the stream runs hard by the wood, so no dry strip leads round it
+  for (let y = 20; y < 32; y++) for (let x = 0; x < 6; x++) G[at(x, y)] = 1; for (let y = 31; y < 42; y++) for (let x = 38; x < W; x++) G[at(x, y)] = 1;
+  const j = () => rf(-.35, .35); line([[0, 46 + j()], [8, 45.4 + j()], [14.7, 44.4], [22.7, 42.8], [30.8, 41], [36.2, 38.4], [36.6, 33.6], [30, 32 + j()], [23, 31], [14, 30 + j()], [7.4, 28.6], [7, 23], [13, 19.6 + j()], [21.7, 18.2], [30, 15.6 + j()], [37, 13 + j()], [43, 11.6]], (X, Y) => disc(X, Y, 1.45, (x, y) => { const i = at(x, y); if (G[i] === 1) G[i] = 2; else if (!G[i]) Z.ford[i] = 1; }));
+  // the road, from the old gate of the village to the rock, and the stones it is crossed on
+  line([[22, 57], [22.7, 48], [22.7, 41], [20.4, 37], [24.8, 33.4], [21.4, 28.6], [25, 25], [21.7, 21], [21.7, 15.6], [22, 5]], (X, Y) => { const i = at(Math.round(X), Math.round(Y)); if (!Z.ford[i]) Z.path[i] = 1; });
+  const stones = (P, r) => line(P, (X, Y) => disc(X, Y, r, (x, y) => { const i = at(x, y); if (Z.ford[i] && !Z.dry[i]) { Z.dry[i] = 1; Z.decal.push(['lespede', p(x) + rf(-3, 3), p(y) + rf(-3, 3), ri(1, 9999)]); } })); stones([[22, 45], [22, 41]], 1); stones([[24.4, 33.4], [21.6, 28.8]], .8); stones([[22, 21], [22, 15.4]], 1.5);
+  const put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = L => { for (const [k, x, y] of L) Z.decal.push([k, p(x), p(y), ri(1, 9999)]); }, foes = (x, y, list, o = {}) => Z.packs.push({ list, at: [x, y], x: p(x), y: p(y), r: 1, ...o });
+  Z.spawn = [p(22), p(52)]; Z.lvl = y => y < 26 * C ? 5 : 4; nodeAt(Z, 'troita', p(27), p(50.6), { on: 1 }); nodeAt(Z, 'iesire', p(19.6), p(54.6)); put('gura', 14, 49.4); nodeAt(Z, 'intoarce', p(14), p(49.9), { bare: 1, r: 66 });
+  // the near bank: a cart that got no further, and two who were on it
+  put('car', 17.4, 46.9, { fl: 1 }); dec([['roata', 19.6, 47.6], ['saci', 15.6, 47.6], ['panza', 25, 47.4], ['fuga', 22.7, 48.6], ['fuga', 22.6, 46.3]]); foes(29.6, 47.4, ['strigoi', 'strigoi']);
+  // beyond the first stones one wolf, alone, with room to learn it
+  foes(22.6, 38.4, ['lup'], { r: .4 }); dec([['urme', 24.6, 39.6], ['fuga', 21.3, 39.2]]);
+  // on the right the carter, with his back to a fallen trunk
+  if (!S.seen.neagu) { Z.folk.push({ k: 'neagu', f: 'N', x: p(32), y: p(36.4), r: 70 }); foes(29.3, 37.2, ['lup', 'lup'], { r: .9, neagu: 1 }); } put('busteni', 33.3, 35.5, { fl: 1 }); dec([['gheare', 30.8, 35.4]]);
+  // on the left, in the crook of the stream, a charcoal pit that still glows; a black trail leads to it
+  dec([['carbuni', 18.4, 38], ['carbuni', 16.3, 37.8], ['carbuni', 14.4, 37], ['carbuni', 12.7, 36.2]]); for (const [x, y] of [[16.3, 37.8], [12.7, 36.2]]) Z.lights.push([p(x), p(y), 60, 0xff7a3a, 1]); put('bocsa', 9.8, 34); Z.lights.push([p(9.8), p(34) - 20, 150, 0xff7a3a, 1]); if (!S.ham[0]) nodeAt(Z, 'ham0', p(10.8), p(35.7), { q: 1 }); nodeAt(Z, 'cufar', p(14), p(34)); foes(14, 38.4, ['strigoi', 'strigoi']); Z.soil.push([p(9.8), p(34.4), 96, 40, '#121010']);
+  // over the slanted stones they come from one side
+  foes(27.6, 26, ['strigoi', 'lup', 'lup']); dec([['fuga', 24, 26], ['oase', 29.5, 28]]);
+  // where the path to the sheepfold leaves the road, it is closed by trunks
+  foes(31, 22.6, ['strigoi', 'strigoi', 'strigoi'], { elite: 1 }); put('busteni', 35.2, 19.9); put('busteni', 36.4, 20.9, { fl: 1 }); put('stalp', 33.4, 19.4); nodeAt(Z, 'stana', p(35), p(20.8), { bare: 1, r: 76 }); dec([['groapa', 30, 24], ['mal', 33, 23.4]]);
+  // the last stones, two wolves a little apart, and then nothing: only rock and a howl
+  foes(18.6, 14.2, ['lup'], { r: .4 }); foes(25.6, 12.6, ['lup'], { r: .4 }); dec([['urme', 20.4, 16.2], ['fuga', 21.7, 12.8], ['gheare', 24.6, 9.6]]); for (const [x, y, fl] of [[17.6, 10.6], [18.2, 8.6, 1], [26.2, 9.8, 1], [25.6, 7.8], [17, 12.6, 1], [28.4, 11.4]]) put('piatra', x, y, { fl }); nodeAt(Z, 'sus', p(22), p(6.8), { bare: 1, r: 74 }); Z.lights.push([p(22), p(5), 170, 0x8fb0d8, 1]);
+  for (const [f, x, y] of [['oak0', 33.4, 45], ['mort', 9.6, 42], ['brad2', 34, 28.6], ['brad0', 11, 25.4], ['mort2', 15.6, 22.8], ['brad0', 30.6, 11.4], ['piatra', 9.4, 26.6], ['piatra', 31.4, 18.8], ['busteni', 12.6, 53]]) put(f, x + rf(-.4, .4), y + rf(-.3, .3), { fl: R() < .5 });
+  // what grows on the banks; the upper one is already bare rock
+  const near = (x, y, d) => Z.nodes.some(k => Math.hypot(k.x - x, k.y - y) < d) || Z.folk.some(k => Math.hypot(k.x - x, k.y - y) < 70); for (let y = 7; y < 57; y++) for (let x = 3; x < 41; x++) { const i = at(x, y); if (G[i] || Z.ford[i] || Z.path[i]) continue; const X = p(x), Y = p(y), q = R(), hi = land(x / 3.4 + Z.seed % 97, y / 3.4) > .58 ? .55 : .14; if (near(X, Y, 66)) continue; if (y < 15) { if (q < .05) prop(Z, 'piatra', X, Y, { fl: R() < .5 }); else if (q < .13) prop(Z, pick(GRASS), X + rf(-15, 15), Y + rf(-15, 15)); continue; } if (q < hi) prop(Z, q < .015 ? 'puiet' : R() < .4 ? pick(FERN) : R() < .3 ? pick(BUSH) : pick(GRASS), X + rf(-17, 17), Y + rf(-17, 17), { fl: R() < .5 }); }
+  forestEdge(Z, 1); tidy(Z); placeEyes(Z); return Z;
+}
+let ford = null;
+function goFord(fresh, tunnel) { UI.fade(() => { if (fresh || !ford) ford = genFord(); else if (S.seen.neagu && ford.folk.length) { ford.folk = []; ford.npcs = null; for (const [k, l] of ford.bins) ford.bins.set(k, l.filter(q => q.f !== 'npc')); ford.nav = null; } /* he has gone home */ enter(ford, tunnel && [15.5 * C, 52 * C]); UI.obj(); }); }
+/** is the man still held there by the wolves? */
+const beset = () => E.some(e => !e.dead && e.pack && e.pack.neagu);
+/** the small maps between the nights, by their number on the road: when they open, when they are behind him, and what is said of them */
+const SMALL = {
+  0: { m: CELLAR, open: () => past('m2'), done: hamGot, zone: () => cellar, go: goCellar, txt: () => hamGot() ? T('Morarul s-a ridicat iar.', 'The Miller has risen again.') : T('Morarul păzește ciocanul lui Toma.', 'The Miller guards Toma’s hammer.') },
+  '-1': { m: FORD, open: () => past('m2') && hamGot(), done: vadGot, zone: () => ford, go: goFord, txt: () => vadGot() ? T('Lupii s-au întors la apă.', 'The wolves have come back to the water.') : T('Pe mal sunt urme de oameni care au fugit și urme de lupi.', 'On the bank are the tracks of people who fled, and of wolves.') }
+};
 
 /* ------------------------------------------------ those met on the way, and those brought home */
 /** what each of them teaches out in the wild */
 const TEACH = { ilie: 'wood', baies: 'min', doch: 'herb' };
 const FOLKS = {
+  neagu: { who: NEAGU, art: 'neagu', v: 140, l: () => T('Vorbește cu Neagu', 'Talk to Neagu') },
   ilie: { who: ILIE, art: 'padurar', v: 118, l: () => T('Vorbește cu Ilie', 'Talk to Ilie') }, doch: { who: DOCHIA, art: 'dochia', v: 290, l: () => T('Vorbește cu Baba Dochia', 'Talk to Old Dochia') }, baies: { who: BAIES, art: 'baies', v: 150, l: () => T('Vorbește cu băieșul', 'Talk to the miner') },
   mos: { who: MOS, art: 'mos', v: 175, l: () => T('Vorbește cu moșul', 'Talk to the elder') }, smith: { who: SMITH, art: 'faur', v: 130, l: () => T('Vorbește cu Toma', 'Talk to Toma') }
 };
@@ -133,8 +213,9 @@ function talkTo(k) {
   const F0 = FOLKS[k], say = (L, cb) => UI.say(F0.who, L.map(TT), cb), one = L => say([L[(S.seen['t' + k] = (S.seen['t' + k] || 0) + 1) % L.length]]);
   if (k === 'ilie') return S.know.wood ? one(TALK.wood2) : say(TALK.wood1, () => learn('wood'));
   if (k === 'baies') return Z.id === 'sat' ? one(TALK.mine3) : S.know.min ? one([TALK.mine1[2], TALK.mine1[0]]) : say(TALK.mine1, () => learn('min'));
+  if (k === 'neagu') return Z.id === 'sat' ? one(TALK.neagu3) : S.seen.neagu ? one(TALK.neagu2) : say(TALK.neagu1, () => { S.seen.neagu = 1; S.gold += 30; UI.got('gold', 30); AU.p('coin'); save(); UI.obj(); });
   if (k === 'mos') return one(TALK.elder2);
-  if (k === 'smith') return S.ham.every(Boolean) && !S.seen.ham ? say(TALK.smith2, () => { S.seen.ham = 1; save(); UI.obj(); UI.forge('mk'); }) : hamWhole() ? UI.forge() : say([['Fără ciocan nu pot lucra. Pe Creasta Lupilor mai ai de găsit:', 'Without my hammer I cannot work. Still to be found on Wolf Ridge:'], [0, 1].map(l => HAM.map((h, i) => S.ham[i] ? '' : h[l].toLowerCase() + ' ' + HAMAT[i][l]).filter(Boolean).join(', ') + (S.ham.filter(Boolean).length > 1 ? ['. O vezi pe hartă.', '. It is on your map.'] : ['. Le vezi pe hartă.', '. They are on your map.'])[l])]); // every place at once, so that nobody has to come back and ask
+  if (k === 'smith') { if (!hamWhole()) return S.seen.hamg ? say(TALK.smith2, () => { S.seen.ham = 1; save(); AU.p('level'); UI.obj(); }) : one(TALK.smith0); const n = jars(); if (n <= S.jar) return UI.forge(); const L = [1, 2, 3].slice(S.jar, n).flatMap(i => TALK['jar' + i]); return say(L, () => { S.jar = n; save(); UI.obj(); FORGE.pick = null; UI.forge('up'); }); } // every ember he is given teaches one more step
   if (S.know.herb) return one(TALK.doch3); const have = S.mat.panza || 0, met = S.seen.doch, L = met ? [] : TALK.doch1; S.seen.doch = 1;
   if (have >= 3) return say(L.concat(TALK.doch2), () => { S.mat.panza -= 3; learn('herb'); }); UI.say(DOCHIA, met ? [T('Trei pânze de giulgiu. Ai adus ', 'Three shroud cloths. You have brought ') + have + '.'] : L.map(TT), () => { save(); UI.obj(); });
 }
@@ -147,7 +228,7 @@ const UNTAUGHT = { wood: [['Nu știi să tai lemne', 'You have not learned woodc
 /* ------------------------------------------------ souls: each brought home moves the story on */
 const SOULS = { soul: { go: 'm2', god: 'god3', who: SMITH, talk: 'smith1' }, soul2: { go: 'm3', god: 'god4', who: BAIES, talk: 'mine2', know: 'arg' }, soul3: { go: 'craft', god: 'god5', who: MOS, talk: 'elder1' } };
 function returnSoul() {
-  const q = SOULS[S.stage]; if (!q) return; const forge = S.stage === 'soul'; UI.flash(); AU.p('level'); S.stage = q.go; S.maxTier = Math.max(S.maxTier, { m2: 2, m3: 3, craft: 4 }[q.go]); if (q.know) { S.know[q.know] = 1; S.know.min = 1; } /* known from now on, even if the game is closed before he has spoken */ S.tier = q.go === 'm2' ? 2 : q.go === 'm3' ? 3 : S.maxTier; forest = null; save(); const [x, y] = forge ? [Z.forge[0] - 20, Z.forge[1] + 40] : [Z.hearth[0], Z.hearth[1] + 74]; enter(genVillage('hub'), [x, y]);
+  const q = SOULS[S.stage]; if (!q) return; const forge = S.stage === 'soul'; UI.flash(); AU.p('level'); S.stage = q.go; /* the ridge waits until the ford is crossed */ S.maxTier = Math.max(S.maxTier, { m2: vadGot() ? 2 : 1, m3: 3, craft: 4 }[q.go]); if (q.know) { S.know[q.know] = 1; S.know.min = 1; } /* known from now on, even if the game is closed before he has spoken */ S.tier = q.go === 'm2' ? Math.min(2, S.maxTier) : q.go === 'm3' ? 3 : S.maxTier; forest = null; save(); const [x, y] = forge ? [Z.forge[0] - 20, Z.forge[1] + 40] : [Z.hearth[0], Z.hearth[1] + 74]; enter(genVillage('hub'), [x, y]);
   const n = N.find(n => FOLKS[n.k] && FOLKS[n.k].who === q.who) || { x, y }; burst(n.x, n.y - 30, 34, 0x8ff0ff, 200, 'star4', 1); UI.obj(); later(600, () => UI.say(q.who, () => TALK[q.talk].map(TT), () => { if (q.know) learn(q.know); UI.obj(); }));
 }
 /** how many of the three have come home */
