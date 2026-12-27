@@ -20,8 +20,8 @@ const heft = () => S.cls && CLS[S.cls].heft || 1;
 const dpsNow = () => ((ST.w[0] + ST.w[1]) / 2 * (1 + ST.dmg / 100) + ST.fire) * heft() * ST.aps * (1 + ST.crit / 100 * ST.cdmg / 100);
 const look = () => ({ me: 1, sex: S.sex, skin: S.skin, hair: S.hair, hairc: S.hairc, beard: S.beard, g: S.eq });
 function dressed() { recalc(); if (sc) { bakeHero(sc, look()); if (H && H.s) setD(H.s, 'hi0', H.fd); if (typeof UI !== 'undefined') UI.face(); } save(); }
-/** skins of living water: none until Dochia gives them, together with her sickle */
-const potMax = () => S.know.herb ? Math.min(5, 2 + (S.potUp || 0)) + (S.seen.apa ? 1 : 0) : 0; // three can be bought at the hearth, one more is won at the blind spring
+/** skins of living water: none until Dochia gives the first, together with her sickle */
+const potMax = () => S.know.herb ? Math.min(4, 1 + (S.potUp || 0)) + (S.seen.apa ? 1 : 0) : 0; // three can be bought at the hearth, one more is won at the blind spring
 
 /** names stay crisp: they are page text laid over the coarse picture */
 class Label { constructor(t, col, cls) { const e = this.e = document.createElement('div'); e.textContent = t; e.style.color = col; e.className = cls; document.getElementById('labs').append(e); Label.all.add(this); } setPosition(x, y) { this.x = x; this.y = y; return this; } destroy() { this.e.remove(); Label.all.delete(this); } }
