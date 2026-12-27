@@ -23,7 +23,7 @@ const FORD = { n: ['Vadul Rece', 'Cold Ford'], st: '', soul: '', mus: 'creasta',
 /** the empty fold: off the main road, from the last bend of the ford */
 const FOLD = { n: ['Stâna Părăsită', 'Empty Fold'], st: '', soul: '', mus: 'creasta', amb: 0x748494, mats: ['piele', 'colt'], nodes: [], mods: ['iute'], lv: [5, 6],
   pal: { base: '#06090a', floor: ['#2a3026', '#353c2c', '#1e231c'], cliff: '#22282a', path: ['#3e3828', '#48402e', '#322d21'], tuft: '#7a8052' } };
-/** the fallen mine: in from the second terrace of the ridge, out on the third */
+/** the fallen mine: in and out by one mouth, on the second terrace of the ridge */
 const MINE = { n: ['Mina Surpată', 'Fallen Mine'], st: '', soul: '', mus: 'creasta', amb: 0x565058, mats: ['fier', 'esenta'], nodes: [['fier', 3]], mods: ['vanjos'], lv: [5, 5],
   pal: { base: '#060507', floor: ['#29242a', '#342d31', '#1c181d'], cliff: '#4a434a', stone: '#5a525a', path: ['#3e3634', '#4a403c', '#302a2a'], tuft: '#6a5a4a' } };
 /** the silent glade: over the ridge, where the sun does not reach, on the way to the sleeping forest */
@@ -45,7 +45,7 @@ function asMended(Z, f) { const n = Z.nodes.find(n => n.k === 'punte' && !n.gone
 function roadOpen(Z) { return asMended(Z, () => roadOpen1(Z)); }
 function roadOpen1(Z) {
   const W = Z.w, n = navOf(Z), at = (x, y) => Math.floor(y / C) * W + Math.floor(x / C), s = at(...Z.spawn), d = new Uint8Array(Z.g.length), q = [s]; d[s] = 1; for (let i = 0; i < q.length; i++) for (const b of [q[i] - 1, q[i] + 1, q[i] - W, q[i] + W]) if (!d[b] && (i < 5 ? !(n[b] & 1) : navOk(n, W, q[i], b))) { d[b] = 1; q.push(b); }
-  return [[Z.boss[0], Z.boss[1] + 60], ...Z.folk.map(k => [k.x, k.y + 24]), ...Z.nodes.filter(k => k.q || k.k === 'troita').map(k => [k.x, k.y]), ...Z.nodes.filter(k => k.k === 'mina' || k.k === 'mina2' && S.seen.surpat || k.k === 'vale').map(k => [k.x, k.y + 24])].every(p => { const c = at(...p); return [c, c - 1, c + 1, c - W, c + W].some(k => d[k]); });
+  return [[Z.boss[0], Z.boss[1] + 60], ...Z.folk.map(k => [k.x, k.y + 24]), ...Z.nodes.filter(k => k.q || k.k === 'troita').map(k => [k.x, k.y]), ...Z.nodes.filter(k => k.k === 'mina' || k.k === 'vale').map(k => [k.x, k.y + 24])].every(p => { const c = at(...p); return [c, c - 1, c + 1, c - W, c + W].some(k => d[k]); });
 }
 /** a map whose trees have not closed the road; one in a thousand would, and is grown again */
 function genForest(tier) { let Z; for (let i = 0; i < 8; i++) if (roadOpen(Z = growForest(tier))) break; return Z; }
@@ -100,7 +100,7 @@ function millRuins(Z) {
   dec([['mal', 30.8, 73], ['mal', 25.2, 65.8], ['cioburi', 30.7, 60.2], ['mal', 25.4, 42.6], ['groapa', 25.4, 34], ['mal', 31.2, 32.6], ['panza', 25.6, 30.2]]); // no bodies: whoever fell here has risen, and only turned earth and their things are left
 }
 /** the ridge, after the sketch of the chapter: three open terraces one above the other with bare rock between them. Each has two ways up: a short one that is
-    guarded, near the road, and a long quiet one at the far edge. The mine opens in the rock over the second terrace and comes out over the third. Cells, not units */
+    guarded, near the road, and a long quiet one at the far edge. The mine opens in the rock over the second terrace. Cells, not units */
 function ridgeLand(Z) {
   const W = Z.w, H = Z.h, G = Z.g, at = (x, y) => y * W + x, wob = (a, k) => land(a / 3 + k, Z.seed % 97) * 1.9, S0 = [[36, 45]], bend = (x, k) => { for (const [a, b] of S0) if (x >= a && x <= b) x = (a + b) / 2; return Math.round(Math.sin(x * .17 + k + Z.seed % 7) * 1.3 + Math.sin(x * .37 + k * 3 + Z.seed % 5) * .9); }; /* the rock between two terraces winds, the same above and below */ Z.dirt = 1; Z.crag = new Uint8Array(W * H); Z.fall = new Uint8Array(W * H);
   /** straight: where the rim must not wander, since something stands against the rock */
@@ -115,7 +115,7 @@ function ridgeLand(Z) {
   for (let j = 3; j < 24; j++) for (let i = 0; i < W; i++) if ((i - 28) ** 2 + ((j - 13) * 1.08) ** 2 <= 9.4 * 9.4) G[at(i, j)] = 0;
   // what is rock (1) and where the ground ends and one looks down on the sleeping forest (2)
   for (let y = 9; y < 64; y++) for (let x = 2; x < 53; x++) if (G[at(x, y)] === 1) { const r = x > 9 && x < 49 && y > 24 || y > 36 && y < 48 || y > 54 || y > 21 && y < 30; if (y < 29 && x < 17 && x > 2) Z.crag[at(x, y)] = x < 16 && y < 27 ? 2 : 1; else if (r && x > 5) Z.crag[at(x, y)] = 1; }
-  return { main: [[28, 78]], sides: [], hut: [11.4, 73.4], cross: [[36.6, 47], [32, 29.4]], chests: [[7.4, 50.6], [48, 31]], ores: [[47.4, 71], [47.6, 52.6], [9.6, 31]], rock: [37.4, 30.2], mouth: [[40, my], [42, 27]], view: [10, 27.7],
+  return { main: [[28, 78]], sides: [], hut: [11.4, 73.4], cross: [[36.6, 47], [32, 29.4]], chests: [[7.4, 50.6], [48, 31]], ores: [[47.4, 71], [47.6, 52.6], [9.6, 31]], rock: [37.4, 30.2], mouth: [40, my], view: [10, 27.7],
     /* first one young werewolf alone, with stones about him, to learn how he charges; from then on he comes in company. Stumps grow only high up, where the roots of the forest come through */
     packs: [[28.4, 69, ['pui'], .5], [43, 69.4, ['lup', 'lup', 'lup'], 1.6], [17, 71.6, ['lup', 'lup'], 1.4], [34, 64, ['lup', 'lup', 'pui'], 1.2], [9, 65.4, ['lup'], .4],
       [30, 51, ['lup', 'lup', 'lup'], 1.8], [22, 47.4, ['pui', 'lup', 'lup'], 1.2, { elite: 1 }], [11, 52, ['capcaun'], .4, { elite: 1, big: 1 }], [47, 48.6, ['lup', 'lup'], 1], [39.4, 54, ['pui'], .5],
@@ -126,15 +126,13 @@ function ridgeLand(Z) {
 function ridgeThings(Z, rl) {
   const p = c => (c + .5) * C, put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = L => { for (const [k, x, y] of L) Z.decal.push([k, p(x), p(y), ri(1, 9999)]); };
   for (const [x, y] of rl.stones) put('piatra', x + rf(-.3, .3), y + rf(-.2, .2), { fl: R() < .5, k: 1 });
-  const [[mx, my], [ex, ey]] = rl.mouth; Z.mouths = [[p(mx), my * C + 6], [p(ex), ey * C + 6]]; for (const [i, [x, y]] of Z.mouths.entries()) { prop(Z, 'gurmina', x, y); nodeAt(Z, i ? 'mina2' : 'mina', x, y + 8, { bare: 1, r: 68 }); Z.lights.push([x, y - 20, 120, i ? 0x8fa8c8 : 0xffa850, 1]); } if (!S.seen.surpat) prop(Z, 'surpare', Z.mouths[1][0], Z.mouths[1][1] + 10, { shut: 1 }); ridgeMouth(Z);
+  const [mx, my] = rl.mouth, [gx, gy] = Z.mouth = [p(mx), my * C + 6]; prop(Z, 'gurmina', gx, gy); nodeAt(Z, 'mina', gx, gy + 8, { bare: 1, r: 68 }); Z.lights.push([gx, gy - 20, 120, 0xffa850, 1]);
   dec([...[1.2, 3.15, 5.1].map(d => ['sinev', mx, my + d]), ['scanduri', 42.6, 49.6], ['minereu', 38.4, 46], ['minereu', 41.8, 47.2]]); put('vagonet', 43.6, 46.4, { fl: 1 }); put('car', 45.6, 75.4, { fl: 1 }); put('stalp', 25.4, 75.6); put('stalp', 36.8, 57);
   for (let x = 34; x < 52; x += rf(.7, 1.3)) prop(Z, pick(['brad0', 'brad1', 'brad2', 'brad0', 'mort2']), p(x), p(rf(20.4, 21.6)), { tall: 1, fl: R() < .5 }); // what still grows over the rock, out of reach
   // where the pack gathered before the attack: bones, claws, trodden ground
   dec([['oase', 26, 53.4], ['oase', 33, 48.4], ['gheare', 29, 48], ['urme', 25.6, 50], ['urme', 34, 50.6], ['gheare', 24.4, 45.4], ['gheare', 20, 38.2], ['urme', 28.4, 72], ['urme', 30.6, 66.6], ['fuga', 28.4, 75.4], ['radacini', 28, 22.6], ['oase', 8.6, 53.6]]);
   nodeAt(Z, 'vale', p(rl.view[0]), p(rl.view[1]), { bare: 1, r: 70 }); Z.lights.push([p(9), p(18), 560, 0xa8c4d8], [p(10), p(24), 360, 0x9ab8cc]);
 }
-/** where the two mouths of the mine stand now: once the gallery has come down the lower one is choked and the upper one free */
-function ridgeMouth(Z) { if (!S.seen.surpat || Z.choked || !Z.mouths) return; Z.choked = 1; prop(Z, 'surpare', Z.mouths[0][0], Z.mouths[0][1] + 10); if (Z.props.some(p => p.shut)) clearPath(Z); Z.nav = null; }
 /** the sleeping forest, after the sketch of the chapter: two rings of open wood round its heart. From the gate one goes round the great ring, left or right; the way into the small ring is at the far side, and the way from there into the heart is on the near side again. RING: its middle, and how much taller than wide. Cells, not units */
 const RING = { x: 36, y: 42, k: 1.15 }, ringQ = (x, y) => Math.hypot(x - RING.x, (y - RING.y) / RING.k), ringAt = o => ringQ(o.x / C - .5, o.y / C - .5);
 function coreLand(Z) {
@@ -315,33 +313,34 @@ function updFold(dt) {
   else if (F.w === 7 && !F.she.dead && !F.called && F.she.hp < F.she.mhp / 2) { F.called = 1; AU.p('lu_urla', F.she); ringFx(F.she.x, F.she.y, 70, 0xe0b070, .9); come(0, 1); come(2, 1); }
   else if (F.w === 7 && F.she.dead && !left) { F.done = 1; S.seen.lup = 1; save(); GM.wayT = 0; UI.obj(); AU.p('level'); UI.toast(T('Haita a căzut', 'The pack has fallen'), T('Cufărul ciobanului e în țarc', 'The shepherd’s chest is in the pen')); }
 }
-/** the mine, after the sketch of the chapter: a gallery that comes down behind whoever walks in, the miner's chamber, a hole in the back wall where the roots of the forest broke through, and another gallery that climbs to the third terrace. Cells, not units */
+/** the mine, after the sketch of the chapter: a gallery that comes down behind whoever walks in, the miner's chamber, a hole in the back wall where the roots of the forest broke through, and an old gallery that leads round to the entrance, behind boards. Cells, not units */
 const ROOF = { d: { n: ['Tavanul minei', 'The roof of the mine'] }, mods: [], hp: 1, stun: 0, dead: 0 };
 function genMine() {
   const Z = mkZone(54, 54, 'codru'), W = Z.w, at = (x, y) => y * W + x, p = c => (c + .5) * C, open = (x, y) => { if (x > 1 && y > 3 && x < W - 2 && y < Z.h - 1) Z.g[at(x, y)] = 0; }, wob = (x, y) => land(x / 3 + Z.seed % 89, y / 3) - .5, shut = !!S.seen.surpat;
   Object.assign(Z, { tier: 2, m: -3, under: 1, small: -3, map: MINE, pal: MINE.pal, amb: MINE.amb, name: MINE.n, folk: [], far: '', deco: [], decal: [], soil: [], dirt: 1, raw: 1 });
   const blob = (X, Y, a, b) => { for (let y = 0; y < Z.h; y++) for (let x = 0; x < W; x++) if (((x - X) / a) ** 2 + ((y - Y) / b) ** 2 < 1 + wob(x, y) * .3) open(x, y); }, way = (P, path) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.ceil(Math.hypot(c - a, d - b) * 3); for (let k = 0; k <= n; k++) { const X = Math.round(a + (c - a) * k / n), Y = Math.round(b + (d - b) * k / n); for (let y = Y - 1; y <= Y + 1; y++) for (let x = X - 1; x <= X + 1; x++) open(x, y); if (path) Z.path[at(X, Y)] = 1; } } };
-  blob(27, 25, 14, 7.5); blob(27, 8.6, 9, 4); way([[27, 19], [27, 11]]); way([[11, 52], [11, 36], [17, 28]], 1); way([[17, 28], [27, 26], [38, 26]], 1); way([[38, 26], [46, 22], [46, 9]], 1); Z.g[at(11, 53)] = 0;
+  blob(27, 25, 14, 7.5); blob(27, 8.6, 9, 4); way([[27, 19], [27, 11]]); way([[11, 52], [11, 36], [17, 28]], 1); way([[17, 28], [27, 26], [38, 26]], 1); way([[38, 26], [44, 29], [44, 36], [36, 38], [20, 38], [20, 48]], 1); way([[20, 48], [11, 48]]); Z.g[at(11, 53)] = 0;
   const put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = L => { for (const [k, x, y] of L) Z.decal.push([k, p(x), p(y), ri(1, 9999)]); }, lamp = (x, y) => { put('opait', x, y); Z.lights.push([p(x), p(y) - 32, 200, 0xffa850, 1]); }, foes = (x, y, list, o = {}) => Z.packs.push({ list, at: [x, y], x: p(x), y: p(y), r: .8, ...o });
-  Z.spawn = [p(11), p(49)]; Z.top = [p(46), p(11.4)]; Z.lvl = () => 5;
-  nodeAt(Z, 'iese', p(11), p(51.6), { bare: 1, r: 70 }); Z.lights.push([p(11), p(53), 230, 0x8fb0e0]); put('gurmina', 46, 7.7); nodeAt(Z, 'iese2', p(46), p(8), { bare: 1, r: 66 }); Z.lights.push([p(46), p(8), 190, 0x8fb0e0, 1]);
+  Z.spawn = [p(11), p(49)]; Z.lvl = () => 5;
+  nodeAt(Z, 'iese', p(11), p(51.6), { bare: 1, r: 70 }); Z.lights.push([p(11), p(53), 230, 0x8fb0e0]);
   // the way in: props, rails, one of the dead miners, and further up the place where the roof gives
-  for (const y of [48, 44, 40.4, 36.6]) for (const s of [-1, 1]) put('proptea', 11 + s * 1.55, y, { fl: s > 0 }); for (let y = 51; y > 35; y -= 1.95) dec([['sinev', 11, y]]); dec([['crapat', 11, 41.6], ['crapat', 11.4, 39.6]]); foes(11, 45, ['strigoi'], { r: .3 }); if (shut) put('surpare', 11, 41.8); lamp(12.2, 35.2);
+  for (const y of [48, 44, 40.4, 36.6]) for (const s of [-1, 1]) if (y < 48 || s < 0) put('proptea', 11 + s * 1.55, y, { fl: s > 0 }); for (let y = 51; y > 35; y -= 1.95) dec([['sinev', 11, y]]); dec([['crapat', 11, 41.6], ['crapat', 11.4, 39.6]]); foes(11, 45, ['strigoi'], { r: .3 }); if (shut) put('surpare', 11, 41.8); lamp(12.2, 35.2);
   // the chamber: the miner by his cart, the dead who dug with him, iron in the walls. In the middle and by the way out the roof is loose
   if (!past('m3')) { Z.folk.push({ k: 'baies', f: 'M', x: p(18), y: p(24.2), gh: 1 }); Z.lights.push([p(18), p(23.4), 130, 0x7fc8ff]); } put('vagonet', 21, 22.4); lamp(16.4, 22.2); lamp(37.6, 22.4); for (let x = 20.4; x < 37; x += 1.95) dec([['sineh', x, 26.4]]); dec([['minereu', 22.6, 23.6], ['minereu', 35.6, 21.8], ['scanduri', 31.6, 29.4], ['scaun', 19.4, 21.4], ['panza', 33, 23.4]]);
   foes(31, 22.6, ['strigoi', 'strigoi', 'strigoi']); foes(37.4, 28, ['moroi', 'moroi']); for (const [x, y] of [[34.6, 20.6], [21, 30]]) nodeAt(Z, 'fier', p(x), p(y)); for (const [x, y] of [[24, 20.4], [30, 30.2]]) put('proptea', x, y);
-  Z.weak = [[p(27.4), p(26), 150], [p(46), p(18), 120]]; dec([['crapat', 27, 25], ['crapat', 29.4, 27.6], ['crapat', 25, 28], ['crapat', 46, 18], ['crapat', 45.6, 15.6]]);
+  Z.weak = [[p(27.4), p(26), 150], [p(44), p(33), 120]]; dec([['crapat', 27, 25], ['crapat', 29.4, 27.6], ['crapat', 25, 28], ['crapat', 44, 33], ['crapat', 43.6, 30.8]]);
   // behind it the wall is broken from the other side: roots, and what they came for, the last warm thing in the mine
   for (const [x, y, fl] of [[22.4, 6.2], [25, 5.4, 1], [29.2, 5.4], [31.8, 6.2, 1], [23.4, 11.4, 1]]) put('radacina', x, y, { fl }); dec([['radacini', 27, 9.6], ['radacini', 27.6, 14.6]]); Z.lights.push([p(27), p(8), 210, 0x6fd0a0, 1]); if (past('m2') && !S.ham[1]) nodeAt(Z, 'ham1', p(27), p(7.2), { q: 1 }); nodeAt(Z, 'cufar', p(32), p(8.6)); nodeAt(Z, 'fier', p(20.8), p(8.4)); foes(23.4, 9.4, ['ciot'], { r: .3 }); foes(30, 10, ['ciot'], { r: .3 });
-  for (const y of [20.4, 14]) for (const s of [-1, 1]) put('proptea', 46 + s * 1.55, y, { fl: s > 0 }); for (let y = 21; y > 9; y -= 1.95) dec([['sinev', 46, y]]); lamp(47.2, 21.4);
+  // the way back: an old gallery round under the chamber, to boards nailed over it close by the entrance
+  for (const [x, y] of [[44, 35], [20, 41.6]]) for (const s of [-1, 1]) put('proptea', x + s * 1.55, y, { fl: s > 0 }); for (let x = 23.4; x < 36; x += 1.95) dec([['sineh', x, 38.4]]); dec([['scanduri', 30.4, 37.2], ['minereu', 40.6, 36.6], ['panza', 19.2, 38], ['scanduri', 17, 48.4]]); lamp(45.2, 28.8); lamp(28.6, 36.9); lamp(21.3, 46.8);
+  if (S.seen.mscurt) put('batutes', 20, 44.4); else nodeAt(Z, 'batute', p(20), p(44.4), { r: 84 });
   for (let y = 4; y < 52; y++) for (let x = 2; x < W - 2; x++) { const i = at(x, y); if (Z.g[i] || Z.path[i] || R() > .05 || Z.nodes.some(k => Math.hypot(k.x - p(x), k.y - p(y)) < 70) || Z.folk.some(k => Math.hypot(k.x - p(x), k.y - p(y)) < 80)) continue; Z.decal.push(['minereu', p(x), p(y), ri(1, 9999)]); }
   return Z;
 }
 let mine = null;
-/** top: in by the upper mouth. When the gallery has come down there is no other */
-function goMine(fresh, top) { UI.fade(() => { if (fresh || !mine || past('m3') && mine.folk.length) mine = genMine(); if (!S.seen.surpat) mine.giveT = null; /* whoever left before it came down is warned again */ S.seen.mina = 1; enter(mine, top || S.seen.surpat ? mine.top : null); UI.obj(); }); }
-/** back out on the ridge, by one mouth or the other */
-function goRidge(top) { UI.fade(() => { if (!forest || mapOf(forest.tier) !== 1) forest = genForest(mapOf(S.tier) === 1 && S.tier <= S.maxTier ? S.tier : 2); S.tier = forest.tier; ridgeMouth(forest); const [x, y] = forest.mouths[top ? 1 : 0]; enter(forest, [x, y + 62]); UI.obj(); }); }
+function goMine(fresh) { UI.fade(() => { if (fresh || !mine || past('m3') && mine.folk.length) mine = genMine(); if (!S.seen.surpat) mine.giveT = null; /* whoever left before it came down is warned again */ S.seen.mina = 1; enter(mine); UI.obj(); }); }
+/** back out on the ridge, where one went in */
+function goRidge() { UI.fade(() => { if (!forest || mapOf(forest.tier) !== 1) forest = genForest(mapOf(S.tier) === 1 && S.tier <= S.maxTier ? S.tier : 2); S.tier = forest.tier; const [x, y] = forest.mouth; enter(forest, [x, y + 62]); UI.obj(); }); }
 /** the roof comes down on one spot; the dust tells where, more than a second before. It does not choose whom it hits */
 function caveIn(x, y, r = 46) { AU.p('creak', { x, y }); hazard({ x, y, r, T: 1.3, dmg: 46, foe: ROOF, big: 1, cave: 1, snd: 'lu_zid', col: 0xffb45a, on: () => { shake(5); rocks(x, y, 12, [0x6a6268, 0x4a434a, 0x8a8086]); puff(x, y, 12, 120, 0xa09488, 9); for (const e of E) if (!e.dead && e.s && !e.hidden && dist(e, { x, y }) < r + e.r) hitFoe(e, 1.5, { quiet: 1 }); } }); }
 function updMine(dt) {
@@ -453,7 +452,7 @@ const SMALL = {
   0: { m: CELLAR, open: () => past('m2'), done: hamGot, zone: () => cellar, go: goCellar, txt: () => hamGot() ? T('Morarul s-a ridicat iar.', 'The Miller has risen again.') : T('Morarul păzește ciocanul lui Toma.', 'The Miller guards Toma’s hammer.') },
   '-1': { m: FORD, open: () => past('m2') && hamGot(), done: vadGot, zone: () => ford, go: goFord, txt: () => vadGot() ? T('Lupii s-au întors la apă.', 'The wolves have come back to the water.') : T('Pe mal sunt urme de oameni care au fugit și urme de lupi.', 'On the bank are the tracks of people who fled, and of wolves.') },
   '-2': { m: FOLD, open: () => !!S.seen.stana, done: () => !!S.seen.lup, zone: () => fold, go: goFold, txt: () => S.seen.lup ? T('Altă haită s-a adunat la stână.', 'Another pack has gathered at the fold.') : T('Haita a lovit aici cu o noapte înaintea satului.', 'The pack struck here a night before the village.') },
-  '-3': { m: MINE, open: () => !!S.seen.mina, done: () => !!(S.know.min && S.ham[1]), zone: () => mine, go: goMine, txt: () => S.seen.surpat ? T('Se intră pe sus, de pe a treia terasă a Crestei.', 'The way in is above, from the third terrace of the ridge.') : T('Se intră de pe a doua terasă a Crestei. Tavanul e slab.', 'The way in is from the second terrace of the ridge. The roof is weak.') },
+  '-3': { m: MINE, open: () => !!S.seen.mina, done: () => !!(S.know.min && S.ham[1]), zone: () => mine, go: goMine, txt: () => S.seen.surpat ? S.seen.mscurt ? T('Se intră de pe a doua terasă a Crestei. Scurtătura e deschisă.', 'The way in is from the second terrace of the ridge. The shortcut is open.') : T('Se intră de pe a doua terasă a Crestei. Prima galerie s-a surpat.', 'The way in is from the second terrace of the ridge. The first gallery has come down.') : T('Se intră de pe a doua terasă a Crestei. Tavanul e slab.', 'The way in is from the second terrace of the ridge. The roof is weak.') },
   '-4': { m: MUTE, open: () => past('m3'), done: poiGot, zone: () => mute, go: goMute, txt: () => T('Animalele dorm în picioare. Nu te lupta lângă ele.', 'The animals sleep on their feet. Do not fight beside them.') },
   '-5': { m: ROAD, open: () => past('craft'), done: roadGot, zone: () => stoneRoad, go: goRoad, txt: () => T('Aici nu te așteaptă nimeni. Se face dimineață.', 'Nobody waits for you here. It is getting light.') },
   '-6': { m: SPRING, open: () => !!S.seen.izvor, done: () => !!S.seen.apa, zone: () => spring, go: goSpring, txt: () => S.seen.apa ? T('Apa curge limpede.', 'The water runs clear.') : T('Muma a astupat izvorul, iar apa s-a înnegrit.', 'The Hag has choked the spring, and its water has turned black.') }
