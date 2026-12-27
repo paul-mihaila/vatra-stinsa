@@ -4,6 +4,10 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 27 Dec 2026 | Every change gets its own issue with a picture and ends in Done (Paul) | to keep track of what was changed |
+| 27 Dec 2026 | The village is laid out anew after four rounds of sketches: a lane with households; dark only in the world of the dead; each house lit by its own person, in any order; one stream through all the maps (`pavel`; idea #41 also needs a yes from `vali` before `main`) | the old one was an oval ringed by one wall of trees, with things thrown about, and houses were lit with nobody in them |
+| 27 Dec 2026 | Stâna Părăsită is built after the sketch of the chapter plan, before Creasta is reworked: a side map, a pen with three breaches, the pack comes from several sides, Lupoaica leads it; Frost Step moved there from Moara (`pavel`) | small, its path was already seen from the ford, and a side map needs a sure reward |
+| 27 Dec 2026 | Once a map is built, its sketch in the plan is replaced with a picture from the game (Paul) | the plan should show how the maps look |
 | 27 Dec 2026 | Every new map, place or concept is shown as a sketch first and built only after a choice; every issue carries a reference picture (Paul) | one sees early what it will be, and changing a sketch costs little |
 | 27 Dec 2026 | Vadul Rece is built after the sketch of the chapter plan and is needed: it lies between the cellar and the ridge; water slows everyone and stones do not, the first wolves, Neagu saved, the first ember moved here from the ridge; his shop waits for approval (`pavel`) | a choice of footing instead of a new number, and one new foe learned alone before it comes in pairs |
 | 27 Dec 2026 | The road page shows the valley from the plan of the chapter, with all ten maps; one pin a map, nights chosen below (`pavel`) | the zigzag of nine numbered pins had nothing to do with the plan |

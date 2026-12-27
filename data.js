@@ -140,9 +140,9 @@ const trophy = () => BOSSM.slice().sort((a, b) => (S.mat[b] || 0) - (S.mat[a] ||
 /** a new piece is always a plain one of the first make: Toma betters it afterwards */
 const makeCost = slot => ({ gold: 30, m: { [scrap()]: slot === 'arma' ? 3 : 2 } });
 const forged = (slot, b) => ({ ...mkItem(slot, 0, { b, st: 1 }), mk: 1 });
-/** Patterns (tipare; S.tip: those he found, p: the one sewn on a piece). A pattern never raises a figure: it changes what one kind of piece does. map: where a chest holds it. What they do in a fight is in tree.js */
+/** Patterns (tipare; S.tip: those he found, p: the one sewn on a piece). A pattern never raises a figure: it changes what one kind of piece does. map: where a chest holds it, -2 is the sheepfold. What they do in a fight is in tree.js */
 const TIPARE = {
-  bruma: { slot: 'picior2', map: 0, n: ['Pasul de Brumă', 'Frost Step'], d: ['Eschiva lasă în urmă brumă care încetinește dușmanii.', 'Your dash leaves frost behind that slows enemies.'] },
+  bruma: { slot: 'picior2', map: -2, n: ['Pasul de Brumă', 'Frost Step'], d: ['Eschiva lasă în urmă brumă care încetinește dușmanii.', 'Your dash leaves frost behind that slows enemies.'] },
   fir: { slot: 'brau', map: 1, n: ['Firul Ursitoarei', "Fate's Thread"], d: ['Apa vie băută în plus nu se pierde: te vindecă la următoarea rană.', 'Living water drunk in excess is not lost: it heals your next wound.'] },
   oglinda: { slot: 'mantie', map: 2, n: ['Oglinda de Cositor', 'Tin Mirror'], d: ['Vraja care te-ar lovi din spate se întoarce la cel ce a trimis-o.', 'A spell about to hit you from behind goes back to its sender.'] }
 };
