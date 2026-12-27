@@ -4,6 +4,7 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 27 Dec 2026 | Neagu sells three lots of plain materials from his cart, others after every finished map (`pavel`, #119) | Paul: yes to the proposal; gold had too few uses, and Toma must stay the only one who makes gear |
 | 27 Dec 2026 | Mina Surpată has one mouth (`pavel`, #117): behind the chamber an old gallery leads back to the entrance, through boards that break from inside. The upper mouth on the third terrace is gone | Paul: going in and out should make sense as one place, by a shortcut back to where one came in |
 | 27 Dec 2026 | No clouds of mist on any map, and no tree in front of the village gate (`pavel`, #115, #116) | Paul does not like them |
 | 27 Dec 2026 | Codrul Adormit is laid out anew in two rings, and Drumul de Piatră and Izvorul Orb are built, all after the sketches of the chapter plan (`pavel`, #112, #113, #114). The Tin Mirror moved from the forest to the road of stone; the spring gives a sixth skin of living water at most, not one of the three from the hearth | Paul: build the rest of the maps. A side map needs a sure reward, also for one who has bought everything |
