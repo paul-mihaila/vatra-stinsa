@@ -36,6 +36,7 @@ How things look and move. Read this before drawing or animating anything.
 
 - Foes and bosses glide like the hero, no hopping. Animals look like real animals.
 - Muma Pădurii sinks into the earth when she burrows.
+- What binds someone must be seen to bind (Paul, 27 Dec 2026, about the old werewolf, whose roots looked like sticks): it comes out of something (`cuib`, torn earth), is wound round the body, thick at the foot and thin at the end, lies in bends when slack (`tether`, `funie0-7`), and when it holds he is caged by it to the paws.
 
 ## Fire and smoke
 
