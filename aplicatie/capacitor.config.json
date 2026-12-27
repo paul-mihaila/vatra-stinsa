@@ -1,0 +1,17 @@
+{
+  "appId": "ro.vatrastinsa.joc",
+  "appName": "Vatra Stinsă",
+  "webDir": "www",
+  "backgroundColor": "#08090b",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK"
+    }
+  }
+}

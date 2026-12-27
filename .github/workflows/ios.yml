@@ -1,0 +1,74 @@
+name: Aplicatia iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [pavel, main]
+    paths: ['*.js', 'index.html', 'aplicatie/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: aplicatie
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run sync
+      - name: Build for the phone, unsigned (Sideloadly signs it)
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO build
+      - name: Pack the ipa
+        run: |
+          APP=build/Build/Products/Release-iphoneos/App.app
+          test -f "$APP/public/index.html"
+          test -f "$APP/public/phaser.min.js"
+          lipo -info "$APP/App"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry VatraStinsa.ipa Payload
+          ls -la VatraStinsa.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VatraStinsa-ipa
+          path: aplicatie/VatraStinsa.ipa
+          retention-days: 30
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: aplicatie
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run sync
+      - name: Open it in the simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet build
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$ID"
+          xcrun simctl bootstatus "$ID"
+          xcrun simctl install "$ID" build/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$ID" ro.vatrastinsa.joc
+          sleep 45
+          xcrun simctl io "$ID" screenshot ecran.png
+          xcrun simctl spawn "$ID" launchctl list | grep ro.vatrastinsa.joc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ecran-simulator
+          path: aplicatie/ecran.png
+          retention-days: 30
