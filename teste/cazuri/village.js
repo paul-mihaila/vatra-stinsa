@@ -1,5 +1,6 @@
 // the village: only those who are home have light and smoke, nothing is shut off, the stream crosses the whole map, and in the prologue no foe is caught on a fence
 module.exports = async ({ ev, wait, ok, start }) => {
+  await start({ stage: 'm2' }); await wait(300); { const r = await ev(`(() => { let n = 0; for (let i = 0; i < 40; i++) { const z = genVillage(i % 2 ? 'hub' : 'burn'), q = z.props.find(p => p.f === 'poarta'); n += z.props.filter(p => /^(oak|brad|mort)/.test(p.f) && Math.abs(p.x - q.x) < 170 && p.y > q.y - 6 && p.y < q.y + 60).length; } return [FR.ceata ? 1 : 0, n].join(); })()`); ok('no clouds of mist in the game and no tree before its gate', r === '0,0', r); }
   await start(); await ev('UI.say = UI.toast = UI.zone = () => {}');
   const r = await ev(`(() => { const out = [], HOUSE = { smith: [800, 605], mos: [800, 385], baies: [775, 950] }, NONE = [[290, 915], [275, 1200], [835, 1275]];
     for (const st of ['ghost', 'hunt', 'soul', 'm2', 'soul2', 'm3', 'soul3', 'craft']) for (const nea of st === 'ghost' ? [0] : [0, 1]) {

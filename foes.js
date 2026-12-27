@@ -56,14 +56,15 @@ const BEAST = {
   ciuta: { box: [94, 80, 44, 70], L: 23, H: 24, ch: 12, wa: 10, ru: 11, nk: 15, nw: 5.4, lw: [5, 2.6, 2], c: '#8a6a4c', b: '#c4b092', tx: 'pelt', hop: 7, head: HEADS.cerb, tail: TAILS.cerb, na: 2.6, sp: 250, see: 175, sh: 1, pace: 90 },
   sobolan: { box: [46, 22, 26, 17], L: 7, H: 3, ch: 5.4, wa: 6.4, ru: 7.4, nk: 2.6, nw: 4.4, lw: [2, 1.4, 1.2], c: '#5c5250', b: '#8a7c74', sock: '#a07a74', hop: 1, head: HEADS.sobolan, tail: TAILS.sobolan, na: 1.7, sp: 170, see: 95, sh: .4, pace: 20 }
 };
-/** m: i standing (0,1 looking, 2,3 feeding), w walking, r running for its life */
+/** m: i standing (0,1 looking, 2,3 feeding), s asleep on its feet, w walking, r running for its life */
 function beast(X, D, m, i) {
   const z = [0, 0, 0], low = D.H < 9, p = i / 12; if (m === 'i') { const f = i > 1, e = i & 1; quad(X, D, { hn: z, hf: [2, 0, 0], fn: z, ff: [low ? 1.4 : 3, 0, 0], tl: e * .25, ear: e * .5, na: f ? D.H > 20 ? .72 : 1 : D.na, ha: f ? D.H > 20 ? 1.05 : .7 : .12 + e * .06, pit: f ? low ? .06 : .1 : low && D.ru > 9 ? -.12 : 0 }); return; }
+  if (m === 's') { quad(X, D, { hn: z, hf: [2, 0, 0], fn: z, ff: [low ? 1.4 : 3, 0, 0], tl: 0, ear: 0, na: D.H > 20 ? 1.62 + i * .05 : 1.4, ha: D.H > 20 ? .72 + i * .03 : .5, pit: .03, y: i * .4 }); return; }
   if (m === 'w') { const P = trot(D, p, low ? 1.2 : .9); if (D === BEAST.iepure) { const s = Math.max(0, Math.sin(p * TAU)); quad(X, D, { ...P, y: -s * 3, pit: Math.sin(p * TAU + 1) * .16, hn: [-s * 4 + 2, -s * 2, s], hf: [-s * 4 + 3, -s * 2, s], fn: [s * 4 - 1, -s * 3, 0], ff: [s * 4, -s * 3, 0], na: D.na, ha: .1, ear: .15 }); return; } quad(X, D, { ...P, na: D.na - .12, ha: .15 }); return; }
   if (D === BEAST.sobolan) { quad(X, D, { ...trot(D, p, 1.9), na: 1.62, ha: .02 }); return; }
   const P = gallop(D, p); quad(X, D, { ...P, na: D.na - .32 + Math.sin(p * TAU) * .08, ha: .1 - P.pit, ear: 1 });
 }
-const FAUNA = { i: 4, w: 12, r: 12 };
+const FAUNA = { i: 4, s: 2, w: 12, r: 12 };
 function crow(X, m, i) {
   const c = '#24222e', l = '#4c4c66', bk = '#7a7464'; if (m !== 'r') { const f = i > 1, w = m === 'w' ? Math.sin(i / 12 * TAU) : 0; X.ln(-1, -3, -1 - w * 2, 0, '#5a5048'); X.ln(2, -3, 2 + w * 2, 0, '#5a5048'); X.ln(-1 - w * 2, 0, 1 - w * 2, 0, '#5a5048'); X.ln(2 + w * 2, 0, 4 + w * 2, 0, '#5a5048'); const h = m === 'w' ? [5 + w * .8, -11] : f ? [7, -4 + (i & 1)] : [4.4, -12]; X.limb(-10, -2.4, -4, -5, 2, 4, c); X.poly([-7, -4, -5, -8, 0, -10, 4, -9, 5, -6, 3, -3, -2, -2], c, { fall: 2, fn: u => u * 2 }); X.poly([-8, -3.4, -5, -7.6, 0, -8, 1, -5, -3, -3], mix(c, l, .35), { flat: 1.7 }); X.limb(3, -7.6, ...h, 4.4, 4, c); X.disc(...h, 2.8, 2.6, c); X.limb(h[0] + 2.4, h[1], h[0] + 6, h[1] + (f && m === 'i' ? 2 : .8), 2, 1, bk); X.p(h[0] + 1, h[1] - .6, m === 'i' && i === 1 ? c : '#e8e0d0'); return; }
   const a = i / 12 * TAU, u = -Math.cos(a) * 9 - 2, f = Math.sin(a) * 2; X.limb(-9, 0, -4, -1, 4, 3, c); X.limb(-5, -1, 5, -2, 5, 5, c); X.disc(7, -3, 2.6, 2.4, c); X.limb(9, -3, 12, -2.4, 1.8, 1, bk); X.p(8, -3.4, '#e8e0d0'); X.poly([-1, -2, 4, -2.6, 2 + f, u * .6 - 2, -1 + f, u - 2.6, -4 + f, u * .7 - 2], farc(c), { flat: 1 }); X.poly([-4, -1.6, 3, -2, 1 - f, u * .55 - 1, -3 - f, u - 1.4, -10 - f, u, -7, u * .5], c, { flat: 1.6 }); X.ln(-9 - f, u, -3 - f, u - 1.6, l);

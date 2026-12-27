@@ -124,6 +124,8 @@ const FO = {
   varcolac: { n: ['Vârcolac', 'Werewolf'], hp: 145, dmg: 22, hit: 37, sp: 96, xp: 26, r: 16, at: 'leap', rg: 165, wu: .6, cd: 1.9, h: 62, mat: 'colt', sign: 0xff6a4a },
   /* as: the figure and the voice he borrows; z: how big he is beside it. He runs straight: whoever steps aside sends him into the rocks */
   pui: { n: ['Vârcolac tânăr', 'Young werewolf'], hp: 84, dmg: 15, hit: 33, sp: 90, xp: 15, r: 15, at: 'goana', rg: 260, wu: .8, cd: 2.4, h: 56, mat: 'colt', sign: 0xff8a40, as: 'varcolac', z: .86 },
+  /* he keeps away and throws one heavy acorn, which bursts into four small ones, always in the same cross */
+  ghindar: { n: ['Ciot cu ghinde', 'Acorn stump'], hp: 44, dmg: 11, hit: 28, sp: 58, xp: 13, r: 13, at: 'ghinda', rg: 215, wu: .8, cd: 2.7, h: 48, mat: 'lemn', keep: 125, sign: 0xffb060, as: 'ciot', z: 1.22 },
   ciot: { n: ['Ciot viu', 'Living stump'], hp: 30, dmg: 11, hit: 32, sp: 76, xp: 8, r: 12, at: 'swipe', rg: 36, wu: .5, cd: 1.2, h: 40, mat: 'lemn', sign: 0xb8e070 },
   umbra: { n: ['???', '???'], hp: 99999, dmg: 9999, sp: 78, xp: 0, r: 20, at: 'swipe', rg: 60, wu: .55, cd: .8, h: 130, phase: 1 },
   moara: { n: ['Moroiul Morii', 'The Mill Wraith'], hp: 740, dmg: 33, sp: 44, xp: 45, r: 30, at: 'boss', h: 118, glow: 0x6fa8ff },
@@ -146,7 +148,7 @@ const forged = (slot, b) => ({ ...mkItem(slot, 0, { b, st: 1 }), mk: 1 });
 const TIPARE = {
   bruma: { slot: 'picior2', map: -2, n: ['Pasul de Brumă', 'Frost Step'], d: ['Eschiva lasă în urmă brumă care încetinește dușmanii.', 'Your dash leaves frost behind that slows enemies.'] },
   fir: { slot: 'brau', map: 1, n: ['Firul Ursitoarei', "Fate's Thread"], d: ['Apa vie băută în plus nu se pierde: te vindecă la următoarea rană.', 'Living water drunk in excess is not lost: it heals your next wound.'] },
-  oglinda: { slot: 'mantie', map: 2, n: ['Oglinda de Cositor', 'Tin Mirror'], d: ['Vraja care te-ar lovi din spate se întoarce la cel ce a trimis-o.', 'A spell about to hit you from behind goes back to its sender.'] }
+  oglinda: { slot: 'mantie', map: -5, n: ['Oglinda de Cositor', 'Tin Mirror'], d: ['Vraja care te-ar lovi din spate se întoarce la cel ce a trimis-o.', 'A spell about to hit you from behind goes back to its sender.'] }
 };
 const tipFor = slot => Object.keys(TIPARE).find(k => S.tip[k] && TIPARE[k].slot === slot), sewn = k => { const it = S.eq[TIPARE[k].slot]; return !!it && it.p === k; }, tipCost = () => ({ gold: 20, m: { [scrap()]: 1 } });
 /** a story written before the three maps: pieces take the make of the class, tempering is paid back, points of the old attributes become powers */

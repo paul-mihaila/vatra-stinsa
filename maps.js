@@ -12,8 +12,7 @@ const MAPS = [
     main: [], side: [] }, // who lives here is set down place by place in ridgeLand
   { n: ['Codrul Adormit', 'The Sleeping Forest'], st: 'm3', soul: 'soul3', boss: 'muma', mus: 'adormit', war: 'boss3', lair: 'scorbura', glow: 0x7fe8ff, ring: '#7affd0', amb: 0x525f6e, mats: ['argint', 'lemn', 'esenta', 'colt'], nodes: [['argint', 3], ['lemn', 4]], far: '',
     pal: { base: '#05080b', floor: ['#182129', '#202b34', '#10171d'], cliff: '#18222c', path: ['#2c3944', '#384652', '#222c36'], tuft: '#5a7a8a' },
-    main: [['ciot', 'ciot', 'ciot', 'moroi'], ['iele', 'iele', 'iele'], ['moroi', 'moroi', 'ciot', 'ciot'], ['iele', 'iele', 'moroi', 'ciot'], ['ciot', 'ciot', 'ciot', 'iele', 'iele'], ['iele', 'iele', 'moroi', 'moroi']],
-    side: [['ciot', 'ciot', 'moroi', 'moroi'], ['iele', 'iele', 'ciot', 'ciot'], ['moroi', 'moroi', 'moroi'], ['iele', 'iele', 'iele', 'moroi']], lead: 'varcolac' }
+    main: [], side: [] } // who lives here is set down place by place in coreLand
 ];
 /** the cellar under the mill: a small place of its own between the first two maps, with no master of the forest in it */
 const CELLAR = { n: ['Pivnița Morii', 'The Mill Cellar'], st: '', soul: '', mus: 'moara', amb: 0x4c4a56, mats: ['panza', 'esenta'], nodes: [], mods: ['vanjos'], lv: [3, 4],
@@ -25,13 +24,18 @@ const FORD = { n: ['Vadul Rece', 'Cold Ford'], st: '', soul: '', mus: 'creasta',
 const FOLD = { n: ['Stâna Părăsită', 'Empty Fold'], st: '', soul: '', mus: 'creasta', amb: 0x748494, mats: ['piele', 'colt'], nodes: [], mods: ['iute'], lv: [5, 6],
   pal: { base: '#06090a', floor: ['#2a3026', '#353c2c', '#1e231c'], cliff: '#22282a', path: ['#3e3828', '#48402e', '#322d21'], tuft: '#7a8052' } };
 /** the fallen mine: in from the second terrace of the ridge, out on the third */
-const MINE = { n: ['Mina Surpată', 'Fallen Mine'], st: '', soul: '', mus: 'creasta', amb: 0x565058, mats: ['fier', 'esenta'], nodes: [], mods: ['vanjos'], lv: [5, 5],
+const MINE = { n: ['Mina Surpată', 'Fallen Mine'], st: '', soul: '', mus: 'creasta', amb: 0x565058, mats: ['fier', 'esenta'], nodes: [['fier', 3]], mods: ['vanjos'], lv: [5, 5],
   pal: { base: '#060507', floor: ['#29242a', '#342d31', '#1c181d'], cliff: '#4a434a', stone: '#5a525a', path: ['#3e3634', '#4a403c', '#302a2a'], tuft: '#6a5a4a' } };
+/** the silent glade: over the ridge, where the sun does not reach, on the way to the sleeping forest */
+const MUTE = { n: ['Poiana Mută', 'Silent Glade'], st: '', soul: '', mus: 'adormit', amb: 0x6a7c84, mats: ['matraguna', 'fier', 'esenta'], nodes: [['matraguna', 3], ['fier', 3]], mods: ['vanjos', 'ger'], lv: [7, 7],
+  pal: { base: '#05090a', floor: ['#1e2a27', '#283630', '#151d1b'], cliff: '#18221f', path: ['#36423d', '#424f48', '#2a3430'], tuft: '#6f8f80' } };
 const mapNow = () => Z.map || MAPS[mapOf(Z.tier || 1)];
 /** Toma's hammer: taken out of the cellar, and then given back to him */
 const hamGot = () => !!(S.seen.ham || S.seen.hamg);
 /** has the ford been crossed? A story that was already on the ridge has been past it */
 const vadGot = () => !!S.seen.vad || S.maxTier > 1;
+/** has the silent glade been crossed? A story that was already in the forest has been past it */
+const poiGot = () => !!S.seen.poi || S.maxTier > 2;
 /** the foes' levels on a map: from the gate to the lair */
 const tierLv = t => [1 + (t - 1) * 3, 3 + (t - 1) * 3];
 
@@ -131,47 +135,81 @@ function ridgeThings(Z, rl) {
 }
 /** where the two mouths of the mine stand now: once the gallery has come down the lower one is choked and the upper one free */
 function ridgeMouth(Z) { if (!S.seen.surpat || Z.choked || !Z.mouths) return; Z.choked = 1; prop(Z, 'surpare', Z.mouths[0][0], Z.mouths[0][1] + 10); if (Z.props.some(p => p.shut)) clearPath(Z); Z.nav = null; }
+/** the sleeping forest, after the sketch of the chapter: two rings of open wood round its heart. From the gate one goes round the great ring, left or right; the way into the small ring is at the far side, and the way from there into the heart is on the near side again. RING: its middle, and how much taller than wide. Cells, not units */
+const RING = { x: 36, y: 42, k: 1.15 }, ringQ = (x, y) => Math.hypot(x - RING.x, (y - RING.y) / RING.k), ringAt = o => ringQ(o.x / C - .5, o.y / C - .5);
+function coreLand(Z) {
+  const W = Z.w, H = Z.h, G = Z.g, at = (x, y) => y * W + x, wob = (x, y) => (land(x / 3.6 + Z.seed % 97, y / 3.6) - .5) * 2.2, on = (a, q) => [RING.x + Math.sin(a * Math.PI / 180) * q, RING.y + Math.cos(a * Math.PI / 180) * q * RING.k]; /* a: 0 below, 90 on the right, 180 above */
+  const blob = ([X, Y], r) => { for (let y = Math.max(3, Math.floor(Y - r - 1)); y <= Math.min(H - 4, Y + r + 1); y++) for (let x = Math.max(3, Math.floor(X - r - 1)); x <= Math.min(W - 4, X + r + 1); x++) if (Math.hypot(x - X, y - Y) < r + wob(x, y) * .4) G[at(x, y)] = 0; };
+  const line = (x0, y0, x1, y1, r) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 3); for (let k = 0; k <= n; k++) { const X = x0 + (x1 - x0) * k / n + Math.sin(k / 9 + Z.seed) * .5, Y = y0 + (y1 - y0) * k / n; for (let y = Math.ceil(Y - r); y <= Y + r; y++) for (let x = Math.ceil(X - r); x <= X + r; x++) if (y > 2 && y < H - 3) G[at(x, y)] = 0; const i = at(Math.round(X), Math.round(Y)); if (!G[i]) Z.path[i] = 1; } };
+  for (let y = 3; y < H - 3; y++) for (let x = 2; x < W - 2; x++) { const q = ringQ(x, y) + wob(x, y); if (q >= 21.4 && q <= 27.6 || q >= 12.7 && q <= 17.4) G[at(x, y)] = 0; }
+  for (const [a, q, r] of [[112, 28.4, 3.7], [56, 28, 3.4], [-70, 28.4, 3.7], [-142, 27.4, 3.2], [-60, 17, 2.6], [104, 17, 2.6], [-28, 27.6, 3]]) blob(on(a, q), r); blob([36, 79.6], 4.6); for (let y = 3; y < H - 3; y++) for (let x = 2; x < W - 2; x++) { const q = ringQ(x, y); if (q > 18.9 && q < 20.8 || q > 10.8 && q < 12.2) G[at(x, y)] = 1; } /* never a second way through */
+  line(36, 80, 36, 70, 1.9); line(36, 14, 36, 25, 1.8); line(36, 58, 36, 49, 1.8); line(36, 14, 36, 3, 1.6); Z.core = Z.dirt = 1; Z.paved = 12; /* nobody ever built here: only the old road above is of stone */
+  for (let y = 30; y < 54; y++) for (let x = 24; x < 49; x++) if ((x - RING.x) ** 2 + ((y - RING.y) * 1.08) ** 2 <= 9.4 * 9.4) G[at(x, y)] = 0;
+  return { main: [[36, 80]], sides: [], hut: on(-28, 26.4), cross: [[39, 14.4], on(20, 15.2)], chests: [on(112, 29.6), on(-70, 29.6), on(-60, 17.6)], silver: [on(56, 29), on(-142, 28), on(104, 17.6)], wood: [on(-100, 26.4), on(140, 25.8), on(-20, 15.6), on(84, 26.6)],
+    /* whichever way one goes, it is a fight between stumps first, then what walks at night, then the maidens where both halves meet */
+    packs: [[...on(0, 23.6), ['ciot', 'ciot'], 1.2],
+      [...on(-46, 24.4), ['ghindar', 'ciot', 'ciot'], 1.4], [...on(-88, 24.4), ['moroi', 'moroi', 'ciot'], 1.5], [...on(-130, 24.4), ['varcolac', 'ciot', 'ciot'], 1.4, { elite: 1 }],
+      [...on(42, 24.4), ['iele', 'iele'], 1], [...on(88, 24.4), ['ghindar', 'ciot', 'ciot'], 1.5], [...on(132, 24.4), ['moroi', 'moroi', 'ciot'], 1.5], [...on(178, 25), ['iele', 'iele', 'iele'], 1.2],
+      [...on(136, 15), ['ghindar', 'ciot'], 1], [...on(-136, 15), ['moroi', 'moroi'], 1], [...on(84, 15.2), ['varcolac', 'iele', 'iele'], 1.2, { elite: 1 }], [...on(-84, 15), ['ghindar', 'ghindar'], 1.2], [...on(-6, 15), ['moroi', 'moroi', 'ciot'], 1.4]] };
+}
+/** the way out above, held shut by the roots while the Hag lives; and the things of the village that they dragged in here */
+function coreThings(Z, cl) {
+  const p = c => (c + .5) * C, G = Z.g; nodeAt(Z, 'drum', p(36), p(9), { bare: 1, r: 84 }); Z.lights.push([p(36), p(5), 230, 0xffd9a0, 1]);
+  const on = (a, q) => [RING.x + Math.sin(a * Math.PI / 180) * q, RING.y + Math.cos(a * Math.PI / 180) * q * RING.k], near = (x, y) => Z.nodes.some(n => Math.hypot(n.x - x, n.y - y) < 64);
+  // caught in the roots: a wheel, sacks, a chair, cloth, a bed of straw
+  for (const [a, q, k] of [[-28, 28, 'culcus'], [-24, 27.2, 'scaun'], [58, 26.4, 'saci'], [106, 27.4, 'roata'], [-76, 27, 'panza'], [-148, 26.6, 'cioburi'], [160, 26.6, 'scaun'], [-54, 16.4, 'saci'], [110, 16.6, 'panza'], [30, 15.8, 'cioburi']]) { const [x, y] = on(a, q), X = p(x), Y = p(y); if (cell(Z, X, Y)) continue; Z.decal.push(['radacini', X, Y - 8, ri(1, 9)], [k, X, Y, ri(1, 9999)]); for (const s of [-1, 1]) if (!cell(Z, X + s * 34, Y - 16) && !near(X + s * 34, Y - 16) && R() < .75) prop(Z, 'radacina', X + s * 34, Y - 14 + R() * 8, { fl: s > 0 }); }
+  Z.snares = []; for (const [q0, q1, ys, a0, a1, t0, t1] of [[20, 31, [50, 51], 53, 60, 43, 47], [11.2, 20, [39, 40], 31, 37, 43, 47]]) for (const side of [-1, 1]) { const c = []; for (const y of ys) for (let x = 2; x < Z.w - 2; x++) { const q = ringQ(x, y); if (q > q0 && q < q1 && Math.sign(x - RING.x) === side && !G[y * Z.w + x]) c.push(y * Z.w + x); } Z.snares.push({ q0, q1, side, c, a: [a0, a1], t: [t0, t1], y: ys[1] * C }); }
+}
+/** roots over the way out: there until the elder is home, and then gone for good */
+function coreRoad(Z) {
+  if (!Z.core) return; const W = Z.w; if (!past('craft')) { if (Z.shut) return; Z.shut = []; for (let y = 3; y < 8; y++) for (let x = 30; x < 43; x++) if (!Z.g[y * W + x]) { Z.g[y * W + x] = 3; Z.shut.push(y * W + x); if (y === 7 || y === 5) prop(Z, 'radacina', (x + .5) * C, (y + .8) * C, { shut: 1, fl: x & 1 }); } Z.nav = null; }
+  else if (Z.shut) { for (const i of Z.shut) Z.g[i] = 0; Z.shut = null; clearPath(Z); }
+}
+/** the forest closes the road behind whoever goes round it: once in each half of each ring, for half a minute, and never where he stands. It is the Hag's own trick, met before she is */
+function snare(s, z = Z) {
+  s.on = 1; s.done = 1; s.left = 30; for (const i of s.c) z.g[i] = 3; s.L = []; for (const i of s.c) if ((i / z.w | 0) * C < s.y - 20 || R() < .5) s.L.push(prop(z, 'radacina', (i % z.w + rf(.2, .8)) * C, ((i / z.w | 0) + rf(.6, 1)) * C, { tmp: 2, fl: R() < .5 })); z.nav = null; GM.wf = null; GM.pt = 0; GM.wayT = 0;
+  for (const e of E) if (!e.dead && cell(z, e.x, e.y)) [e.x, e.y] = freeSpot(e.x, e.y); shake(6); AU.p('root'); const e = E.filter(e => !e.dead && !e.boss && e.st === 'sleep' && Math.sign(e.x - z.boss[0]) === s.side && dist(e, H) < 560).sort((a, b) => dist(a, H) - dist(b, H))[0]; if (e) wake(e);
+  if (!S.seen.snare) { S.seen.snare = 1; UI.toast(T('Codrul închide drumul', 'The forest closes the road'), T('Înapoi nu mai poți merge o vreme', 'For a while there is no going back')); }
+}
+function unsnare(s, z = Z) { if (!s.on) return; s.on = 0; for (const i of s.c) z.g[i] = 0; for (const p of s.L) { drop(p.s); p.s = null; } z.props = z.props.filter(p => !s.L.includes(p)); s.L = null; z.nav = null; GM.wf = null; }
+function updCore(dt) {
+  if (sealed) { for (const s of Z.snares) if (s.on && (s.left -= dt) <= 0) unsnare(s); return; } const q = ringAt(H), y = H.y / C, x = H.x / C - .5 - RING.x;
+  for (const s of Z.snares) { if (s.on) { if ((s.left -= dt) <= 0) unsnare(s); continue; } if (s.done || H.dead) continue; if (q < s.q0 || q > s.q1 || Math.sign(x) !== s.side) { s.arm = 0; continue; } if (y > s.a[0] && y < s.a[1]) s.arm = 1; else if (s.arm && y > s.t[0] && y < s.t[1]) snare(s); }
+}
 function growForest(tier) {
-  const mi = mapOf(tier), M = MAPS[mi], night = nightOf(tier), Z = mkZone(56, 84, 'codru'), W = Z.w, H = Z.h; Z.tier = tier; Z.m = mi; Z.far = M.far; Z.pal = M.pal; Z.folk = [];
-  const carve = (x, y, r, path) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (i > 1 && j > 1 && i < W - 2 && j < H - 2 && (i - x) ** 2 + (j - y) ** 2 <= r * r * (.82 + R() * .3)) { Z.g[j * W + i] = 0; if (path) Z.path[j * W + i] = 1; } };
-  const road = (a, b, r) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), q = R() * 9, am = rf(1.5, 3.5); for (let t = 0; t <= L; t += .5) { const k = t / L, w = Math.sin(k * Math.PI) * Math.sin(k * 5 + q) * am, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, x = a[0] + (b[0] - a[0]) * k + nx * w, y = a[1] + (b[1] - a[1]) * k + ny * w; carve(x, y, r); { const i = Math.round(x), j = Math.round(y); Z.path[j * W + i] = 1; } } };
-  const ml = mi ? null : millLand(Z), rl = mi === 1 ? ridgeLand(Z) : null, own = ml || rl, main = own ? own.main : []; if (!own) for (let i = 0; i < 7; i++) main.push([i ? clamp(W / 2 + (i % 2 ? -1 : 1) * rf(4, 14), 12, W - 12) : W / 2, H - 9 - i * 7.6 + rf(-1, 1)]); const boss = [W / 2, 13];
-  if (!own) { main.forEach((n, i) => { carve(n[0], n[1], i ? rf(4.2, 6) : 4.6); if (i) road(main[i - 1], n, 1.9); }); road(main[6], [boss[0], boss[1] + 8], 1.6); for (let j = 3; j < 24; j++) for (let i = 0; i < W; i++) if ((i - boss[0]) ** 2 + ((j - boss[1]) * 1.08) ** 2 <= 9.4 * 9.4) Z.g[j * W + i] = 0; }
-  const sides = own ? own.sides : []; if (!own) for (let i = 1; i < 7; i++) { const m = main[i], x = m[0] < W / 2 ? rf(W - 15, W - 8) : rf(8, 15), s = [x, m[1] + rf(-2, 1)]; carve(s[0], s[1], rf(3.4, 4.8)); road(m, s, 1.5); sides.push(s); }
-  const hut = own ? own.hut : [main[0][0] - 12, main[0][1] - 1]; if (!own) { carve(...hut, 4.2); road(main[0], hut, 1.6); }
+  const mi = mapOf(tier), M = MAPS[mi], night = nightOf(tier), Z = mkZone(mi === 2 ? 72 : 56, mi === 2 ? 88 : 84, 'codru'), W = Z.w, H = Z.h; Z.tier = tier; Z.m = mi; Z.far = M.far; Z.pal = M.pal; Z.folk = [];
+  const ml = mi ? null : millLand(Z), rl = mi === 1 ? ridgeLand(Z) : null, cl = mi === 2 ? coreLand(Z) : null, own = ml || rl || cl, main = own.main, boss = cl ? [RING.x, RING.y] : [W / 2, 13];
+  const sides = own.sides, hut = own.hut;
   { // open cells cut off from the road become forest again, so nothing is ever put where nobody can walk
     const seen = new Uint8Array(W * H), s = Math.round(main[0][1]) * W + Math.round(main[0][0]), q = [s]; seen[s] = 1; for (let i = 0; i < q.length; i++) for (const b of [q[i] - 1, q[i] + 1, q[i] - W, q[i] + W]) if (!seen[b] && Z.g[b] === 0) { seen[b] = 1; q.push(b); } for (let i = 0; i < seen.length; i++) if (!seen[i] && !Z.g[i]) Z.g[i] = 1;
   }
   const px = c => (c + .5) * C, free = (n, r) => { for (let t = 0; t < 40; t++) { const a = R() * TAU, q = Math.sqrt(R()) * r, x = px(n[0]) + Math.cos(a) * q * C, y = px(n[1]) + Math.sin(a) * q * C; if (!cell(Z, x, y) && !(own && (boxAt(Z, x, y, 30, 16) || roundAt(Z, x, y, 2))) && !Z.nodes.some(k => Math.hypot(k.x - x, k.y - y) < 60)) return [x, y]; } return [px(n[0]), px(n[1])]; };
   // the lair, and the clearing beside the gate where someone may live
   Z.boss = [px(boss[0]), px(boss[1])]; Z.bossR = 8.3 * C; Z.gateY = Z.boss[1] + 8.8 * C; prop(Z, M.lair, Z.boss[0], Z.boss[1] - 290, { fl: !!ml }); /* the wheel of the mill turns on the side of the pond */ Z.lights.push([Z.boss[0], Z.boss[1] - 330, 130, M.glow]); if (ml) nodeAt(Z, 'beci', Z.boss[0] + 62, Z.boss[1] - 262, { r: 66 }); Z.deco = [[...Z.boss, 230, M.ring], [px(main[0][0]), px(main[0][1]), 90, '#ffc070']]; Z.hut = [px(hut[0]) + 14, px(hut[1]) + 44];
-  const [bl, tl] = tierLv(tier); Z.lvl = y => bl + clamp(Math.round((tl - bl) * (1 - (y - 900) / (Z.H - 1300))), 0, tl - bl);
-  const s0 = [px(main[0][0]), px(main[0][1])]; Z.spawn = [s0[0], s0[1] + 30]; nodeAt(Z, 'troita', s0[0] + 70, s0[1] - 20, { on: 1 }); nodeAt(Z, 'iesire', s0[0] - 74, s0[1] + 46); for (const c of own ? own.cross : [main[3], main[6]]) nodeAt(Z, 'troita', ...free(c, own ? .4 : 2.4));
-  const [hx, hy] = [px(hut[0]), px(hut[1])]; if (mi === 2) { Z.folk.push({ k: 'ilie', f: 'P', x: Z.hut[0], y: Z.hut[1] - 10 }); prop(Z, 'busteni', hx - 62, hy - 14); prop(Z, 'busteni', hx - 50, hy + 10); prop(Z, 'ciotp', hx + 52, hy - 24); Z.lights.push([hx, hy, 170, 0xffb060, 1]); } else if (mi === 0) { Z.folk.push({ k: 'doch', f: 'b', x: Z.hut[0], y: Z.hut[1] }); prop(Z, 'coliba', hx - 24, hy - 6); Z.lights.push([hx - 10, hy, 190, 0x7affa0, 1]); } else { nodeAt(Z, 'fier', hx, hy); Z.lights.push([hx, hy, 150, 0xb07a60, 1]); }
+  const [bl, tl] = tierLv(tier); Z.lvl = cl ? (y, x) => { const q = ringQ(x / C - .5, y / C - .5); return bl + (q > 19.4 ? 0 : q > 11 ? 1 : tl - bl); } : y => bl + clamp(Math.round((tl - bl) * (1 - (y - 900) / (Z.H - 1300))), 0, tl - bl);
+  const s0 = [px(main[0][0]), px(main[0][1])]; Z.spawn = [s0[0], s0[1] + 30]; nodeAt(Z, 'troita', s0[0] + 70, s0[1] - 20, { on: 1 }); nodeAt(Z, 'iesire', s0[0] - 74, s0[1] + 46); for (const c of own.cross) nodeAt(Z, 'troita', ...free(c, .4));
+  const [hx, hy] = [px(hut[0]), px(hut[1])]; if (mi === 0) { Z.folk.push({ k: 'doch', f: 'b', x: Z.hut[0], y: Z.hut[1] }); prop(Z, 'coliba', hx - 24, hy - 6); Z.lights.push([hx - 10, hy, 190, 0x7affa0, 1]); } else if (rl) { nodeAt(Z, 'fier', hx, hy); Z.lights.push([hx, hy, 150, 0xb07a60, 1]); }
   // who lives here: a pack at every turn of the road and one in every side clearing; three of them have a leader
-  const more = night - 1, pack = (n, list, r, o = {}) => { const p = { list: list.slice(), at: n, x: px(n[0]), y: px(n[1]), r, ...o }; for (let i = 0; i < more; i++) p.list.push(pick(p.list)); if (p.elite && M.lead) p.list[0] = M.lead; Z.packs.push(p); return p; };
-  const poi = sides.map((s, i) => i); for (let i = poi.length - 1; i > 0; i--) { const j = ri(0, i);[poi[i], poi[j]] = [poi[j], poi[i]]; }
-  if (rl) for (const [i, [x, y, list, r, o]] of rl.packs.entries()) { pack([x, y], list, r, { ...o, ...(more > 0 && i === 5 ? { elite: 1 } : {}) }); if (list.length < 2) Z.packs[i].list.length = 1; } // whoever stands alone stays alone, on every night
-  main.forEach((n, i) => { if (i) pack(n, M.main[i - 1], 3.4, { elite: !ml && i === 5 || more > 0 && i === 3 }); });
-  sides.forEach((s, i) => { if (ml) { pack(s, M.side[i], 2.6, { elite: i > 2 }); return; } const at = poi.indexOf(i); pack(s, M.side[[0, 1, 1, 2, 3, 3][i]], 2.6, { elite: at === 1 || at === 2 }); });
-  Z.decal = []; if (ml) millRuins(Z); for (const c of own ? own.chests : [1, 2, 3].map(i => sides[poi[i]])) nodeAt(Z, 'cufar', ...free(c, own ? .4 : 2)); if (ml) { ml.herbs.slice(0, M.nodes[0][1]).forEach(c => nodeAt(Z, 'matraguna', ...free(c, .5))); millThings(Z, ml); }
+  const more = night - 1, pack = (n, list, r, o = {}) => { const p = { list: list.slice(), at: n, x: px(n[0]), y: px(n[1]), r, ...o }; for (let i = 0; i < more; i++) p.list.push(pick(p.list)); Z.packs.push(p); return p; };
+  if (own.packs) for (const [i, [x, y, list, r, o]] of own.packs.entries()) { pack([x, y], list, r, { ...o, ...(more > 0 && i === 5 ? { elite: 1 } : {}) }); if (list.length < 2) Z.packs[i].list.length = 1; } // whoever stands alone stays alone, on every night
+  main.forEach((n, i) => { if (i) pack(n, M.main[i - 1], 3.4, { elite: more > 0 && i === 3 }); });
+  sides.forEach((s, i) => pack(s, M.side[i], 2.6, { elite: i > 2 }));
+  Z.decal = []; if (ml) millRuins(Z); for (const c of own.chests) nodeAt(Z, 'cufar', ...free(c, .4)); if (ml) { ml.herbs.slice(0, M.nodes[0][1]).forEach(c => nodeAt(Z, 'matraguna', ...free(c, .5))); millThings(Z, ml); }
   if (rl) { ridgeThings(Z, rl); for (const c of rl.ores) nodeAt(Z, 'fier', ...free(c, .4)); if (past('m2') && !S.ham[2]) nodeAt(Z, 'ham2', px(rl.rock[0]), px(rl.rock[1]), { q: 1 }); } // the last ember, only once Toma has asked for it
-  // what can be gathered: few things, off the road or beside it
-  if (!own) { const spots = [...main.slice(1), ...sides]; for (let i = spots.length - 1; i > 0; i--) { const j = ri(0, i);[spots[i], spots[j]] = [spots[j], spots[i]]; } let k = 0; for (const [f, n] of M.nodes) for (let i = 0; i < n; i++) { let p; for (let t = 0; t < 12; t++) { p = free(spots[k++ % spots.length], 3.4); if (f !== 'lemn' || ![...Z.nodes, ...Z.folk].some(q => Math.abs(q.x - p[0]) < 84 && q.y < p[1] + 40 && q.y > p[1] - 170)) break; } nodeAt(Z, f, ...p); } }
-  // a few big trees out in the open, well away from the road
-  if (!own) [...main.slice(1), ...sides].forEach(n => { if (R() < .35) return; for (let t = 0, k = 0; t < 30 && k < 2; t++) { const [x, y] = free(n, 5.5), a = Math.floor(x / C), b = Math.floor(y / C); let ok = y > (Z.boss[1] + 520); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const c = (b + j) * W + a + i; if (Z.path[c] || Math.abs(i) < 2 && Math.abs(j) < 2 && Z.g[c]) ok = 0; } if (!ok || Z.nodes.some(q => Math.hypot(q.x - x, q.y - y) < 95) || Z.props.some(q => TALL.has(q.f) && Math.hypot(q.x - x, q.y - y) < 110)) continue; k++; const f = pick([['oak0', 'oak1', 'oak2', 'mort', 'mort2'], ['brad2', 'mort', 'mort2', 'brad0'], ['oak0', 'oak1', 'oak2', 'oak3', 'oakh', 'mort2', 'brad2']][mi]); prop(Z, f, x, y, { fl: R() < .5, inn: 1 }); if (f === 'oakh') Z.eyes.push({ x, y: y - 37, k: R(), h: 1 }); prop(Z, pick(FERN), x + rf(18, 28) * (R() < .5 ? -1 : 1), y + rf(2, 9)); } });
+  if (cl) { for (const c of cl.silver) nodeAt(Z, 'argint', ...free(c, .4)); for (const c of cl.wood) nodeAt(Z, 'lemn', ...free(c, .4)); coreThings(Z, cl); }
   // the ground tells who is near: turned graves, bones, a ring of mushrooms, claws, a dragged club, wet earth
   const MARK = { strigoi: ['groapa', 'groapa', 'mal'], lup: ['oase', 'urme', 'urme'], iele: ['hora'], varcolac: ['gheare', 'oase', 'gheare'], pui: ['gheare', 'oase', 'gheare'], capcaun: ['tarat', 'oase'], moroi: ['balta', 'balta'], ciot: ['urme'] };
   for (const p of Z.packs) { const l = MARK[p.list[0]] || []; l.forEach((k, i) => { const a = i * TAU / l.length + R(), d = k === 'hora' ? 0 : rf(40, 85), x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * .8; if (!cell(Z, x - 22, y) && !cell(Z, x + 22, y) && !cell(Z, x, y - 16) && !(Z.dirt && [-30, 0, 30].some(o => Z.path[Math.floor(y / C) * W + Math.floor((x + o) / C)]))) /* the cart road is left clean */ Z.decal.push([k, x, y, ri(1, 9999)]); }); }
+  if (mi === 1) for (const [x, y] of STAKE) prop(Z, 'cuib', Z.boss[0] + x, Z.boss[1] + y);
   if (mi === 2) Z.decal.push(['radacini', Z.boss[0], Z.boss[1] - 288, 3]); else for (const [k, x, y] of mi ? [['oase', -120, -240], ['gheare', 130, -225], ['oase', 210, -120], ['gheare', -215, -90]] : [['balta', 170, -236], ['balta', 232, -170], ['mal', -200, -190], ['groapa', -240, -70]]) Z.decal.push([k, Z.boss[0] + x, Z.boss[1] + y, ri(1, 9999)]);
   for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .2; Z.decal.push(['semn', Z.boss[0] + Math.cos(a) * 285, Z.boss[1] + Math.sin(a) * 285 * KY, i]); }
   Z.soil = [...(Z.soil || []), [Z.hut[0] - 20, Z.hut[1] - 6, 110, 44, '#33281c'], [Z.boss[0], Z.boss[1] - 250, 170, 60, '#15110f']];
   // clutter: stumps and logs by the mill, stones on the ridge, mushrooms in the deep forest
   const few = [.004, 0, .06][mi], st = [.018, .022, .018][mi], logs = [.03, .006, .006][mi], TR = [['mort', 'oak0', 'oak1', 'mort2'], ['mort', 'brad0', 'brad2', 'mort2'], ['mort', 'oak0', 'oak1', 'brad0', 'brad2', 'mort2']][mi];
-  for (let y = 24; y < H - 4; y++) for (let x = 3; x < W - 3; x++) { if (Z.g[y * W + x] || Z.path[y * W + x] || ml && [1, 2, 5].includes(Z.plot[y * W + x])) continue; const q = R(), X = px(x), Y = px(y); if (Z.nodes.some(k => Math.hypot(k.x - X, k.y - Y) < 70) || Z.folk.some(k => Math.hypot(k.x - X, k.y - Y) < 80)) continue; let n = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Z.g[(y + b) * W + x + a] === 1) n++; const lush = land(x / 3.4 + Z.seed % 97, y / 3.4), hi = rl ? lush > .62 ? .3 : .15 : lush > .6 ? .85 : lush > .45 ? .28 : .13; // on the ridge the wind lets nothing grow but short grass
+  for (let y = cl ? 8 : 24; y < H - 4; y++) for (let x = 3; x < W - 3; x++) { if (rl && [1, 2, 3].some(d => Z.crag[y * W + x - d]) && [1, 2, 3].some(d => Z.crag[y * W + x + d])) continue; /* nothing stands in a way up through the rock */ if (Z.g[y * W + x] || Z.path[y * W + x] || cl && ringQ(x, y) < 11 || ml && [1, 2, 5].includes(Z.plot[y * W + x])) continue; const q = R(), X = px(x), Y = px(y); if (Z.nodes.some(k => Math.hypot(k.x - X, k.y - Y) < 70) || Z.folk.some(k => Math.hypot(k.x - X, k.y - Y) < 80)) continue; let n = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Z.g[(y + b) * W + x + a] === 1) n++; const lush = land(x / 3.4 + Z.seed % 97, y / 3.4), hi = rl ? lush > .62 ? .3 : .15 : lush > .6 ? .85 : lush > .45 ? .28 : .13; // on the ridge the wind lets nothing grow but short grass
     if (rl && q >= .13 && q < hi) { prop(Z, pick(GRASS), X + rf(-17, 17), Y + rf(-17, 17), { fl: R() < .5 }); continue; } if (rl && q < .036) continue; if (q >= .13 && q < hi) { const k = R(), m = lush > .6 ? 2 : 1, kind = land(x / 5 + 40, y / 5 + Z.seed % 31); for (let i = 0; i < m; i++) prop(Z, k < .04 ? 'oase' : k < .1 ? 'puiet' : i ? pick(GRASS) : kind > .5 ? pick(FERN) : k < .3 ? pick(BUSH) : pick(GRASS), X + rf(-17, 17), Y + rf(-17, 17), { fl: R() < .5 }); continue; }
     let u = q; const hit = p => (u -= p) < 0; if (hit(.036)) prop(Z, pick(BUSH), X, Y); else if (hit(few)) { prop(Z, 'ciuperci', X, Y); Z.lights.push([X, Y - 12, 74, 0x4affe0]); } else if (hit(st)) { if (n || mi === 1 && R() < .4) prop(Z, 'piatra', X, Y); } else if (hit(.014)) { if (n) { const h = R() < .4; prop(Z, h ? 'ciotp' : pick(TR), X, Y, { fl: R() < .5 }); if (h && R() < .6) Z.eyes.push({ x: X, y: Y - 13, k: R(), h: 1 }); } } else if (hit(logs) && n) prop(Z, 'busteni', X, Y); }
-  forestEdge(Z, 1); tidy(Z); placeEyes(Z); Z.amb = M.amb; Z.name = M.n; return Z;
+  forestEdge(Z, 1); tidy(Z); placeEyes(Z); coreRoad(Z); Z.amb = M.amb; Z.name = M.n; return Z;
 }
 /** the cellar, after the sketch of the chapter: stairs, grain, barrels and the miller's room, joined in a ring. Cells, not units */
 function genCellar() {
@@ -312,6 +350,102 @@ function updMine(dt) {
     else if ((Z.giveT -= dt) <= 0 && H.y < 40 * C) { S.seen.surpat = 1; prop(Z, 'surpare', X, Y); Z.nav = null; GM.wf = null; GM.pt = 0; GM.wayT = 0; save(); shake(10); AU.p('slam'); AU.p('lu_zid'); puff(X, Y, 22, 190, 0xa09488, 11); rocks(X, Y, 18, [0x6a6268, 0x4a434a, 0x8a8086]); for (const e of E) if (!e.dead && Math.abs(e.y - Y) < 60 && Math.abs(e.x - X) < 90) { e.hp = 0; killFoe(e); } for (const e of E) if (!e.dead && e.y > Y) e.st = 'sleep'; UI.toast(T('Galeria s-a surpat', 'The gallery has come down'), T('Caută altă ieșire', 'Find another way out')); UI.obj(); } return; }
   const w = Z.weak.find(([x, y, r]) => Math.hypot(H.x - x, (H.y - y) / KY) < r); if (!w) { Z.dropT = .5; return; } if ((Z.dropT = (Z.dropT ?? .5) - dt) > 0) return; Z.dropT = rf(2.2, 3.4); const [x, y] = freeSpot(H.x + IN.x * 46, H.y + IN.y * 46); caveIn(x, y);
 }
+/** the silent glade, after the sketch of the chapter: three clearings one above the other, on the side of the ridge where the sun never comes. Animals sleep there on their feet, and must not be woken. Cells, not units */
+const HERD = { d: { n: ['Fiara trezită', 'The woken beast'] }, mods: [], hp: 1, stun: 0, dead: 0 };
+function genMute() {
+  const Z = mkZone(44, 60, 'codru'), W = Z.w, at = (x, y) => y * W + x, p = c => (c + .5) * C, G = Z.g, wob = (x, y) => land(x / 4 + Z.seed % 89, y / 4) - .5;
+  Object.assign(Z, { tier: 3, m: -4, small: -4, mute: 1, dirt: 1, map: MUTE, pal: MUTE.pal, amb: MUTE.amb, name: MUTE.n, folk: [], far: '', deco: [], decal: [], soil: [], herd: [] });
+  const open = (x, y) => { if (x >= 0 && y > 2 && x < W - 2 && y < Z.h - 2) G[at(x, y)] = 0; }, blob = (X, Y, a, b) => { for (let y = 3; y < Z.h - 2; y++) for (let x = 3; x < W - 3; x++) if (((x - X) / a) ** 2 + ((y - Y) / b) ** 2 < 1 + wob(x, y) * .3) open(x, y); };
+  const way = (P, r) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], n = Math.ceil(Math.hypot(c - a, d - b) * 3); for (let k = 0; k <= n; k++) { const X = a + (c - a) * k / n, Y = b + (d - b) * k / n; for (let y = Math.ceil(Y - r); y <= Y + r; y++) for (let x = Math.ceil(X - r); x <= X + r; x++) if ((x - X) ** 2 + (y - Y) ** 2 <= r * r) open(x, y); const i1 = at(Math.round(X), Math.round(Y)); if (G[i1] === 0) Z.path[i1] = 1; } } };
+  blob(24, 45, 14, 8); blob(18, 28, 13, 7.4); blob(25, 11.6, 13, 7); way([[22, 56], [22.4, 47], [22.6, 40], [18.4, 34], [17, 28], [21, 21], [25.4, 14], [24, 4]], 2.2); way([[17, 28], [8, 27.4], [1, 27.4]], 1.7);
+  const put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = L => { for (const [k, x, y] of L) Z.decal.push([k, p(x), p(y), ri(1, 9999)]); }, foes = (x, y, list, o = {}) => Z.packs.push({ list, at: [x, y], x: p(x), y: p(y), r: 1, ...o }), doze = (k, x, y, f = 0) => Z.herd.push({ k, x: p(x), y: p(y), f, st: 's', ph: R() * 9, al: 1 });
+  Z.spawn = [p(22), p(51.6)]; Z.lvl = () => 7; nodeAt(Z, 'troita', p(26), p(51), { on: 1 }); nodeAt(Z, 'iesire', p(18.6), p(52.6));
+  // the first clearing: a hind and her stag, seen before anything else; one who throws acorns stands alone, with room to learn it
+  doze('ciuta', 17.6, 47.4); doze('cerb', 14.6, 45.4); doze('ciuta', 31.6, 47.6, 4); foes(23.2, 41.6, ['ghindar'], { r: .3 }); foes(31.6, 42.4, ['ciot', 'ciot'], { r: .9 });
+  // the second: they stand between the sleepers. To the left the path to the spring, which is grown shut
+  doze('cerb', 24.4, 30.4, 4); doze('ciuta', 13, 24.4); doze('ciuta', 11.4, 31.4, 4); foes(15.4, 32.2, ['ciot', 'ciot', 'ghindar'], { r: 1.2 }); foes(23.6, 25.6, ['moroi', 'moroi'], { r: .9 }); foes(17.4, 23.8, ['ghindar', 'ciot', 'ciot'], { elite: 1 });
+  if (!S.seen.izvor) for (const [x, y, fl] of [[4.6, 26.2], [4.9, 27.6, 1], [4.5, 29]]) put('radacina', x, y, { fl, shut: 1 }); nodeAt(Z, 'izvor', p(5), p(27.6), { bare: 1, r: 84 }); dec([['radacini', 7.6, 27.4]]); Z.lights.push([p(3), p(27.4), 150, 0x4a7a90, 1]);
+  // the third: the last of the herd, wood maidens who dance round the way out, and Ilie, the last man before the forest
+  doze('cerb', 18.4, 10.4); doze('ciuta', 21, 8.2, 4); foes(16.6, 14.4, ['ghindar', 'ghindar'], { r: 1.2 }); foes(27, 8.4, ['iele', 'iele'], { r: .9 }); nodeAt(Z, 'cufar', p(29.2), p(29.4)); dec([['hora', 27, 8.4]]);
+  Z.hut = [p(34), p(13)]; Z.folk.push({ k: 'ilie', f: 'P', x: p(34), y: p(13) }); put('gramada', 36.2, 11); put('busteni', 31.6, 14.6); put('ciotp', 32, 11.2); Z.lights.push([p(34), p(12.4), 180, 0xffb060, 1]); Z.soil.push([p(34), p(13), 110, 46, '#2c2620']);
+  nodeAt(Z, 'sus2', p(24), p(4.6), { bare: 1, r: 80 }); Z.lights.push([p(24), p(3), 180, 0x7fe8ff, 1]); dec([['urme', 23, 38], ['urme', 19, 20.4]]);
+  // what can be gathered lies near the sleepers, so that one goes there quietly
+  for (const [x, y] of [[12.6, 48.2], [34.4, 46], [9.4, 24.6]]) nodeAt(Z, 'matraguna', p(x), p(y)); for (const [x, y] of [[33.8, 39.8], [28.4, 25.4], [14.4, 8.4]]) nodeAt(Z, 'fier', p(x), p(y));
+  const near = (x, y, d) => Z.nodes.some(k => Math.hypot(k.x - x, k.y - y) < d) || Z.folk.some(k => Math.hypot(k.x - x, k.y - y) < 80) || Z.herd.some(k => Math.hypot(k.x - x, k.y - y) < 76);
+  for (const [f, x, y] of [['oak1', 28.6, 50], ['mort2', 35, 43], ['oak2', 10.6, 41.8], ['mort', 27, 33], ['oak0', 8.8, 29.8], ['mort2', 28.6, 22.8], ['oak1', 15.6, 6.4], ['mort', 34.4, 7.6]]) if (!near(p(x), p(y), 90) && !cell(Z, p(x), p(y))) put(f, x, y, { fl: R() < .5, inn: 1 });
+  for (let y = 4; y < 57; y++) for (let x = 3; x < 41; x++) { const i = at(x, y), X = p(x), Y = p(y), q = R(), lush = land(x / 3.4 + Z.seed % 97, y / 3.4); if (G[i] || Z.path[i] || near(X, Y, 66)) continue; if (q < .03) { prop(Z, 'ciuperci', X, Y); Z.lights.push([X, Y - 12, 74, 0x4affe0]); } else if (q < .04) prop(Z, 'piatra', X, Y, { fl: R() < .5 }); else if (q < (lush > .56 ? .5 : .14)) prop(Z, R() < .45 ? pick(FERN) : pick(GRASS), X + rf(-17, 17), Y + rf(-17, 17), { fl: R() < .5 }); }
+  forestEdge(Z, 1); tidy(Z); Z.eyes = []; if (!S.seen.izvor) for (let y = 24; y < 32; y++) for (let x = 0; x < 4; x++) if (!G[at(x, y)]) G[at(x, y)] = 3; // the roots shut the path to the spring
+  return Z; // nothing watches here: everything sleeps
+}
+let mute = null;
+function goMute(fresh, from) { UI.fade(() => { if (fresh || !mute) mute = genMute(); enter(mute, from && [8.4 * C, 28.4 * C]); UI.obj(); }); }
+/** a blow lands near the sleepers, or somebody dashes past them: whoever is close enough wakes */
+function stir(x, y, r = 104) { for (const a of Z.herd || []) if (a.st === 's' && Math.hypot(a.x - x, (a.y - y) / KY) < r) { a.st = 'w'; a.t = 0; a.a = Math.atan2(H.y - a.y, H.x - a.x); a.f = H.x < a.x ? 4 : 0; a.hit = new Set(); AU.p('cerb', a); hazard({ kind: 'l', x: a.x, y: a.y, a: a.a, len: 380, w: 34, T: .95, foe: HERD, soft: 1, col: 0xe8dcc0 }); if (!S.seen.fiara) { S.seen.fiara = 1; UI.toast(T('Lupta l-a trezit', 'The fight has woken it'), T('Fugi din calea lui. Calcă pe oricine', 'Get out of its way. It tramples anyone')); } } }
+function updMute(dt) {
+  if (!H.dead && H.roll > 0) stir(H.x, H.y, 42); if (!Z.told && !H.dead && Z.herd.some(a => a.st === 's' && dist(a, H) < 190)) { Z.told = 1; UI.toast(T('Dorm în picioare', 'They sleep on their feet'), T('Treci încet. Nu te lupta lângă ele', 'Go past slowly. Do not fight beside them')); }
+  for (const a of Z.herd) {
+    if (a.st === 'x') continue; const D0 = BEAST[a.k]; if (!a.s) { if (dist(a, H) > 640) continue; a.sh = spr('umbraf', a.x, a.y, FLOOR + 5); sz(a.sh, D0.sh); a.s = spr(a.k + '_s0', a.x, a.y); } let fr = 's' + (Math.sin(GM.t * 1.1 + a.ph) > 0 ? 1 : 0);
+    if (a.st === 's') { a.br = (a.br ?? rf(0, 3)) - dt; if (a.br <= 0) { a.br = rf(2.6, 4); puff(a.x + (a.f ? -30 : 30), a.y - 30, 1, 8, 0xcfe0dc, 5); } if (dist(a, H) > 700) { drop(a.s); drop(a.sh); a.s = a.sh = null; continue; } }
+    else if (a.st === 'w') { a.t += dt; fr = 'i' + (Math.floor(a.t * 12) & 1); if (a.t > .95) { a.st = 'r'; a.t = 0; AU.p('lu_fuga', a); puff(a.x, a.y, 6, 90, 0x8a9a94); } }
+    else { const v = 430 * dt, x = a.x + Math.cos(a.a) * v, y = a.y + Math.sin(a.a) * v; a.t += dt; fr = 'r' + Math.floor(a.t * 430 / D0.pace * 12) % 12; if (a.al === 1 && (cell(Z, x, y) || boxAt(Z, x, y) || roundAt(Z, x, y))) a.al = .99; a.x = x; a.y = y; if (a.t > .86) a.al = Math.min(a.al, .9); /* it hurts nobody beyond the line that it showed */ if (a.al < 1) a.al -= dt * 3.4;
+      if (a.al > .9) { if (!a.hit.has(H) && dist(a, H) < 28) { a.hit.add(H); if (hurtHero(62, HERD)) H.stun = Math.max(H.stun, .3); } for (const e of E) if (!e.dead && e.s && !e.hidden && !a.hit.has(e) && dist(a, e) < 24 + e.r) { a.hit.add(e); hitFoe(e, 2.2, { quiet: 1, herd: 1, stun: .8, kb: 200 }); } } if (R() < dt * 22) puff(a.x, a.y, 1, 40, 0x8a9a94, 6); if (a.al <= 0 || a.t > 3) { a.st = 'x'; drop(a.s); drop(a.sh); a.s = a.sh = null; continue; } }
+    setD(a.s, a.k + '_' + fr, a.f).setPosition(a.x + (a.st === 'w' ? rf(-1, 1) : 0), a.y).setDepth(a.y).setAlpha(Math.max(0, a.al)); a.sh.setPosition(a.x, a.y).setAlpha(Math.max(0, a.al) * .8);
+  }
+}
+/** the road of stone, after the sketch of the chapter: older than the village, seen again now that the roots let go. Nobody waits here and nothing is fought for; it is the first morning of the game. Cells, not units */
+const ROAD = { n: ['Drumul de Piatră', 'Stone Road'], st: '', soul: '', mus: 'sat3', amb: 0xf4dcb4, mats: ['fier'], nodes: [['fier', 3]], mods: [], lv: [9, 9], calm: 1,
+  pal: { base: '#171810', floor: ['#6c6a42', '#7c784c', '#585a38'], cliff: '#3c3a28', path: ['#a69a80', '#b8ac90', '#8c8068'], tuft: '#b8b064' } };
+/** has the gate been looked at? A story that has gone on into the deeper nights need not come back for it */
+const roadGot = () => !!S.seen.drum || (S.top || 0) > 3;
+function genRoad() {
+  const Z = mkZone(42, 50, 'codru'), W = Z.w, G = Z.g, at = (x, y) => y * W + x, p = c => (c + .5) * C, wob = (x, y) => land(x / 4 + Z.seed % 89, y / 4) - .5, open = (x, y) => { if (x > 1 && y > 2 && x < W - 2 && y < Z.h - 2) G[at(x, y)] = 0; };
+  Object.assign(Z, { tier: 3, m: -5, small: -5, dawn: 1, map: ROAD, pal: ROAD.pal, amb: ROAD.amb, name: ROAD.n, folk: [], far: '', deco: [], decal: [], soil: [] });
+  for (let y = 3; y < 48; y++) for (let x = 2; x < 40; x++) if (((x - 20.5) / 15) ** 2 + ((y - 28) / 13.4) ** 2 < 1 + wob(x, y) * .3 || Math.abs(x - 20.5) < (y > 38 ? 4.4 : y < 18 ? 7.4 : 0) + wob(x, y) * 2) open(x, y);
+  // the road: straight up from the forest, and at the crossing an arm to either side, which the wood has swallowed
+  const pave = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!G[at(x, y)]) Z.path[at(x, y)] = 1; }; pave(19, 8, 22, 47); pave(7, 27, 34, 28);
+  const put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = L => { for (const [k, x, y] of L) Z.decal.push([k, p(x), p(y), ri(1, 9999)]); };
+  Z.spawn = [p(20.5), p(43)]; Z.lvl = () => 9; nodeAt(Z, 'iesire', p(16.8), p(43.6)); put('poartap', 20.5, 9.4); nodeAt(Z, 'poartav', p(20.5), p(10.4), { bare: 1, r: 90 }); Z.lights.push([p(20.5), p(6), 420, 0xffe2ae, 1], [p(20.5), p(12), 260, 0xffe2ae, 1]); for (let y = 3; y < 9; y++) for (let x = 13; x < 29; x++) if (!G[at(x, y)]) G[at(x, y)] = 3; // beyond the gate there is only morning mist
+  // the stones that marked the crossing: someone has struck off what was written on them
+  for (const [f, x, y, fl] of [['hotar', 16.8, 25.4], ['hotar2', 24.4, 25.6, 1], ['hotar2', 16.6, 30.8], ['hotar', 24.6, 30.6, 1]]) put(f, x, y, { fl }); nodeAt(Z, 'hotar', p(16.8), p(26), { bare: 1, r: 70 });
+  for (const [x, y] of [[9.6, 24.4], [31.4, 32.6], [27.4, 15.4]]) nodeAt(Z, 'fier', p(x), p(y)); nodeAt(Z, 'cufar', p(30.4), p(23.8)); dec([['radacini', 8.4, 27.4], ['radacini', 33, 27.6], ['radacini', 20.5, 45.6]]); for (const [x, y, fl] of [[6.8, 26.6], [6.6, 28.4, 1], [34.4, 26.8], [34.8, 28.6, 1]]) put('radacina', x, y, { fl }); // here they are only dead wood
+  const near = (x, y, d) => Z.nodes.some(k => Math.hypot(k.x - x, k.y - y) < d) || Math.abs(x - p(20.5)) < 190 && y < 12 * C;
+  for (const [f, x, y] of [['oak1', 11, 33.6], ['oak0', 29.6, 36.4], ['oak1', 30.6, 19.6]]) if (!cell(Z, p(x), p(y)) && !near(p(x), p(y), 80)) put(f, x, y, { inn: 1, fl: R() < .5 });
+  for (let y = 5; y < 47; y++) for (let x = 3; x < 39; x++) { const i = at(x, y), X = p(x), Y = p(y), q = R(), lush = land(x / 3.4 + Z.seed % 97, y / 3.4); if (G[i] || Z.path[i] || near(X, Y, 64)) continue; if (q < .02) prop(Z, 'piatra', X, Y, { fl: R() < .5 }); else if (q < (lush > .5 ? .5 : .16)) prop(Z, R() < .4 ? pick(FERN) : pick(GRASS), X + rf(-17, 17), Y + rf(-17, 17), { fl: R() < .5 }); }
+  forestEdge(Z, 1); tidy(Z); Z.eyes = []; return Z; // nothing watches here
+}
+let stoneRoad = null;
+function goRoad(fresh) { UI.fade(() => { if (fresh || !stoneRoad) stoneRoad = genRoad(); enter(stoneRoad); UI.obj(); }); }
+/** the blind spring, after the sketch of the chapter: narrow ground between pools of black water. Cells, not units */
+const SPRING = { n: ['Izvorul Orb', 'Blind Spring'], st: '', soul: '', mus: 'adormit', amb: 0x7a8c9a, mats: ['fier', 'esenta', 'matraguna'], nodes: [['fier', 2], ['matraguna', 1]], mods: ['vanjos', 'ger'], lv: [7, 8],
+  pal: { base: '#05090a', floor: ['#222e2c', '#2d3a36', '#182120'], cliff: '#1a2524', path: ['#3a4642', '#46524c', '#2e3834'], tuft: '#6f8f80' } };
+function genSpring() {
+  const Z = mkZone(48, 46, 'codru'), W = Z.w, G = Z.g, at = (x, y) => y * W + x, p = c => (c + .5) * C, wob = (x, y) => land(x / 4 + Z.seed % 89, y / 4) - .5;
+  Object.assign(Z, { tier: 3, m: -6, small: -6, dirt: 1, black: S.seen.apa ? 0 : 1, map: SPRING, pal: SPRING.pal, amb: SPRING.amb, name: SPRING.n, folk: [], far: '', deco: [], decal: [], soil: [], ford: new Uint8Array(W * Z.h), dry: new Uint8Array(W * Z.h) });
+  for (let y = 3; y < 43; y++) for (let x = 2; x < 46; x++) if (((x - 22) / 18.4) ** 2 + ((y - 24) / 16.6) ** 2 < 1 + wob(x, y) * .24 || x > 34 && x < 45 && Math.abs(y - 25) < 2.2) G[at(x, y)] = 0;
+  const pool = (X, Y, a, b) => { for (let y = 3; y < 43; y++) for (let x = 3; x < 45; x++) if (!G[at(x, y)] && ((x - X) / a) ** 2 + ((y - Y) / b) ** 2 < 1 + wob(x + 40, y) * .3) Z.ford[at(x, y)] = 1; };
+  pool(13.6, 31, 6.4, 3.6); pool(30.6, 32.4, 6.6, 3.8); pool(21.6, 23, 5.4, 2.7); pool(10, 20.4, 3.9, 3.4); pool(33.4, 20, 4.4, 2.9); for (let y = 5; y < 13; y++) for (let x = 17; x < 27; x++) if (((x - 21.6) / 4.4) ** 2 + ((y - 9.6) / 2.2) ** 2 < 1) { G[at(x, y)] = 0; Z.ford[at(x, y)] = 1; }
+  const put = (f, x, y, o) => prop(Z, f, p(x), p(y), o), dec = L => { for (const [k, x, y] of L) Z.decal.push([k, p(x), p(y), ri(1, 9999)]); }, foes = (x, y, list, o = {}) => Z.packs.push({ list, at: [x, y], x: p(x), y: p(y), r: .7, ...o });
+  Z.spawn = [p(39.6), p(25)]; Z.lvl = y => y < 20 * C ? 8 : 7; nodeAt(Z, 'troita', p(37.4), p(23.2), { on: 1 }); nodeAt(Z, 'lapoiana', p(43.4), p(25), { bare: 1, r: 72 }); Z.lights.push([p(44), p(25), 170, 0x8fb8a8, 1]);
+  // one alone where the ground first narrows; then between two pools; the last ones on the way up to the spring
+  foes(30.6, 26.6, ['moroi'], { r: .3 }); foes(21.6, 28, ['ciot', 'ghindar']); foes(14.4, 25, ['iele', 'iele']); foes(27.6, 17.6, ['moroi', 'ciot']); foes(20.6, 14.4, ['iele'], { r: .2, elite: 1, keeper: 1 });
+  nodeAt(Z, 'apa', p(21.6), p(12.4), { bare: 1, r: 86 }); if (!S.seen.apa) for (const [x, y, fl] of [[18, 9.4], [19.4, 10.6, 1], [21, 11.2], [22.6, 11.1, 1], [24.2, 10.4], [25.4, 9.2, 1]]) put('radacina', x, y, { fl, shut: 1 }); dec([...(S.seen.apa ? [] : [['radacini', 21.6, 10.4]]), ['hora', 20.6, 14.4]]); Z.lights.push([p(21.6), p(9), 200, 0x7fc8e8, 1]); for (const [x, y] of [[17, 7.6], [26.2, 7.4], [15.8, 10]]) put('piatra', x, y, { fl: R() < .5 });
+  for (const [x, y] of [[6.6, 26], [36.4, 29]]) nodeAt(Z, 'fier', p(x), p(y)); nodeAt(Z, 'cufar', p(13.4), p(16.4)); nodeAt(Z, 'matraguna', p(22), p(36.6));
+  const near = (x, y, d) => Z.nodes.some(k => Math.hypot(k.x - x, k.y - y) < d);
+  for (const [f, x, y] of [['mort2', 6.8, 23.4], ['mort', 22.4, 38], ['oak2', 38, 16.6]]) if (!cell(Z, p(x), p(y)) && !near(p(x), p(y), 80)) put(f, x, y, { inn: 1, fl: R() < .5 });
+  for (let y = 4; y < 43; y++) for (let x = 3; x < 44; x++) { const i = at(x, y), X = p(x), Y = p(y), q = R(), lush = land(x / 3.4 + Z.seed % 97, y / 3.4), bank = [1, -1, W, -W].some(d => Z.ford[i + d]); if (G[i] || Z.ford[i] || near(X, Y, 64)) continue; if (q < .03 && !bank) { prop(Z, 'ciuperci', X, Y); Z.lights.push([X, Y - 12, 74, 0x4affe0]); } else if (q < (bank ? .3 : lush > .56 ? .45 : .14)) prop(Z, R() < .3 ? pick(FERN) : pick(GRASS), X + rf(-15, 15), Y + rf(-15, 15), { fl: R() < .5 }); }
+  forestEdge(Z, 1); tidy(Z); placeEyes(Z); return Z;
+}
+let spring = null;
+function goSpring(fresh) { UI.fade(() => { if (fresh || !spring) spring = genSpring(); enter(spring); UI.obj(); }); }
+/** the black water hurts whoever stands in it, but not one who leaps across; and a blow throws him the way it came, so it matters what lies behind */
+function updSpring(dt) {
+  if (!S.seen.pazit && !E.some(e => e.keeper && !e.dead)) { S.seen.pazit = 1; save(); UI.obj(); }
+  if (!Z.black || H.dead || !wade(H) || H.roll > 0) { Z.burnT = Math.min(Z.burnT ?? .25, .25); return; } if ((Z.burnT = (Z.burnT ?? .25) - dt) > 0) return; Z.burnT = .5; hurtHero(ST.mhp * .05, null, { dot: 1 }); AU.p('hurt'); splash(H, 4); burst(H.x, H.y - 10, 5, 0x6a5a8a, 60);
+  if (!S.seen.neagra) { S.seen.neagra = 1; UI.toast(T('Apa neagră arde', 'The black water burns'), T('Ieși pe mal. Loviturile te împing spre ea', 'Get out onto the bank. Blows push you toward it')); }
+}
+const shove = src => { const x = H.x - src.x, y = H.y - src.y, d = Math.hypot(x, y) || 1; H.kx = x / d * 300; H.ky = y / d * 230; };
+/** the roots at the spring are cut: every pool on this map runs clear at once */
+function freeSpring(n) { n.gone = 1; S.seen.apa = 1; Z.black = 0; Z.decal = Z.decal.filter(d => d[0] !== 'radacini'); clearPath(Z); GM.pt = 0; for (const k in sc.chunks) freeChunk(k); S.pot = potMax(); save(); UI.skills(); UI.obj(); shake(6); AU.p('chop'); AU.p('level'); for (let i = 0; i < 18; i++) chip(n.x + rf(-120, 120), n.y - rf(20, 90), rf(-120, 120), rf(-160, -50), n.y + rf(0, 20), pick([0x5a4a40, 0x382c28, 0x7a6450]), rf(.9, 1.5)); burst(n.x, n.y - 60, 30, 0x8fe3ff, 190, 'star4'); ringFx(n.x, n.y - 60, 150, 0x8fe3ff, 1); UI.toast(T('Apa curge iar', 'The water runs again'), potMax() ? T('Ai umplut încă un burduf de apă vie, pentru totdeauna', 'You have filled one more skin of living water, for good') : T('Când vei ști ierburile, vei avea un burduf de apă vie în plus', 'Once you know the herbs, you will have one more skin of living water')); }
 /** is the man still held there by the wolves? */
 const beset = () => E.some(e => !e.dead && e.pack && e.pack.neagu);
 /** the small maps between the nights, by their number on the road: when they open, when they are behind him, and what is said of them */
@@ -319,7 +453,10 @@ const SMALL = {
   0: { m: CELLAR, open: () => past('m2'), done: hamGot, zone: () => cellar, go: goCellar, txt: () => hamGot() ? T('Morarul s-a ridicat iar.', 'The Miller has risen again.') : T('Morarul păzește ciocanul lui Toma.', 'The Miller guards Toma’s hammer.') },
   '-1': { m: FORD, open: () => past('m2') && hamGot(), done: vadGot, zone: () => ford, go: goFord, txt: () => vadGot() ? T('Lupii s-au întors la apă.', 'The wolves have come back to the water.') : T('Pe mal sunt urme de oameni care au fugit și urme de lupi.', 'On the bank are the tracks of people who fled, and of wolves.') },
   '-2': { m: FOLD, open: () => !!S.seen.stana, done: () => !!S.seen.lup, zone: () => fold, go: goFold, txt: () => S.seen.lup ? T('Altă haită s-a adunat la stână.', 'Another pack has gathered at the fold.') : T('Haita a lovit aici cu o noapte înaintea satului.', 'The pack struck here a night before the village.') },
-  '-3': { m: MINE, open: () => !!S.seen.mina, done: () => !!(S.know.min && S.ham[1]), zone: () => mine, go: goMine, txt: () => S.seen.surpat ? T('Se intră pe sus, de pe a treia terasă a Crestei.', 'The way in is above, from the third terrace of the ridge.') : T('Se intră de pe a doua terasă a Crestei. Tavanul e slab.', 'The way in is from the second terrace of the ridge. The roof is weak.') }
+  '-3': { m: MINE, open: () => !!S.seen.mina, done: () => !!(S.know.min && S.ham[1]), zone: () => mine, go: goMine, txt: () => S.seen.surpat ? T('Se intră pe sus, de pe a treia terasă a Crestei.', 'The way in is above, from the third terrace of the ridge.') : T('Se intră de pe a doua terasă a Crestei. Tavanul e slab.', 'The way in is from the second terrace of the ridge. The roof is weak.') },
+  '-4': { m: MUTE, open: () => past('m3'), done: poiGot, zone: () => mute, go: goMute, txt: () => T('Animalele dorm în picioare. Nu te lupta lângă ele.', 'The animals sleep on their feet. Do not fight beside them.') },
+  '-5': { m: ROAD, open: () => past('craft'), done: roadGot, zone: () => stoneRoad, go: goRoad, txt: () => T('Aici nu te așteaptă nimeni. Se face dimineață.', 'Nobody waits for you here. It is getting light.') },
+  '-6': { m: SPRING, open: () => !!S.seen.izvor, done: () => !!S.seen.apa, zone: () => spring, go: goSpring, txt: () => S.seen.apa ? T('Apa curge limpede.', 'The water runs clear.') : T('Muma a astupat izvorul, iar apa s-a înnegrit.', 'The Hag has choked the spring, and its water has turned black.') }
 };
 
 /* ------------------------------------------------ those met on the way, and those brought home */
@@ -345,12 +482,12 @@ function talkTo(k) {
 const TOOLS = { wood: ['Toporul lui Ilie', "Ilie's axe"], min: ['Târnăcopul băieșului', "The miner's pick"], herb: ['Secera Dochiei', "Dochia's sickle"] }, craftOf = k => CRAFT[k] === 'arg' ? 'min' : CRAFT[k];
 /** what learning a craft says on the screen */
 const LEARN = { wood: [['Ai învățat pădurăritul', 'You have learned woodcutting'], ['Acum poți tăia lemn', 'You can now cut wood']], min: [['Ai învățat minatul', 'You have learned mining'], ['Acum poți sparge fier', 'You can now mine iron']], arg: [['Ai învățat să scoți argint', 'You have learned to mine silver'], ['Argintul e în Codrul Adormit', 'Silver lies in the Sleeping Forest']], herb: [['Ai învățat ierburile', 'You have learned herbs'], ['Acum poți culege mătrăgună și bea apă vie', 'You can now pick mandrake and drink living water']] };
-const UNTAUGHT = { wood: [['Nu știi să tai lemne', 'You have not learned woodcutting'], ['Ilie Pădurarul te poate învăța. Stă la intrarea în Codrul Adormit', 'Ilie the woodcutter can teach you. He is at the edge of the Sleeping Forest']], min: [['Nu știi să sapi', 'You have not learned mining'], ['Caută-l pe băieș în Mina Surpată, de pe Creasta Lupilor', 'Look for the miner in the Fallen Mine, on Wolf Ridge']], arg: [['Nu știi să scoți argint', 'You cannot mine silver yet'], ['Băieșul știe, dar sufletul lui e la lup', 'The miner knows how, but the old wolf has his soul']], herb: [['Nu cunoști ierburile', 'You do not know herbs'], ['Baba Dochia le știe. Stă la intrarea pe câmpul morii', 'Old Dochia knows them. She lives where the road enters the fields of the mill']] };
+const UNTAUGHT = { wood: [['Nu știi să tai lemne', 'You have not learned woodcutting'], ['Ilie Pădurarul te poate învăța. Stă în Poiana Mută, înainte de codru', 'Ilie the woodcutter can teach you. He is in the Silent Glade, before the forest']], min: [['Nu știi să sapi', 'You have not learned mining'], ['Caută-l pe băieș în Mina Surpată, de pe Creasta Lupilor', 'Look for the miner in the Fallen Mine, on Wolf Ridge']], arg: [['Nu știi să scoți argint', 'You cannot mine silver yet'], ['Băieșul știe, dar sufletul lui e la lup', 'The miner knows how, but the old wolf has his soul']], herb: [['Nu cunoști ierburile', 'You do not know herbs'], ['Baba Dochia le știe. Stă la intrarea pe câmpul morii', 'Old Dochia knows them. She lives where the road enters the fields of the mill']] };
 
 /* ------------------------------------------------ souls: each brought home moves the story on */
 const SOULS = { soul: { go: 'm2', god: 'god3', who: SMITH, talk: 'smith1' }, soul2: { go: 'm3', god: 'god4', who: BAIES, talk: 'mine2', know: 'arg' }, soul3: { go: 'craft', god: 'god5', who: MOS, talk: 'elder1' } };
 function returnSoul() {
-  const q = SOULS[S.stage]; if (!q) return; const forge = S.stage === 'soul'; UI.flash(); AU.p('level'); S.stage = q.go; /* the ridge waits until the ford is crossed */ S.maxTier = Math.max(S.maxTier, { m2: vadGot() ? 2 : 1, m3: 3, craft: 4 }[q.go]); if (q.know) { S.know[q.know] = 1; S.know.min = 1; } /* known from now on, even if the game is closed before he has spoken */ S.tier = q.go === 'm2' ? Math.min(2, S.maxTier) : q.go === 'm3' ? 3 : S.maxTier; forest = null; save(); const [x, y] = forge ? [Z.forge[0] - 20, Z.forge[1] + 40] : [Z.hearth[0], Z.hearth[1] + 74]; enter(genVillage('hub'), [x, y]);
+  const q = SOULS[S.stage]; if (!q) return; const forge = S.stage === 'soul'; UI.flash(); AU.p('level'); S.stage = q.go; /* the ridge waits until the ford is crossed */ S.maxTier = Math.max(S.maxTier, { m2: vadGot() ? 2 : 1, m3: poiGot() ? 3 : 2, craft: 4 }[q.go]); if (q.know) { S.know[q.know] = 1; S.know.min = 1; } /* known from now on, even if the game is closed before he has spoken */ S.tier = q.go === 'm2' ? Math.min(2, S.maxTier) : q.go === 'm3' ? Math.min(3, S.maxTier) : S.maxTier; forest = null; save(); const [x, y] = forge ? [Z.forge[0] - 20, Z.forge[1] + 40] : [Z.hearth[0], Z.hearth[1] + 74]; enter(genVillage('hub'), [x, y]);
   const n = N.find(n => FOLKS[n.k] && FOLKS[n.k].who === q.who) || { x, y }; burst(n.x, n.y - 30, 34, 0x8ff0ff, 200, 'star4', 1); UI.obj(); later(600, () => UI.say(q.who, () => TALK[q.talk].map(TT), () => { if (q.know) learn(q.know); UI.obj(); }));
 }
 /** how many of the three have come home */
