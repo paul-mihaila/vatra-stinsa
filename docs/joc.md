@@ -36,7 +36,7 @@ Portrait action RPG for phones: Android first, maybe iOS later; for now a browse
 ## Danger
 
 - Danger: with the gear one has by then, a normal foe takes about 10 to 17% of the hero's life a blow, a leader 15 to 35%, a big telegraphed boss attack 20 to 45%; in grey gear on the third map more, up to about half. It must be felt more from map to map, not less: gear and armour grow, so blows grow faster (`spawn`, `hurtHero`). A careful player passes the first two bosses at once and needs a few tries for Muma. Measure again whenever gear or its properties change. In `FO`, `dmg` is the prologue blow and `hit` the one in the maps; `teste/cazuri/danger.js` guards the limits.
-- Living water is not there from the start: Dochia gives two skins with her sickle, for three shroud cloths from the risen (`S.know.herb` means both). Five at most, 40% of a life each, filled only at crosses and at home, never by kills. Until then no button and no word about it.
+- Living water is not there from the start: Dochia gives one skin with her sickle, for three shroud cloths from the risen (`S.know.herb` means both). Three more are bought at the hearth and one is won at Izvorul Orb, five at most, 40% of a life each, filled only at crosses and at home, never by kills. Until then no button and no word about it.
 
 ## Gear and forge
 
