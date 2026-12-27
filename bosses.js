@@ -138,11 +138,11 @@ Object.assign(CREA, BOSSES);
    and stands still a moment after every one. Below half life the list grows; on later nights it is the long one from the start. */
 const MOVES = {
   moara: [['bolt', 'slam'], ['fan', 'slam', 'bolt', 'slam']],
-  lupb: [['charge', 'leap', 'charge'], ['charge', 'leap', 'charge', 'howl']],
+  lupb: [['charge', 'leap', 'charge'], ['strain', 'charge', 'leap', 'charge', 'howl']],
   muma: [['seeds', 'roots', 'ring'], ['seeds', 'roots', 'burrow', 'ring']]
 }, CRY = { moara: 'ghost', lupb: 'wolf', muma: 'scream' };
 let sealed = 0;
-function resetBoss(b) { Z.nav = null; unseal(); b.hp = b.mhp; b.st = 'sleep'; b.burn = b.bt = b.slow = b.stun = b.fl = b.na = b.kx = b.ky = b.dz = b.z = 0; b.nt = b.fly = b.run = null; b.x = b.hx = Z.boss[0]; b.y = b.hy = Z.boss[1] - 110; b.hidden = 0; b.q = []; b.w = 0; b.i = 0; b.rings = []; b.phase = 1; b.fr = null; b.sk = b.skT = 0; }
+function resetBoss(b) { Z.nav = null; unseal(); b.hp = b.mhp; b.st = 'sleep'; b.burn = b.bt = b.slow = b.stun = b.fl = b.na = b.kx = b.ky = b.dz = b.z = b.tight = 0; b.nt = b.fly = b.run = null; b.x = b.hx = Z.boss[0]; b.y = b.hy = Z.boss[1] - 110; b.hidden = 0; b.q = []; b.w = 0; b.i = 0; b.rings = []; b.phase = 1; b.fr = null; b.sk = b.skT = 0; }
 function seal() { if (sealed) return; sealed = 1; const W = Z.w; Z.sealc = []; for (const y of [24, 25]) for (let x = 2; x < W - 2; x++) { const i = y * W + x; if (Z.g[i] === 0) { Z.g[i] = 3; Z.sealc.push(i); Z.nav = null; for (const o of [.2, .7]) prop(Z, 'radacina', (x + o) * C, (y + .7) * C, { tmp: 1 }); } } GM.pt = 0; shake(9); AU.p('root'); }
 function unseal() { if (!sealed) return; sealed = 0; const z = forest; if (!z) return; for (const i of z.sealc || []) z.g[i] = 0; z.nav = null; z.props = z.props.filter(p => { if (p.tmp) { drop(p.s); p.s = null; } return !p.tmp; }); }
 /** the frame that belongs to a pose: _a0 winds up, _a1 holds, _a2 strikes and comes back to rest */
@@ -157,7 +157,7 @@ function updBoss(b, dt, d) {
   for (const r of b.rings) { r.r += r.v * dt; flat(r.s, r.r / 240).setAlpha(Math.min(1, (430 - r.r) / 90)); const q = dist(H, r); if (!r.h && Math.abs(q - r.r) < 11) { if (hurtHero(b.dmg * 1.05, b)) r.h = 1; } } b.rings = b.rings.filter(r => { if (r.r > 430) { drop(r.s); return false; } return true; });
   if (b.run) return charging(b, dt, d); if (b.fly) return leaping(b, dt);
   for (const q of b.q) q.t -= dt; const go = b.q.filter(q => q.t <= 0); b.q = b.q.filter(q => q.t > 0); go.forEach(q => q.f()); if (b.fr) { b.frt -= dt; if (b.frt <= 0) b.fr = null; } if (b.run || b.fly) return b.fr;
-  if (b.q.length) return b.fr; b.w -= dt; if (b.w > 0) { if (!b.fr && !b.hidden && d > (b.k === 'lupb' ? 150 : 90)) steer(b, b.sp * (ph > 1 ? 1.25 : 1), dt); else if (!b.fr && !b.hidden) b.fd = H.x < b.x ? 4 : 0; return b.fr; }
+  if (b.q.length) return b.fr; b.w -= dt; if (b.w > 0) { if (b.tight > GM.t) return b.fr; /* the roots hold him */ if (!b.fr && !b.hidden && d > (b.k === 'lupb' ? 150 : 90)) steer(b, b.sp * (ph > 1 ? 1.25 : 1), dt); else if (!b.fr && !b.hidden) b.fd = H.x < b.x ? 4 : 0; return b.fr; }
   const L = MOVES[b.k][night > 1 ? 1 : ph - 1].slice(); if (b.k === 'muma' && night > 1) L.push('cage', ...(E.filter(e => e.minion && !e.dead).length < 3 ? ['summon'] : [])); const m = L[b.i++ % L.length]; b.fd = H.x < b.x ? 4 : 0;
   const q = (t, f) => t > 0 ? b.q.push({ t, f }) : f(), pose = (f, t) => { b.fr = f; b.frt = b.frT = t; }, a0 = Math.atan2(H.y - b.y, H.x - b.x); BLOWS[m](b, { q, pose, a0, fast, ph, night }); b.w = Math.max(.7, 1.5 - .25 * (night - 1)); return b.fr;
 }
@@ -170,6 +170,8 @@ const BLOWS = {
   charge(b, { q, pose, a0, fast }) { const T0 = .9 * fast; pose('_a0', T0); AU.p('lu_goana'); hazard({ kind: 'l', x: b.x, y: b.y, a: a0, len: 430, w: 58, T: T0, foe: b, soft: 1, col: 0xff8a40 }); q(T0, () => { b.run = { a: a0, t: 0, T: .62, hit: 0 }; AU.p('lu_fuga', b); }); },
   leap(b, { q, pose, fast }) { const T0 = 1.2 * fast; pose('_a0', T0 - .42); AU.p('lu_salt'); const [x, y] = freeSpot(H.x, H.y); hazard({ x, y, r: 86, T: T0, dmg: b.dmg * 1.35, foe: b, big: 1, snd: 'lu_cade', col: 0xff8a40, on: () => { shake(8); puff(x, y, 12, 170, 0xb0a090); } }); q(T0 - .42, () => { b.fly = { x0: b.x, y0: b.y, x1: x, y1: y, t: 0, T: .42 }; b.fd = x < b.x ? 4 : 0; }); },
   howl(b, { q, pose, night }) { pose('_a0', 1); AU.p('lu_urla'); ringFx(b.x, b.y, 70, 0xe0b070, .9); q(1, () => { pose('_a2', .5); ringWave(b, 0xe0b070); }); if (night > 1) q(1.7, () => ringWave(b, 0xe0b070)); },
+  /* he pulls at the roots that bind him, and they tighten: they break out of the ground under whoever is near, and when they have him fast he cannot move */
+  strain(b, { q, pose, fast, night }) { const n = 2 + night; pose('_a0', .4 + n * .34 * fast); AU.p('lu_urla'); b.tight = GM.t + 3 + n * .34; shake(4); if (!b.told) { b.told = 1; UI.toast(T('Rădăcinile se strâng', 'The roots tighten'), T('Când îl țin, nu se poate feri', 'While they hold him, he cannot dodge')); } for (let i = 0; i < n; i++) q(.3 + i * .34 * fast, () => { AU.p('mu_rad'); hazard({ x: H.x + IN.x * 24, y: H.y + IN.y * 24, r: 42, T: .85 * fast, dmg: b.dmg * .8, foe: b, root: 1, col: 0xc88a50 }); }); q(.5 + n * .34 * fast, () => { b.w = 2.4; b.dz = GM.t + 2.3; pose('_a2', .6); AU.p('root'); puff(b.x, b.y, 8, 90, 0x8a7460); }); },
   /* the forest: everything met before, and more of it */
   seeds(b, { q, pose, a0, ph, night }) { const n = ph > 1 ? 4 : 3; pose('_a0', 1); AU.p('mu_ghinde'); for (let i = 0; i < n; i++) throwLine(b, a0 + (i - (n - 1) / 2) * .5, 1, 170); q(1, () => { pose('_a1', .4); AU.p('mu_arunca'); for (let i = 0; i < n; i++) shoot(b.x, b.y - 26, a0 + (i - (n - 1) / 2) * .5, 170, { f: 'ghinda', dmg: b.dmg * .85, foe: b, life: 4, r: 11, spin: 1, sc: 1.7, split: 1, sn: night > 1 ? 5 : 4 }); }); },
   roots(b, { q, pose, a0, fast, ph }) { const n = ph > 1 ? 5 : 3, T0 = 1 * fast, wave = (a, k) => { for (let i = 0; i < k; i++) hazard({ kind: 'l', x: b.x, y: b.y, a: a + (i - (k - 1) / 2) * .46, len: 460, w: 38, T: T0, dmg: b.dmg * 1.1, foe: b, root: 1, col: 0xc88a50 }); }; pose('_a0', T0); AU.p('mu_rad'); wave(a0, n); q(T0, () => pose('_a2', .4)); if (ph > 1) q(T0 * .9, () => { AU.p('mu_rad'); wave(Math.atan2(H.y - b.y, H.x - b.x), 2); }); },
@@ -195,7 +197,16 @@ function leaping(b, dt) { const c = b.fly; c.t += dt; const u = Math.min(1, c.t 
 /** the ground heaves where she passes underneath */
 function ridge(x, y) { burst(x, y - 4, 4, 0x6a523e, 110); const m = rf(.6, .85), l = R() < .5 ? -1 : 1; fx('musuroi', x + rf(-8, 8), y, .8, (o, k) => { const u = k < .12 ? k / .12 : k > .6 ? (1 - k) / .4 : 1; o.s.setScale(m * l, m * .8 * Math.max(.05, u)).setAlpha(k > .75 ? (1 - k) * 4 : 1); }, y - 8); }
 /** she sinks into the earth or climbs out of it: what is below the ground line is not drawn, and earth is thrown up around her */
+/** the living roots that hold the old wolf: three of them, from his den to his body, slack while he obeys */
+function tether(b) {
+  if (!b.rope) { b.rope = []; for (let i = 0; i < 48; i++) b.rope.push(spr('px', 0, 0)); } const tight = b.tight > GM.t, M = 8;
+  for (let j = 0; j < 3; j++) { const x0 = Z.boss[0] + (j - 1) * 92, y0 = Z.boss[1] - 268 + (j === 1 ? -8 : 10), x3 = b.x + (j - 1) * 13, y3 = b.y - 26 - (b.z || 0) - (j === 1 ? 14 : 0), L = Math.hypot(x3 - x0, y3 - y0), sag = tight ? Math.sin(GM.t * 40 + j) * 2 : Math.min(60, 420 / (1 + L * .012)) * .3 + Math.sin(GM.t * 1.4 + j * 2) * 4, at = u => [x0 + (x3 - x0) * u + Math.sin(u * 9 + j * 2) * (tight ? 1.5 : 7) * Math.sin(u * Math.PI), y0 + (y3 - y0) * u + Math.sin(u * Math.PI) * sag];
+    for (let i = 0; i < M; i++) { const [x, y] = at(i / M), [u, v] = at((i + 1) / M), l = Math.hypot(u - x, v - y) + 3, a = Math.atan2(v - y, u - x), w = 9 - i * .5; for (const k of [0, 1]) { const s = b.rope[(j * M + i) * 2 + k]; sz(s.setPosition((x + u) / 2, (y + v) / 2 - k).setRotation(a).setDepth(Math.min(b.y - 1, Math.max(y, v) + 20) + k * .1).setTint(k ? tight ? 0x9a6a3c : i & 1 ? 0x5e4632 : 0x6a5038 : 0x120d0c).setAlpha(1).setVisible(!b.dead), l / 7, (k ? w - 4 : w) / 7); } } }
+}
+/** when he falls they let go and draw back into the rock */
+function slack(b) { if (!b.rope) return; for (let i = 0; i < 48; i += 6) { const { x, y } = b.rope[i]; fx('radacina', x, y + 10, .9 + i * .012, (o, k) => sz(o.s.setAlpha(k > .6 ? (1 - k) / .4 : 1), .5, .5 * (1 - k)), y); } b.rope.forEach(drop); b.rope = null; }
 function sinkBoss(e, dt) {
+  if (e.k === 'lupb') tether(e);
   if (e.sk !== e.skT) { const v = (e.skV || 2) * dt; e.sk = e.sk < e.skT ? Math.min(e.skT, e.sk + v) : Math.max(e.skT, e.sk - v); if (R() < .7) for (const l of [-1, 1]) burst(e.x + l * rf(30, 78) * e.sc, e.y + rf(-4, 16), 1, R() < .5 ? 0x6a523e : 0x4a372a, 150); if (R() < dt * 9) shake(2); }
   const on = e.sk > 0; if (on && !e.hl) { e.hl = [spr('groapa', 0, 0), spr('tarana', 0, 0)]; } if (e.hl) { if (!on) { for (const s of e.hl) drop(s); e.hl = null; } else { const u = Math.min(1, e.sk * 4) * (e.hidden ? .9 : 1); e.hl[0].setPosition(e.x, e.y + 1).setDepth(e.y - 1).setScale(e.sc * u, e.sc * u).setAlpha(1); e.hl[1].setPosition(e.x, e.y + 1).setDepth(e.y + 1).setScale(e.sc * u, e.sc * u).setAlpha(1); if (e.hidden) { e.hla = Math.max(0, (e.hla ?? 1) - dt * 3); for (const s of e.hl) s.setAlpha(e.hla); } else e.hla = 1; } }
   if (on) { const f = e.s.frame, dep = e.sk * e.sk * (e.d.h + 12) * e.sc; e.s.y += dep; e.s.setCrop(0, 0, f.realWidth, Math.max(0, f.realHeight * e.s.originY + 10 - dep / e.sc)); e.sh.setAlpha(1 - e.sk); e.cr = 1; } else if (e.cr) { e.s.setCrop(); e.sh.setAlpha(1); e.cr = 0; }

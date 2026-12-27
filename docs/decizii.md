@@ -4,6 +4,7 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 27 Dec 2026 | Creasta Lupilor and Mina Surpată are built after the sketches of the chapter plan (`pavel`, #108, #109): three terraces with two ways up each, young werewolves who charge, the old wolf bound by roots; a mine whose gallery comes down behind one, with the miner, the second ember and iron. The way out of the mine climbs to the third terrace, not back down as in the sketch, and the ember an ogre used to carry lies in the mine | the zigzag was the same as in the forest; one comes out higher than one went in, right by the rock the new pick is for |
 | 27 Dec 2026 | Every change gets its own issue with a picture and ends in Done (Paul) | to keep track of what was changed |
 | 27 Dec 2026 | The village is laid out anew after four rounds of sketches: a lane with households; dark only in the world of the dead; each house lit by its own person, in any order; one stream through all the maps (`pavel`; idea #41 also needs a yes from `vali` before `main`) | the old one was an oval ringed by one wall of trees, with things thrown about, and houses were lit with nobody in them |
 | 27 Dec 2026 | Stâna Părăsită is built after the sketch of the chapter plan, before Creasta is reworked: a side map, a pen with three breaches, the pack comes from several sides, Lupoaica leads it; Frost Step moved there from Moara (`pavel`) | small, its path was already seen from the ford, and a side map needs a sure reward |
