@@ -4,6 +4,15 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 30 Dec 2026 | The great powers are taken out; the dodge stays out, and the two powers move to the nearest places under the thumb (Paul) | they are a lot of work, not to be done before a proper study |
+| 29 Dec 2026 | The game is tried without the dodge, with every blow of masters and foes made to be walked out of; a great power on its button, one a class, filled by fighting (Paul, after a study with Codex) | Paul finds that most blows are avoided by stepping aside anyway; one thumb has less to do, and the big button gets something worth waiting for |
+| 29 Dec 2026 | Doborârea in place of Aruncarea toporului (Paul) | the throw did not feel good: late, on one foe, with empty hands meanwhile |
+| 29 Dec 2026 | Șapte tăieturi in place of Riposta (Paul). The sabre is held the same way standing and running | a guard that must be timed is too complicated for a game on the phone |
+| 29 Dec 2026 | Aruncarea toporului in place of Cârligul (Paul). The dodge stays as it is for now; a longer rest for it was proposed and is not decided | hauling foes in makes no sense where most come by themselves |
+| 29 Dec 2026 | Every weapon has its own powers now. Paul asked for the rest to be built while still thinking about the powers. The hail and the breath of fire moved from the staff to the book and the ember wand; the new kinds of weapon come only from the test tools | to be played and judged before anything about how they are found is settled |
+| 29 Dec 2026 | The axe has forms of its own, Smulgerea and Până la os, in place of Cutremur and Falia shared with the mace | after the first point the axe looked like the mace again: same name, icon and blow |
+| 29 Dec 2026 | The powers depend on the weapon; the axe is the first, with Despicarea and Cârligul (Secerișul was built, played and dropped the same day: too much like Hora); the fire weapon of the Solomonar is the ember wand (Paul, by a sketch of nine weapons) | one hero, several ways to fight; a bridle used as a whip looked strange |
+| 29 Dec 2026 | The archer is called Haiduc (Outlaw); Voinic and Solomonar keep their names (Paul) | the name must not tie the class to the bow, once he may carry other weapons |
 | 27 Dec 2026 | Dochia gives one skin of living water, not two (`pavel`, #120); five at most with the hearth and the spring | Paul asked for it; the game was too easy, and each further skin is now felt |
 | 27 Dec 2026 | Neagu sells three lots of plain materials from his cart, others after every finished map (`pavel`, #119) | Paul: yes to the proposal; gold had too few uses, and Toma must stay the only one who makes gear |
 | 27 Dec 2026 | Mina Surpată has one mouth (`pavel`, #117): behind the chamber an old gallery leads back to the entrance, through boards that break from inside. The upper mouth on the third terrace is gone | Paul: going in and out should make sense as one place, by a shortcut back to where one came in |

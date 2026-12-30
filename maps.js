@@ -378,10 +378,10 @@ function genMute() {
 }
 let mute = null;
 function goMute(fresh, from) { UI.fade(() => { if (fresh || !mute) mute = genMute(); enter(mute, from && [8.4 * C, 28.4 * C]); UI.obj(); }); }
-/** a blow lands near the sleepers, or somebody dashes past them: whoever is close enough wakes */
+/** a blow lands near the sleepers: whoever is close enough wakes. Walking past them is safe */
 function stir(x, y, r = 104) { for (const a of Z.herd || []) if (a.st === 's' && Math.hypot(a.x - x, (a.y - y) / KY) < r) { a.st = 'w'; a.t = 0; a.a = Math.atan2(H.y - a.y, H.x - a.x); a.f = H.x < a.x ? 4 : 0; a.hit = new Set(); AU.p('cerb', a); hazard({ kind: 'l', x: a.x, y: a.y, a: a.a, len: 380, w: 34, T: .95, foe: HERD, soft: 1, col: 0xe8dcc0 }); if (!S.seen.fiara) { S.seen.fiara = 1; UI.toast(T('Lupta l-a trezit', 'The fight has woken it'), T('Fugi din calea lui. Calcă pe oricine', 'Get out of its way. It tramples anyone')); } } }
 function updMute(dt) {
-  if (!H.dead && H.roll > 0) stir(H.x, H.y, 42); if (!Z.told && !H.dead && Z.herd.some(a => a.st === 's' && dist(a, H) < 190)) { Z.told = 1; UI.toast(T('Dorm în picioare', 'They sleep on their feet'), T('Treci încet. Nu te lupta lângă ele', 'Go past slowly. Do not fight beside them')); }
+  if (!Z.told && !H.dead && Z.herd.some(a => a.st === 's' && dist(a, H) < 190)) { Z.told = 1; UI.toast(T('Dorm în picioare', 'They sleep on their feet'), T('Treci încet. Nu te lupta lângă ele', 'Go past slowly. Do not fight beside them')); }
   for (const a of Z.herd) {
     if (a.st === 'x') continue; const D0 = BEAST[a.k]; if (!a.s) { if (dist(a, H) > 640) continue; a.sh = spr('umbraf', a.x, a.y, FLOOR + 5); sz(a.sh, D0.sh); a.s = spr(a.k + '_s0', a.x, a.y); } let fr = 's' + (Math.sin(GM.t * 1.1 + a.ph) > 0 ? 1 : 0);
     if (a.st === 's') { a.br = (a.br ?? rf(0, 3)) - dt; if (a.br <= 0) { a.br = rf(2.6, 4); puff(a.x + (a.f ? -30 : 30), a.y - 30, 1, 8, 0xcfe0dc, 5); } if (dist(a, H) > 700) { drop(a.s); drop(a.sh); a.s = a.sh = null; continue; } }
@@ -436,10 +436,10 @@ function genSpring() {
 }
 let spring = null;
 function goSpring(fresh) { UI.fade(() => { if (fresh || !spring) spring = genSpring(); enter(spring); UI.obj(); }); }
-/** the black water hurts whoever stands in it, but not one who leaps across; and a blow throws him the way it came, so it matters what lies behind */
+/** the black water hurts whoever stands in it, after a moment in which he can still step out; and a blow throws him the way it came, so it matters what lies behind */
 function updSpring(dt) {
   if (!S.seen.pazit && !E.some(e => e.keeper && !e.dead)) { S.seen.pazit = 1; save(); UI.obj(); }
-  if (!Z.black || H.dead || !wade(H) || H.roll > 0) { Z.burnT = Math.min(Z.burnT ?? .25, .25); return; } if ((Z.burnT = (Z.burnT ?? .25) - dt) > 0) return; Z.burnT = .5; hurtHero(ST.mhp * .05, null, { dot: 1 }); AU.p('hurt'); splash(H, 4); burst(H.x, H.y - 10, 5, 0x6a5a8a, 60);
+  if (!Z.black || H.dead || !wade(H)) { Z.burnT = .75; return; } if ((Z.burnT = (Z.burnT ?? .75) - dt) > 0) return; Z.burnT = .5; hurtHero(ST.mhp * .05, null, { dot: 1 }); AU.p('hurt'); splash(H, 4); burst(H.x, H.y - 10, 5, 0x6a5a8a, 60);
   if (!S.seen.neagra) { S.seen.neagra = 1; UI.toast(T('Apa neagră arde', 'The black water burns'), T('Ieși pe mal. Loviturile te împing spre ea', 'Get out onto the bank. Blows push you toward it')); }
 }
 const shove = src => { const x = H.x - src.x, y = H.y - src.y, d = Math.hypot(x, y) || 1; H.kx = x / d * 300; H.ky = y / d * 230; };

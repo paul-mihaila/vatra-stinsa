@@ -32,7 +32,7 @@ Never work directly on `main` or on the other person's branch. Agree on design c
 
 Open `index.html` in Chrome. Nothing to install or build, and no internet connection is needed.
 
-Drag to walk. Tap a thing to use it or an enemy to attack it (nearby enemies are attacked on their own; this can be turned off). The big button at the bottom right dodges. Tap a power to use it, or hold and drag to aim it yourself; drag back to the middle to cancel. The pause menu can mirror the buttons for the left hand and switch on dodging by double tap. On a computer, use the browser's phone view (F12, then the device icon).
+Drag to walk. Tap a thing to use it or an enemy to attack it (nearby enemies are attacked on their own; this can be turned off). There is no dodge: step out of the marks on the ground before the blow lands. Tap a power to use it, or hold and drag to aim it yourself; drag back to the middle to cancel. The pause menu can mirror the buttons for the left hand. On a computer, use the browser's phone view (F12, then the device icon).
 The in-game menu has test tools: levels, materials, random loot, jump to the boss. Set `DEV` to 0 in `data.js` to hide them.
 
 ## Test
@@ -56,21 +56,23 @@ Every check is printed as `ok` or `FAIL`; it takes about a minute. `npm test -- 
 | `foes.js` | Enemies, Muma Pădurii and wild animals: drawing, gaits, attacks, deaths |
 | `bosses.js` | The first two bosses drawn, and how all three fight |
 | `maps.js` | The three maps: who lives there, what grows there, the ground, the people met and their souls |
-| `tree.js` | The tree of powers: forms, gifts, what they do, its page and icons |
+| `tree.js` | The tree of powers: forms, gifts, what they do, its page |
 | `forge.js` | Toma's forge: cores (hearts), iron, rare pieces, plain crafting, the three hammer blows |
 | `sprites.js` | Pixel drawing tools, weapons, trees and rocks |
 | `retro.js` | The 8-bit look: the whole picture in 57 colours, dithered, in one WebGL pass |
 | `props.js` | Houses, church, fires, graves and other objects: 2D pixel art |
-| `items.js` | Chests, logs, projectiles, material icons |
+| `items.js` | Chests, logs, projectiles, what lies on the ground |
 | `gather.js` | What can be gathered: oak, iron, silver, mandrake, whole, half worked and what is left |
 | `portraits.js` | Dialogue portraits, 104x76 pixels: generated with Codex after the figures in the game, then set on a clean pixel grid |
-| `skills.js` | Ability animations, dash, ability icons |
+| `skills.js` | Ability animations, the powers of the mace, the axe and the bow |
+| `arms.js` | Powers and plain blows of the other weapons: sabre, crossbow, flintlock, staff, book, ember wand |
+| `icons.js` | All the icons, packed as 48x48 pixels, and the colours of dyed pieces |
 | `art.js` | Effects, item icons, sprite sheets |
 | `data.js` | Classes, items, enemies, prices, levels, dialogue, saves |
 | `world.js` | The village, what is solid, ground painting |
 | `game.js` | Movement, combat, loot, moving between places |
 | `life.js` | Animals, eyes in the dark, idle enemies, waypoint arrow |
-| `touch.js` | Touch control: drag, tap, optional double tap |
+| `touch.js` | Touch control: drag and tap |
 | `scene.js` | Animated pictures behind the menus |
 | `ui.js` | Screens, menus, language switch, title picture |
 | `map.js` | Maps, gate road, quest log |

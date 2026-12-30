@@ -3,7 +3,7 @@
    A figure is posed by where its feet stand, so that it walks over the ground and does not hop along it.
    draw(X, a, p, v): a is i(dle), w(alk), s(troll), a(ttack), d(eath); p the moment: 0..1 for loops, 0..6 through a blow; v the variant. */
 TX6.pelt = (t, x, y) => { const h = hsh(x >> 1, y); return h < .16 ? t - .8 : h > .88 ? t + .8 : t; };
-const mid = (a, b, t) => a + (b - a) * t, eased = t => t * t * (3 - 2 * t);
+const mid = (a, b, t) => a + (b - a) * t;
 /** between two poses */
 const between = (a, b, t) => { if (typeof a === 'number') return mid(a, b, t); if (Array.isArray(a)) return a.map((v, i) => between(v, b[i], t)); const o = {}; for (const k in a) o[k] = k in b ? between(a[k], b[k], t) : a[k]; return o; };
 const blow = (K, u) => { const i = Math.min(K.length - 1, Math.floor(u)); return i >= K.length - 1 ? K[i] : between(K[i], K[i + 1], u - i); };

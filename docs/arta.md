@@ -22,7 +22,6 @@ How things look and move. Read this before drawing or animating anything.
 - The hero has a build of his own (`BUILD` in `hero.js`); the villagers keep theirs.
 - Walking glides: upright, head over hips, no hopping, no leaning forward. Everyone always breathes when idle.
 - What marks the ground where the risen sleep is **turned, cracked earth, never a black pit** with a plank beside it, and never on the cart road of the mill.
-- Dash up and down have their own drawings, also face-on; the sideways ones are not reused.
 - The bow is always held in both hands, in front of the body and never hidden by it, an arrow on the string, ready to shoot. When he shoots, the bow **turns to the mark through every angle, as on a circle**, the short way round, and settles on it before the arrow leaves; never from one fixed pose to another. For this the archer is drawn anew while he shoots (`bowPose`, `drawLive` in `hero.js`, `bowStep` in `game.js`), not taken from the sheets. The next arrow comes from over his shoulder. The arrow in flight is as small as the one on the string (`sageata`) and starts at the bow (`arrowAt`, `loose`), never from his body.
 - **Basic attacks flow** (`HIT`, `blowF` in `hero.js`): twelve drawings on a smooth curve (the archer: as many as the screen shows), close together where the blow is fast. A blow ends in the stance where the next one starts; between two blows nobody goes back to rest, after the last one he settles by steps. The feet stay planted, not wide apart. The archer keeps the bow raised and only the other hand comes and goes; the staff strikes from the hand that carries it.
 - **Basic attacks are plain**, so that better gear and powers have room to look better: an arrow of wood with pale feathers and no light, a pale cut of air, a thin pale bolt. No red, no fire, no glow. Plain is not dull: the arrow drags two thin streaks of wind (`sageata0-2`), the cut opens fast, is widest where it lands and breaks up into wisps (`SLASH`, a ribbon for blades, a blunter wedge for heavy weapons), a hit leaves a short pale burst (`pock`) and pushes the foe back for a blink, the arms stop for a moment when they bite. No shaking of the screen on a plain hit.
@@ -37,6 +36,14 @@ How things look and move. Read this before drawing or animating anything.
 - Foes and bosses glide like the hero, no hopping. Animals look like real animals.
 - Muma Pădurii sinks into the earth when she burrows.
 - What binds someone must be seen to bind (Paul, 27 Dec 2026, about the old werewolf, whose roots looked like sticks): it comes out of something (`cuib`, torn earth), is wound round the body, thick at the foot and thin at the end, lies in bends when slack (`tether`, `funie0-7`), and when it holds he is caged by it to the paws.
+
+## Icons
+
+- **One set, one hand** (Paul, 29 Dec 2026, #90; style A4 of the sketches, "the same hand as the hero"): real objects of the world, washed muted tones, soft clusters of pixels, a thin edge in a darker shade of the material, light from the top left. They live in `icons.js`, 48 x 48, in the colours of `PAL8`.
+- An icon must be known on a phone without reading its name. Iron and silver differ in shape, not only in shade.
+- The icon of a piece shows **what the hero wears**, as a whole object without a body. What is madder red in the drawing takes the colour of the piece (`DYE`); change a piece on the hero and its icon changes too.
+- A power stands on a dark round ground in the colour of its kind; things stand on nothing. How rare a piece is, only its frame says. It shows the one thing the power does, big: the dragon's breath is **fire only**, without the dragon, which was a blot at the size of a button (Paul, 29 Dec 2026).
+- What lies on the ground to be picked up is the same drawing, smaller (`ICS` in `icons.js`): a dropped piece shows itself, in its colour, never a plain pouch. A new icon of a piece or a material needs both sizes.
 
 ## Fire and smoke
 
