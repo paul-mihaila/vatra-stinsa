@@ -4,6 +4,10 @@ What was decided, newest first, one row each. The rules themselves are in the ot
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 31 Dec 2026 | The second blockage of the mill is guarded by the carter, who breaks it when he falls. Refused: a flooded road with a sluice, a gate, a raised bridge, a millstone, spilled sacks, beams that mend a second bridge | it was only a copy of the first one; it exists to show the right side of the map, and the first level must stay simple, without mechanisms, and carry on the story of the cart |
+| 30 Dec 2026 | Whoever falls rises by the last cross he touched on that map, no longer in the village (Paul); the rest of #92 is open | the crosses should be of use, and dying should not cost the whole way back |
+| 30 Dec 2026 | The cellar door is opened before his eyes the first time, with Toma’s hook; afterwards it stays open (Paul) | the hook Toma gives has to be seen doing something |
+| 30 Dec 2026 | A place is reached on foot the first time, and only then from the gate; each map can be continued as it was left or reset; one goes down from the ridge to the silent glade (Paul) | it was strange to travel straight to a cellar whose door he had never opened; the maps should follow one from another |
 | 30 Dec 2026 | The great powers are taken out; the dodge stays out, and the two powers move to the nearest places under the thumb (Paul) | they are a lot of work, not to be done before a proper study |
 | 29 Dec 2026 | The game is tried without the dodge, with every blow of masters and foes made to be walked out of; a great power on its button, one a class, filled by fighting (Paul, after a study with Codex) | Paul finds that most blows are avoided by stepping aside anyway; one thumb has less to do, and the big button gets something worth waiting for |
 | 29 Dec 2026 | Doborârea in place of Aruncarea toporului (Paul) | the throw did not feel good: late, on one foe, with empty hands meanwhile |

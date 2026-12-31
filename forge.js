@@ -47,7 +47,7 @@ Object.assign(UI, {
   },
   make(slot) {
     const wl = slot === 'arma' ? CLS[S.cls].w : [undefined], c = makeCost(slot); if (!hamWhole() || !this.can(c) || S.bag.length >= 32) return; this.pay(c); const it = forged(slot, wl[FORGE.w % wl.length]); S.bag.push(it); it.nw = 1; S.seen.made = 1; save();
-    this.strike(it, () => '', [[T('Îmbracă', 'Wear'), () => { this.wear(it); dressed(); AU.p('pick'); FORGE.tab = 'up'; this.forge('up', slot); }], [T('Pune-o în traistă', 'Put it in the bag'), () => this.forge()]]);
+    this.strike(it, () => '', [[T('Îmbracă', 'Wear'), () => { this.wear(it); dressed(); AU.p('pick'); this.forge(); }], [T('Pune-o în traistă', 'Put it in the bag'), () => this.forge()]]);
   },
   /* ---- three blows of the hammer; each one shows a part of the piece. A touch shows it all at once */
   strike(it, mark, acts) {

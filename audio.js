@@ -55,6 +55,7 @@ const AU = (() => {
     uopen: () => { pu(294, 294, .06, .14); pu(440, 440, .09, .14, .25, .06); }, uclose: () => { pu(440, 440, .06, .13); pu(294, 294, .09, .13, .25, .06); }, utab: () => { pu(440, 440, .04, .1); }, uok: () => { pu(587, 587, .05, .14); pu(880, 880, .13, .14, .25, .05); }, uno: () => { pu(277, 277, .06, .16, .5); pu(208, 208, .11, .16, .5, .08); }, uwear: () => { nz(700, 1500, 1, .14, .26, 0, .04); for (const t of [.05, .1, .17]) md(rf(900, 1300), IRON, .12, .05, t); thud(150, .3, .09, .16); }, uplus: () => { [293.7, 440].forEach((q, i) => chime(q * 2, .09, i * .07, .8)); os(147, 146, .4, .16, 0, .01); }, urip: () => { nz(1800, 500, .9, .22, .4, 0, .02); grit(8, .25, 1500, .25); },
     /* warnings, heard while the blow is still being drawn back: each foe can be told by ear */
     w_strigoi: () => { for (const t of [0, .065, .19]) md(rf(560, 680), WOOD, .07, .3, t); nz(650, 1500, 3, .34, .4, .2, .2); },
+    w_carutas: () => { nz(420, 2600, 3, .5, .45, .18, .4); vx(120, 78, .3, .3, { rough: 30, am: .5, fm: [[520, 5, 1], [1150, 7, .6]], air: .6 }); },
     w_iele: () => { for (const k of [1, 1.014]) { gl([[0, 698 * k], [1, 698 * k]], .26, .09, { up: .5, hold: .8 }); gl([[0, 831 * k], [1, 831 * k]], .34, .12, { at: .24, up: .6, hold: .92 }); } nz(2400, 3400, 4, .5, .1, .06, .35); },
     w_capcaun: () => { md(320, WOOD, .16, .4); nz(500, 900, 1.2, .3, .3, .05, .22); vx(165, 98, .4, .6, { at: .3, up: .03, rough: 24, am: .5, fm: [[420, 4, .8], [800, 5, 1], [1700, 7, .3]], air: .5 }); },
     /* animals of the forest, and something that may not be one */
@@ -102,6 +103,7 @@ const AU = (() => {
     /** nobody's words: a murmur at the speaker's own pitch */
     blip: () => { const f = say, q = pick([[420, 900], [560, 1150], [340, 780], [480, 1500]]); vx(f, f * .92, .085, .13, { up: .02, rough: 24, am: .2, fm: [[q[0], 5, 1], [q[1], 7, .4]], air: .5 }); }
   };
+  pain.carutas = L => vx(112, 62 / L, .38 * L, .5, { up: .02, mid: 140, bend: .2, rough: 32, am: .5, fm: [[480, 5, 1], [1050, 7, .6], [2400, 8, .2]], air: .6 });
   for (const k in pain) { FXS['d_' + k] = () => pain[k](1); FXS['m_' + k] = () => pain[k](2.1); }
   const LOUD = { plans: 2.2, ras: 1.8, gafait: 1.9, pasi: 1.5, lant: 2, trosc: 1.1, geamat: 2, clopot: 1.8, trosn: 1.4, swing: 1.5, claw: 1.7, rush: 1.8, step: 2.2, moan: 2.6, sigh: 2.6, ghost: 2.4, grunt: 1.7, alert: 1.7, caw2: 1.5, wolf: 3, whisper: 2.2, leaf: 1.6, ice: 1.5, blip: 2, coin: 1.5, death: 0.8, slam: 0.85 };
   /** play a sound; given a thing in the world it fades with distance and comes from its side */
