@@ -41,14 +41,22 @@ const tierLv = t => [1 + (t - 1) * 3, 3 + (t - 1) * 3];
 
 /** can the boss, the crosses and what the story needs be reached on foot from the gate? */
 /** something worked out as if the footbridge were already mended */
-function asMended(Z, f) { const n = Z.nodes.find(n => n.k === 'punte' && !n.gone), w = GM.wf; if (!n) return f(); const v = Z.nav; n.gone = 1; Z.nav = GM.wf = null; const r = f(); n.gone = 0; Z.nav = v; GM.wf = w; return r; }
+function asMended(Z, f) { const n = Z.nodes.find(n => n.k === 'punte' && !n.gone), w = GM.wf, B = !Z.core && Z.shut || []; if (!n && !B.length) return f(); const v = Z.nav; if (n) n.gone = 1; for (const i of B) Z.g[i] = 0; Z.nav = GM.wf = null; const r = f(); if (n) n.gone = 0; for (const i of B) Z.g[i] = 3; Z.nav = v; GM.wf = w; return r; }
+/** what is left at the side of the road where a piece of the cart was */
+function downCart(Z, x, y, i) { prop(Z, 'baricadar', x, y, { fl: !!i }); if (i) prop(Z, 'sfaramat', x, y, { low: 1 }); }
+/** on the first way up nobody comes to the master of the mill before the carter has fallen: roots hold the bridge. Kept last, since what is remembered of a map counts by place in the list */
+function barMill(Z) {
+  if (S.stage !== 'hunt' || S.fell === 'hunt' || !Z.nodes.some(n => n.k === 'baricada' && n.i)) return Z; Z.shut = [];
+  for (const y of [24, 25]) for (let x = 25; x <= 31; x++) if (!Z.g[y * Z.w + x]) { Z.g[y * Z.w + x] = 3; Z.shut.push(y * Z.w + x); for (const o of [.25, .75]) prop(Z, 'radacina', (x + o) * C, (y + .7) * C, { shut: 1, fl: o > .5 }); } Z.nav = null; nodeAt(Z, 'bara', 28.5 * C, 26 * C, { bare: 1, r: 90 }); return Z;
+}
+function openMill(Z) { if (!Z.shut) return; for (const i of Z.shut) Z.g[i] = 0; Z.shut = null; clearPath(Z); }
 function roadOpen(Z) { return asMended(Z, () => roadOpen1(Z)); }
 function roadOpen1(Z) {
   const W = Z.w, n = navOf(Z), at = (x, y) => Math.floor(y / C) * W + Math.floor(x / C), s = at(...Z.spawn), d = new Uint8Array(Z.g.length), q = [s]; d[s] = 1; for (let i = 0; i < q.length; i++) for (const b of [q[i] - 1, q[i] + 1, q[i] - W, q[i] + W]) if (!d[b] && (i < 5 ? !(n[b] & 1) : navOk(n, W, q[i], b))) { d[b] = 1; q.push(b); }
   return [[Z.boss[0], Z.boss[1] + 60], ...Z.folk.map(k => [k.x, k.y + 24]), ...Z.nodes.filter(k => k.q || k.k === 'troita').map(k => [k.x, k.y]), ...Z.nodes.filter(k => k.k === 'mina' || k.k === 'vale').map(k => [k.x, k.y + 24])].every(p => { const c = at(...p); return [c, c - 1, c + 1, c - W, c + W].some(k => d[k]); });
 }
 /** a map whose trees have not closed the road; one in a thousand would, and is grown again */
-function genForest(tier) { let Z; for (let i = 0; i < 8; i++) if (roadOpen(Z = growForest(tier))) break; return Z; }
+function genForest(tier) { let Z; for (let i = 0; i < 8; i++) if (roadOpen(Z = growForest(tier))) break; return barMill(Z); }
 /** the mill's land is not a road through a wood but an open plain: a cart road straight up the middle, three plots on either
     side of it that open into one another, a stream along the east, and the mill beyond the only bridge. Cells, not units. */
 function millLand(Z) {
@@ -77,8 +85,8 @@ function millThings(Z, ml) {
   for (const [a, b, y] of [[5.4, 22.6, 70.4], [33.4, 48, 70.8], [5.4, 11, 55.6]]) for (let x = a; x < b; x += rf(1.2, 3.4)) if (Math.abs(x - 14.5) > 2.4 && Math.abs(x - 40.1) > 2.4) put(pick(['tufa', 'iarba2', 'feriga', 'iarba', 'tufa2']), x, y + rf(-.5, .5), { fl: R() < .5 }); // the edge of a field: what the plough leaves
   /* the road is shut twice, each time by a piece of the same cart. The first time the only way round is on the left, through the wheat and the orchard; the second time on the right, by the pasture and the graves (see wood and wet in millLand),
      over a footbridge that is broken: its boards come out of the first wreck, so nobody reaches the mill without clearing that one.
-     Whoever comes out on the road again can clear the wreck away from behind, and from then on, every night, the straight road is open */
-  [55.7, 40].forEach((y, i) => { if (S.seen['cut' + i] && S.seen.cut0) prop(Z, 'baricadar', p(28), p(y), { fl: !!i }); else nodeAt(Z, 'baricada', p(28), p(y), { i, r: 105 }); }); Z.crossed = !!(S.seen.punte && S.seen.cut0); if (Z.crossed) prop(Z, 'puntea', p(39.5), p(39.5) - 46); else nodeAt(Z, 'punte', p(39.5), p(39.5), { r: 105 });
+     Whoever comes out on the road again can clear the first wreck away from behind; behind the second stands the man who drove the cart (see updCarter), and it breaks under him when he falls. From then on, every night, the straight road is open */
+  [55.7, 40].forEach((y, i) => { if (S.seen['cut' + i] && S.seen.cut0) downCart(Z, p(28), p(y), i); else nodeAt(Z, 'baricada', p(28), p(y), { i, r: 105 }); }); Z.crossed = !!(S.seen.punte && S.seen.cut0); if (Z.crossed) prop(Z, 'puntea', p(39.5), p(39.5) - 46); else nodeAt(Z, 'punte', p(39.5), p(39.5), { r: 105 });
   for (const [x, L] of [[23.8, [[66.4, 69.8], [56.4, 61.4], [50.2, 55.4], [41, 45.4], [34.8, 38.4]]], [32.2, [[66.9, 70.2], [56.2, 62], [49.8, 53.8], [34, 39.7]]]]) for (const [a, b] of L) row('gardv', x, a, x, b, 58);
   for (const [x, y] of [[34.6, 59], [45.2, 58.6], [45.6, 63], [34.4, 66], [43.2, 68], [37.6, 69.2]]) put('capita', x + rf(-.4, .4), y + rf(-.3, .3), { fl: R() < .5 }); put('car', 36.4, 61.4, { fl: 1 });
   for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const x = 7 + i * 3.6 + (j & 1) * 1.6 + rf(-.3, .3), y = 43.2 + j * 3.2 + rf(-.2, .2); if (x < 22.4 && !Z.nodes.some(k => Math.hypot(k.x - p(x), k.y - p(y)) < 90)) put(R() < .5 ? 'pom' : 'pom2', x, y, { inn: 1, fl: R() < .5 }); }
@@ -233,7 +241,13 @@ function genCellar() {
 }
 /** down into the cellar: by the stairs, or back in through the tunnel */
 let cellar = null;
-function goCellar(fresh, tunnel) { UI.fade(() => { if (fresh || !cellar) cellar = genCellar(); enter(cellar, tunnel && [24.5 * C, 11 * C]); UI.obj(); }); }
+/** a map grown for a new visit: afresh, or as he left it, even if the game was closed in between (S.map; the foes and the loot follow in enter) */
+function grown(gen, key, fresh) {
+  const Z = gen(), M = !fresh && S.map[key]; Z.keep = !!M; if (!M) return Z;
+  for (const k in M.g) { const L = Z.nodes.filter(n => n.k === k); for (const i of M.g[k]) { const n = L[i]; if (!n) continue; if (k === 'cufar') n.open = 1; else if (k === 'troita') { n.on = 1; if (M.last === i) n.last = 1; } else { n.gone = 1; if (HEWS[k]) prop(Z, k + 'r', n.x, n.y); } } }
+  if (Z.fold && M.done) Z.fold.done = 1; if (Z.boss && (M.all || M.k.b)) nodeAt(Z, 'portal', Z.boss[0] + 110, Z.boss[1] - 170); Z.nav = null; return Z;
+}
+function goCellar(fresh, tunnel) { UI.fade(() => { if (fresh || !cellar) cellar = grown(genCellar, 0, fresh); enter(cellar, tunnel && [24.5 * C, 11 * C]); UI.obj(); }); }
 
 /** the ford, after the sketch of the chapter: a glade that the stream crosses three times. The water can be waded anywhere, but it holds the feet; the stones do not. Cells, not units */
 function genFord() {
@@ -255,7 +269,7 @@ function genFord() {
   // beyond the first stones one wolf, alone, with room to learn it
   foes(22.6, 38.4, ['lup'], { r: .4 }); dec([['urme', 24.6, 39.6], ['fuga', 21.3, 39.2]]);
   // on the right the carter, with his back to a fallen trunk
-  if (!S.seen.neagu) { Z.folk.push({ k: 'neagu', f: 'N', x: p(32), y: p(36.4), r: 70 }); foes(29.3, 37.2, ['lup', 'lup'], { r: .9, neagu: 1 }); } put('busteni', 33.3, 35.5, { fl: 1 }); dec([['gheare', 30.8, 35.4]]);
+  if (!S.seen.neagu) { Z.folk.push({ k: 'neagu', f: 'N', x: p(32), y: p(36.4), r: 70 }); foes(29.3, 37.2, ['lup', 'lup'], { r: .9, neagu: 1 }); } else foes(29.3, 37.2, []); /* their place in the list is kept: S.map counts by it */ put('busteni', 33.3, 35.5, { fl: 1 }); dec([['gheare', 30.8, 35.4]]);
   // on the left, in the crook of the stream, a charcoal pit that still glows; a black trail leads to it
   dec([['carbuni', 18.4, 38], ['carbuni', 16.3, 37.8], ['carbuni', 14.4, 37], ['carbuni', 12.7, 36.2]]); for (const [x, y] of [[16.3, 37.8], [12.7, 36.2]]) Z.lights.push([p(x), p(y), 60, 0xff7a3a, 1]); put('bocsa', 9.8, 34); Z.lights.push([p(9.8), p(34) - 20, 150, 0xff7a3a, 1]); if (!S.ham[0]) nodeAt(Z, 'ham0', p(10.8), p(35.7), { q: 1 }); nodeAt(Z, 'cufar', p(14), p(34)); foes(14, 38.4, ['strigoi', 'strigoi']); Z.soil.push([p(9.8), p(34.4), 96, 40, '#121010']);
   // over the slanted stones they come from one side
@@ -271,7 +285,7 @@ function genFord() {
 }
 let ford = null;
 /** from: 1 out of the tunnel, 2 down from the sheepfold */
-function goFord(fresh, from) { UI.fade(() => { if (fresh || !ford) ford = genFord(); else if (S.seen.neagu && ford.folk.length) { ford.folk = []; ford.npcs = null; for (const [k, l] of ford.bins) ford.bins.set(k, l.filter(q => q.f !== 'npc')); ford.nav = null; } /* he has gone home */ enter(ford, from === 2 ? [32.6 * C, 21.6 * C] : from && [15.5 * C, 52 * C]); UI.obj(); }); }
+function goFord(fresh, from) { UI.fade(() => { if (fresh || !ford) ford = grown(genFord, -1, fresh); else if (S.seen.neagu && ford.folk.length) { ford.folk = []; ford.npcs = null; for (const [k, l] of ford.bins) ford.bins.set(k, l.filter(q => q.f !== 'npc')); ford.nav = null; } /* he has gone home */ enter(ford, from === 2 ? [32.6 * C, 21.6 * C] : from && [15.5 * C, 52 * C]); UI.obj(); }); }
 /** the trunks across the path to the sheepfold are rolled away, once and for all */
 function clearPath(z) { const T1 = z.props.filter(p => p.shut); z.props = z.props.filter(p => !p.shut); for (const [k, l] of z.bins) z.bins.set(k, l.filter(q => !T1.some(p => q.f === p.f && q.px === p.x && q.py === p.y))); for (const p of T1) { drop(p.s); p.s = null; } z.nav = null; GM.wf = null; }
 
@@ -298,7 +312,7 @@ function genFold() {
 }
 /** whoever left before the pack was beaten finds it whole again */
 let fold = null;
-function goFold(fresh) { UI.fade(() => { if (fresh || !fold) fold = genFold(); else if (!fold.fold.done) { fold.E = []; fold.fold = { w: 0, t: 0 }; } enter(fold); UI.obj(); }); }
+function goFold(fresh) { UI.fade(() => { if (fresh || !fold) fold = grown(genFold, -2, fresh); else if (!fold.fold.done) { fold.E = []; fold.fold = { w: 0, t: 0 }; } enter(fold); UI.obj(); }); }
 /** the pack: two and two from two sides, then one through every breach, then the she-wolf, who calls the last two when she is half beaten */
 function updFold(dt) {
   const F = Z.fold, [x0, y0] = Z.mid; if (F.done || H.dead || H.ghost) return; const left = E.filter(e => !e.dead).length; F.t += dt;
@@ -311,7 +325,7 @@ function updFold(dt) {
   else if (F.w === 5) { if (!left) { next(6); AU.far('urlet', 0); } }
   else if (F.w === 6) { if (F.t > 1.6) { F.she = come(1, 1, { she: 1, elite: 1, mods: ['iute'] }); next(7); UI.toast(T('Lupoaica', 'The She-Wolf'), T('Ea conduce haita', 'She leads the pack')); } }
   else if (F.w === 7 && !F.she.dead && !F.called && F.she.hp < F.she.mhp / 2) { F.called = 1; AU.p('lu_urla', F.she); ringFx(F.she.x, F.she.y, 70, 0xe0b070, .9); come(0, 1); come(2, 1); }
-  else if (F.w === 7 && F.she.dead && !left) { F.done = 1; S.seen.lup = 1; save(); GM.wayT = 0; UI.obj(); AU.p('level'); UI.toast(T('Haita a căzut', 'The pack has fallen'), T('Cufărul ciobanului e în țarc', 'The shepherd’s chest is in the pen')); }
+  else if (F.w === 7 && F.she.dead && !left) { F.done = 1; S.seen.lup = 1; if (recOf()) recOf().done = 1; save(); GM.wayT = 0; UI.obj(); AU.p('level'); UI.toast(T('Haita a căzut', 'The pack has fallen'), T('Cufărul ciobanului e în țarc', 'The shepherd’s chest is in the pen')); }
 }
 /** the mine, after the sketch of the chapter: a gallery that comes down behind whoever walks in, the miner's chamber, a hole in the back wall where the roots of the forest broke through, and an old gallery that leads round to the entrance, behind boards. Cells, not units */
 const ROOF = { d: { n: ['Tavanul minei', 'The roof of the mine'] }, mods: [], hp: 1, stun: 0, dead: 0 };
@@ -338,9 +352,9 @@ function genMine() {
   return Z;
 }
 let mine = null;
-function goMine(fresh) { UI.fade(() => { if (fresh || !mine || past('m3') && mine.folk.length) mine = genMine(); if (!S.seen.surpat) mine.giveT = null; /* whoever left before it came down is warned again */ S.seen.mina = 1; enter(mine); UI.obj(); }); }
+function goMine(fresh) { UI.fade(() => { if (fresh || !mine || past('m3') && mine.folk.length) mine = grown(genMine, -3, fresh); if (!S.seen.surpat) mine.giveT = null; /* whoever left before it came down is warned again */ S.seen.mina = 1; enter(mine); UI.obj(); }); }
 /** back out on the ridge, where one went in */
-function goRidge() { UI.fade(() => { if (!forest || mapOf(forest.tier) !== 1) forest = genForest(mapOf(S.tier) === 1 && S.tier <= S.maxTier ? S.tier : 2); S.tier = forest.tier; const [x, y] = forest.mouth; enter(forest, [x, y + 62]); UI.obj(); }); }
+function goRidge() { UI.fade(() => { if (!forest || mapOf(forest.tier) !== 1) { const t = mapOf(S.tier) === 1 && S.tier <= S.maxTier ? S.tier : 2; forest = grown(() => genForest(t), t); } S.tier = forest.tier; const [x, y] = forest.mouth; enter(forest, [x, y + 62]); UI.obj(); }); }
 /** the roof comes down on one spot; the dust tells where, more than a second before. It does not choose whom it hits */
 function caveIn(x, y, r = 46) { AU.p('creak', { x, y }); hazard({ x, y, r, T: 1.3, dmg: 46, foe: ROOF, big: 1, cave: 1, snd: 'lu_zid', col: 0xffb45a, on: () => { shake(5); rocks(x, y, 12, [0x6a6268, 0x4a434a, 0x8a8086]); puff(x, y, 12, 120, 0xa09488, 9); for (const e of E) if (!e.dead && e.s && !e.hidden && dist(e, { x, y }) < r + e.r) hitFoe(e, 1.5, { quiet: 1 }); } }); }
 function updMine(dt) {
@@ -377,11 +391,11 @@ function genMute() {
   return Z; // nothing watches here: everything sleeps
 }
 let mute = null;
-function goMute(fresh, from) { UI.fade(() => { if (fresh || !mute) mute = genMute(); enter(mute, from && [8.4 * C, 28.4 * C]); UI.obj(); }); }
-/** a blow lands near the sleepers, or somebody dashes past them: whoever is close enough wakes */
+function goMute(fresh, from) { UI.fade(() => { if (fresh || !mute) mute = grown(genMute, -4, fresh); enter(mute, from && [8.4 * C, 28.4 * C]); UI.obj(); }); }
+/** a blow lands near the sleepers: whoever is close enough wakes. Walking past them is safe */
 function stir(x, y, r = 104) { for (const a of Z.herd || []) if (a.st === 's' && Math.hypot(a.x - x, (a.y - y) / KY) < r) { a.st = 'w'; a.t = 0; a.a = Math.atan2(H.y - a.y, H.x - a.x); a.f = H.x < a.x ? 4 : 0; a.hit = new Set(); AU.p('cerb', a); hazard({ kind: 'l', x: a.x, y: a.y, a: a.a, len: 380, w: 34, T: .95, foe: HERD, soft: 1, col: 0xe8dcc0 }); if (!S.seen.fiara) { S.seen.fiara = 1; UI.toast(T('Lupta l-a trezit', 'The fight has woken it'), T('Fugi din calea lui. Calcă pe oricine', 'Get out of its way. It tramples anyone')); } } }
 function updMute(dt) {
-  if (!H.dead && H.roll > 0) stir(H.x, H.y, 42); if (!Z.told && !H.dead && Z.herd.some(a => a.st === 's' && dist(a, H) < 190)) { Z.told = 1; UI.toast(T('Dorm în picioare', 'They sleep on their feet'), T('Treci încet. Nu te lupta lângă ele', 'Go past slowly. Do not fight beside them')); }
+  if (!Z.told && !H.dead && Z.herd.some(a => a.st === 's' && dist(a, H) < 190)) { Z.told = 1; UI.toast(T('Dorm în picioare', 'They sleep on their feet'), T('Treci încet. Nu te lupta lângă ele', 'Go past slowly. Do not fight beside them')); }
   for (const a of Z.herd) {
     if (a.st === 'x') continue; const D0 = BEAST[a.k]; if (!a.s) { if (dist(a, H) > 640) continue; a.sh = spr('umbraf', a.x, a.y, FLOOR + 5); sz(a.sh, D0.sh); a.s = spr(a.k + '_s0', a.x, a.y); } let fr = 's' + (Math.sin(GM.t * 1.1 + a.ph) > 0 ? 1 : 0);
     if (a.st === 's') { a.br = (a.br ?? rf(0, 3)) - dt; if (a.br <= 0) { a.br = rf(2.6, 4); puff(a.x + (a.f ? -30 : 30), a.y - 30, 1, 8, 0xcfe0dc, 5); } if (dist(a, H) > 700) { drop(a.s); drop(a.sh); a.s = a.sh = null; continue; } }
@@ -413,7 +427,7 @@ function genRoad() {
   forestEdge(Z, 1); tidy(Z); Z.eyes = []; return Z; // nothing watches here
 }
 let stoneRoad = null;
-function goRoad(fresh) { UI.fade(() => { if (fresh || !stoneRoad) stoneRoad = genRoad(); enter(stoneRoad); UI.obj(); }); }
+function goRoad(fresh) { UI.fade(() => { if (fresh || !stoneRoad) stoneRoad = grown(genRoad, -5, fresh); enter(stoneRoad); UI.obj(); }); }
 /** the blind spring, after the sketch of the chapter: narrow ground between pools of black water. Cells, not units */
 const SPRING = { n: ['Izvorul Orb', 'Blind Spring'], st: '', soul: '', mus: 'adormit', amb: 0x7a8c9a, mats: ['fier', 'esenta', 'matraguna'], nodes: [['fier', 2], ['matraguna', 1]], mods: ['vanjos', 'ger'], lv: [7, 8],
   pal: { base: '#05090a', floor: ['#222e2c', '#2d3a36', '#182120'], cliff: '#1a2524', path: ['#3a4642', '#46524c', '#2e3834'], tuft: '#6f8f80' } };
@@ -435,11 +449,11 @@ function genSpring() {
   forestEdge(Z, 1); tidy(Z); placeEyes(Z); return Z;
 }
 let spring = null;
-function goSpring(fresh) { UI.fade(() => { if (fresh || !spring) spring = genSpring(); enter(spring); UI.obj(); }); }
-/** the black water hurts whoever stands in it, but not one who leaps across; and a blow throws him the way it came, so it matters what lies behind */
+function goSpring(fresh) { UI.fade(() => { if (fresh || !spring) spring = grown(genSpring, -6, fresh); enter(spring); UI.obj(); }); }
+/** the black water hurts whoever stands in it, after a moment in which he can still step out; and a blow throws him the way it came, so it matters what lies behind */
 function updSpring(dt) {
   if (!S.seen.pazit && !E.some(e => e.keeper && !e.dead)) { S.seen.pazit = 1; save(); UI.obj(); }
-  if (!Z.black || H.dead || !wade(H) || H.roll > 0) { Z.burnT = Math.min(Z.burnT ?? .25, .25); return; } if ((Z.burnT = (Z.burnT ?? .25) - dt) > 0) return; Z.burnT = .5; hurtHero(ST.mhp * .05, null, { dot: 1 }); AU.p('hurt'); splash(H, 4); burst(H.x, H.y - 10, 5, 0x6a5a8a, 60);
+  if (!Z.black || H.dead || !wade(H)) { Z.burnT = .75; return; } if ((Z.burnT = (Z.burnT ?? .75) - dt) > 0) return; Z.burnT = .5; hurtHero(ST.mhp * .05, null, { dot: 1 }); AU.p('hurt'); splash(H, 4); burst(H.x, H.y - 10, 5, 0x6a5a8a, 60);
   if (!S.seen.neagra) { S.seen.neagra = 1; UI.toast(T('Apa neagră arde', 'The black water burns'), T('Ieși pe mal. Loviturile te împing spre ea', 'Get out onto the bank. Blows push you toward it')); }
 }
 const shove = src => { const x = H.x - src.x, y = H.y - src.y, d = Math.hypot(x, y) || 1; H.kx = x / d * 300; H.ky = y / d * 230; };
@@ -449,13 +463,13 @@ function freeSpring(n) { n.gone = 1; S.seen.apa = 1; Z.black = 0; Z.decal = Z.de
 const beset = () => E.some(e => !e.dead && e.pack && e.pack.neagu);
 /** the small maps between the nights, by their number on the road: when they open, when they are behind him, and what is said of them */
 const SMALL = {
-  0: { m: CELLAR, open: () => past('m2'), done: hamGot, zone: () => cellar, go: goCellar, txt: () => hamGot() ? T('Morarul s-a ridicat iar.', 'The Miller has risen again.') : T('Morarul păzește ciocanul lui Toma.', 'The Miller guards Toma’s hammer.') },
-  '-1': { m: FORD, open: () => past('m2') && hamGot(), done: vadGot, zone: () => ford, go: goFord, txt: () => vadGot() ? T('Lupii s-au întors la apă.', 'The wolves have come back to the water.') : T('Pe mal sunt urme de oameni care au fugit și urme de lupi.', 'On the bank are the tracks of people who fled, and of wolves.') },
-  '-2': { m: FOLD, open: () => !!S.seen.stana, done: () => !!S.seen.lup, zone: () => fold, go: goFold, txt: () => S.seen.lup ? T('Altă haită s-a adunat la stână.', 'Another pack has gathered at the fold.') : T('Haita a lovit aici cu o noapte înaintea satului.', 'The pack struck here a night before the village.') },
-  '-3': { m: MINE, open: () => !!S.seen.mina, done: () => !!(S.know.min && S.ham[1]), zone: () => mine, go: goMine, txt: () => S.seen.surpat ? S.seen.mscurt ? T('Se intră de pe a doua terasă a Crestei. Scurtătura e deschisă.', 'The way in is from the second terrace of the ridge. The shortcut is open.') : T('Se intră de pe a doua terasă a Crestei. Prima galerie s-a surpat.', 'The way in is from the second terrace of the ridge. The first gallery has come down.') : T('Se intră de pe a doua terasă a Crestei. Tavanul e slab.', 'The way in is from the second terrace of the ridge. The roof is weak.') },
-  '-4': { m: MUTE, open: () => past('m3'), done: poiGot, zone: () => mute, go: goMute, txt: () => T('Animalele dorm în picioare. Nu te lupta lângă ele.', 'The animals sleep on their feet. Do not fight beside them.') },
-  '-5': { m: ROAD, open: () => past('craft'), done: roadGot, zone: () => stoneRoad, go: goRoad, txt: () => T('Aici nu te așteaptă nimeni. Se face dimineață.', 'Nobody waits for you here. It is getting light.') },
-  '-6': { m: SPRING, open: () => !!S.seen.izvor, done: () => !!S.seen.apa, zone: () => spring, go: goSpring, txt: () => S.seen.apa ? T('Apa curge limpede.', 'The water runs clear.') : T('Muma a astupat izvorul, iar apa s-a înnegrit.', 'The Hag has choked the spring, and its water has turned black.') }
+  0: { m: CELLAR, open: () => past('m2'), done: hamGot, go: goCellar, txt: () => hamGot() ? T('Morarul s-a ridicat iar.', 'The Miller has risen again.') : T('Morarul păzește ciocanul lui Toma.', 'The Miller guards Toma’s hammer.') },
+  '-1': { m: FORD, open: () => past('m2') && hamGot(), done: vadGot, go: goFord, txt: () => vadGot() ? T('Lupii s-au întors la apă.', 'The wolves have come back to the water.') : T('Pe mal sunt urme de oameni care au fugit și urme de lupi.', 'On the bank are the tracks of people who fled, and of wolves.') },
+  '-2': { m: FOLD, open: () => !!S.seen.stana, done: () => !!S.seen.lup, go: goFold, txt: () => S.seen.lup ? T('Altă haită s-a adunat la stână.', 'Another pack has gathered at the fold.') : T('Haita a lovit aici cu o noapte înaintea satului.', 'The pack struck here a night before the village.') },
+  '-3': { m: MINE, open: () => !!S.seen.mina, done: () => !!(S.know.min && S.ham[1]), go: goMine, txt: () => S.seen.surpat ? S.seen.mscurt ? T('Se intră de pe a doua terasă a Crestei. Scurtătura e deschisă.', 'The way in is from the second terrace of the ridge. The shortcut is open.') : T('Se intră de pe a doua terasă a Crestei. Prima galerie s-a surpat.', 'The way in is from the second terrace of the ridge. The first gallery has come down.') : T('Se intră de pe a doua terasă a Crestei. Tavanul e slab.', 'The way in is from the second terrace of the ridge. The roof is weak.') },
+  '-4': { m: MUTE, open: () => past('m3'), done: poiGot, go: goMute, txt: () => T('Animalele dorm în picioare. Nu te lupta lângă ele.', 'The animals sleep on their feet. Do not fight beside them.') },
+  '-5': { m: ROAD, open: () => past('craft'), done: roadGot, go: goRoad, txt: () => T('Aici nu te așteaptă nimeni. Se face dimineață.', 'Nobody waits for you here. It is getting light.') },
+  '-6': { m: SPRING, open: () => !!S.seen.izvor, done: () => !!S.seen.apa, go: goSpring, txt: () => S.seen.apa ? T('Apa curge limpede.', 'The water runs clear.') : T('Muma a astupat izvorul, iar apa s-a înnegrit.', 'The Hag has choked the spring, and its water has turned black.') }
 };
 
 /* ------------------------------------------------ those met on the way, and those brought home */

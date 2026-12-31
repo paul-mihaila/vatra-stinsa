@@ -131,6 +131,16 @@ const OBJ = {
   portal: [70, 104, 32, 92, X => { earth(X, 0, 3, 13, 6); X.limb(0, 2, -1, -76, 5.4, 4.6, '#6a5038', 'bark'); X.poly([-22, -70, 14, -72, 26, -64, 14, -55, -22, -56], '#7e6042', { fn: (u, v, x, y) => (hsh(x >> 2, y) < .2 ? -1 : 0) }); for (const y of [-66, -61]) X.ln(-15, y, 10, y - 1, '#3a2a20'); X.disc(-17, -63, 1.4, 1.4, '#a4aebc'); X.limb(-1, -46, 15, -48, 3, 2.4, '#5e4836', 'bark'); X.ln(14, -46, 14, -42, '#8a8478'); X.poly([9, -42, 19, -42, 18, -26, 10, -26], '#3a3230'); for (let y = -39; y <= -28; y++) for (let x = 11; x <= 17; x++) X.p(x, y, Math.hypot((x - 14) / 3.6, (y + 32) / 6) < .7 ? '#fff0b0' : '#ffb03a'); X.limb(9, -43, 19, -43, 2.4, 2.4, '#5a504a'); X.disc(-7, 5, 3.4, 2.6, '#6a6c74'); X.disc(8, 6, 2.8, 2.2, '#5a5c64'); }],
   vatra: [132, 104, 66, 64, X => { const R = ramp6('#2e2624'); for (let y = -26; y <= 26; y++) for (let x = -38; x <= 38; x++) { const d = Math.hypot(x / 37, y / 25); if (d < 1) X.p(x, y - 4, R[idx6(1.6 + (hsh(x >> 1, y) - .5) * 2.2 + (d < .5 ? .8 : 0))]); } const st = i => { const a = i / 15 * TAU + .1, x = Math.cos(a) * 45, y = Math.sin(a) * 32 - 4, h = hsh(i, 4); X.disc(x, y + 2, 8.6 + h * 2, 7 + h * 1.6, ['#5c606c', '#6a6e7a', '#54565e'][i % 3]); X.disc(x - 1.4, y - 1.4, 5.4, 3.4, ['#747884', '#80848e', '#686a74'][i % 3], 'rag'); }; for (let i = 0; i < 15; i++) if (Math.sin(i / 15 * TAU + .1) < 0) st(i); for (const [a, b, c, d] of [[-24, 6, 8, -14], [24, 4, -8, -14], [-4, 12, 3, -16], [-20, -10, 18, 6]]) X.limb(a, b - 2, c, d, 6.4, 5, '#3a2c26', 'bark'); for (const [x, y, n, a] of [[-14, 2, 12, -.5], [6, 0, 12, .3], [-4, 8, 14, 0], [12, -8, 8, 1], [-18, -6, 8, .4]]) coals(X, x, y, n, a); for (let i = 0; i < 15; i++) if (Math.sin(i / 15 * TAU + .1) >= 0) st(i); }]
 };
+/** the door of the cellar under the mill: 0 shut, 1 Toma's hook in the notch, 2 the hook turned and the bolt off, 3 ajar, 4 open on the stairs */
+const LEAF = [0, 1, 2, 4, 7, 10, 13, 16, 18, 20, 19];
+function cellarDoor(X, k) {
+  earth(X, 0, 2, 40, 9, '#2a241c', 3); stones(X, -38, -34, -28, 3, '#5a5c64'); stones(X, 28, -34, 38, 3, '#4c4e56'); stones(X, -38, -42, 38, -34, '#62646c');
+  const w = LEAF[k], wood = (x, y) => ((x + 60) % 9 === 0 || x === 0 ? .6 : 3.6 - (y + 34) * .04 + (hsh(x >> 3, y >> 2) - .5));
+  if (w) { px4(X, -27, -34, 27, 0, '#14121a', () => 1); for (let i = 0; i < 4; i++) px4(X, -24 + i * 3, -5 - i * 7, 24 - i * 3, -3 - i * 7, '#5a5c64', () => 3.2 - i * .8); }
+  /* the leaves swing out toward him: the more they open, the narrower they look and the lower their free edge hangs */
+  for (const s of [-1, 1]) for (let x = w; x <= 27; x++) { const u = (x - w) / (27 - w), src = Math.round(u * 27), d = Math.round((1 - u) * w * .28); for (let y = -34; y <= 0; y++) { const iron = (y >= -27 && y <= -24 || y >= -9 && y <= -6) && src < 27; px4(X, s * x, y + d, s * x, y + d, iron && src > 2 ? '#5c6068' : '#5a4230', () => (iron && src > 2 ? 3.4 - (y > -20 ? y + 9 : y + 27) : w && x === w ? 3.8 : wood(s * src, y)) - Math.min(.5, w * .05)); } }
+  for (const s of [-1, 1]) { const x = Math.round(w + (27 - w) * 6 / 27); X.disc(s * x, -17 + Math.round(21 / 27 * w * .28), Math.max(1.4, 2.6 - w * .08), 3, '#8a8e98'); }
+}
 /* ------------------------------------------------ fire. Eight frames that close into a loop: noise streams upward through a shape
    that is wide and white at the foot and tears into tongues at the top. Every size is drawn at its own scale and never stretched. */
 const HOT = ['#4a0f14', '#8e1f16', '#cc3c16', '#f0701e', '#ffa832', '#ffd866', '#fff3c0'], COLD = ['#10183e', '#1c3476', '#2a62b4', '#46a0e0', '#80d4f4', '#bcf0fc', '#f2ffff'];
@@ -178,6 +188,8 @@ Object.assign(OBJ, {
   baricada2: [250, 116, 125, 92, X => { earth(X, 0, 2, 114, 10, '#3a3024', 7); for (const [a, b, c, d, w, k] of [[-118, 0, -60, -24, 7, '#5e4836'], [-114, -24, -64, 4, 6, '#4e3c2e'], [120, -4, 58, -22, 7, '#54402f'], [114, 4, 72, -28, 6, '#5e4836']]) X.limb(a, b, c, d, w, w * .8, k, 'bark');
     cartWheel(X, 44, -56, 18, .8, '#54402f'); X.poly([-60, -36, 58, -50, 70, -22, -54, -4], '#5e4836', { fn: (u, v, x, y) => ((y + Math.round(x * .12) + 80) % 8 === 0 ? -2.4 : 0) + (hsh(x >> 3, y >> 3) - .5) * 1.4 }); X.poly([-54, -4, 70, -22, 68, -8, -52, 8], '#3e3026', { fn: (u, v, x, y) => (hsh(x >> 2, y >> 3) - .5) * 1.2 }); X.poly([4, -36, 22, -39, 19, -26, 8, -22], '#17110f', { flat: .4 });
     for (const [a, b, c, d] of [[-60, -36, 58, -50], [-54, -4, 70, -22], [-36, -48, -28, 0], [42, -60, 52, -16]]) X.limb(a, b, c, d, 5, 5, '#7a5c40', 'bark'); X.limb(-37, -46, -39, -62, 4, 2, '#6a5038', 'bark'); cartWheel(X, 53, -18, 20, .85, '#74583e'); cartWheel(X, -84, -4, 20, .45, '#74583e', 4); sack(X, 84, 5); sack(X, 98, 1); X.limb(-30, 12, 4, 8, 4, 3, '#7a5c40', 'bark'); X.limb(18, 4, 38, 12, 4, 3, '#54402f', 'bark'); }],
+  /* what the carter leaves of it when he comes down on it: boards trodden into the ruts, and his whip */
+  sfaramat: [150, 62, 75, 34, X => { for (const [a, b, c, d, w] of [[-52, 10, -12, 2, 5], [-34, -8, 6, -14, 5], [2, 14, 44, 8, 5], [18, -4, 56, -10, 4], [-14, -20, 16, -24, 4]]) X.poly([a, b - w, c, d - w, c + 2, d + w - 2, a + 2, b + w - 2], '#5e4836', { flat: 2.4, fn: (u, v, x, y) => (hsh(x >> 3, y) - .5) * 1.2 }); X.limb(-22, 20, 2, 15, 3, 2, '#8a6440', 'bark'); for (const [a, b, c, d] of [[2, 15, 14, 18], [14, 18, 26, 15], [26, 15, 36, 19]]) X.limb(a, b, c, d, 1.8, 1.6, '#a87848'); }],
   baricadar: [260, 74, 130, 52, X => { for (const s of [-1, 1]) { earth(X, s * 100, 4, 24, 7, '#3a3024', 4 + s); for (const [a, b, c, d, w, k] of [[80, 6, 122, -10, 7, '#5e4836'], [84, -10, 120, 6, 6, '#54402f'], [92, 10, 124, 2, 6, '#6a5038']]) X.limb(s * a, b, s * c, d, w, w * .8, k, 'bark'); } cartSide(X, 82, -12, 122, -24, 17); cartWheel(X, -100, -8, 19, .5, '#74583e', 3); sack(X, -84, 8); for (const [x, y] of [[-60, 8], [66, 12], [-52, 14]]) X.limb(x, y, x + 9, y - 2, 3, 2, '#6a5038'); }],
   /* the footbridge over the arm of the stream: what is left of it, and mended with the boards of the cart. It is anchored at its far end, so whoever walks on it is drawn over it */
   punte: [180, 120, 90, 62, X => { plank(X, -70, -40, 62, -31, 9); plank(X, -72, 34, -14, 38, 9); plank(X, 20, 36, 70, 31, 8); X.limb(-52, -12, -8, 6, 6, 4, '#4a3a2e', 'bark'); X.limb(24, -4, 58, 14, 5, 3, '#54402f', 'bark'); for (const [x, y, h] of [[-74, -34, 16], [74, -30, 12], [-76, 42, 18], [76, 40, 15]]) { X.limb(x, y, x + 1, y - h, 8, 6, '#6a5038', 'bark'); X.disc(x + 1, y - h, 3.4, 2, '#a8875a'); } }],
@@ -316,40 +328,6 @@ const NEWOBJ = {
       for (const j of [-2,2]) { X.disc(x,y+j,2,2,bone); X.disc(u,v+j,2,2,bone); }
     }
   }],
-  m_zale: [36,36,18,25,X=>{
-    for (let j=0;j<6;j++) for (let i=0;i<5-(j>3?j-3:0);i++) X.map(['.HH.','L..m','m..d','.dd.'],-14+i*4+(j&1)*2,-12+j*3,{H:'#b6b9b8',L:'#828a90',m:'#585465',d:'#343043'});
-    X.poly([-5,-14,8,-17,13,-12,10,-1,3,-4,-4,-2],'#808492');
-    X.ln(-5,-14,8,-17,'#d4d1cb'); X.ln(8,-16,3,-5,'#414052'); X.disc(-2,-11,1.5,1.5,'#353444');
-  }],
-  m_curele: [36,36,18,25,X=>{
-    for (const [x,y,u,v] of [[-13,1,6,-17],[-9,6,9,-14],[-3,7,14,-12]]) {
-      X.poly([x,y,u,v,u+1,v+6,x+4,y+2],'#ab5934'); X.ln(x,y,u,v,'#cf8955');
-      for (let i=3;i<8;i+=3) X.p(x+i,y-i+2,'#321720');
-    }
-    for (let i=0;i<3;i++) X.limb(-5+i*2,-10-i,5+i*2,-1-i,2,2,i===1?'#70442c':'#c7a466'); X.disc(1,-7,2,2,'#e1bc77');
-  }],
-  m_petice: [36,36,18,25,X=>{
-    for (const [x,y,c] of [[-12,3,'#554581'],[-10,-2,'#494c92'],[-13,-7,'#7968ab']]) {
-      X.poly([x,y,x+6,y-7,x+24,y-5,x+25,y+3,x+4,y+5,x,y+3],c,{tx:'rag'});
-      X.ln(x+1,y+2,x+23,y,c);
-      for (let i=3;i<23;i+=4) X.ln(x+i,y+1,x+i+1,y+3,'#c4b1bf');
-    }
-  }],
-  m_piatra: [36,36,18,25,X=>{
-    X.poly([-13,-6,-8,-14,3,-18,11,-17,9,2,5,7,-13,1],'#989ca3');
-    X.poly([-13,-6,-8,-14,3,-18,11,-17,7,-4,4,-1],'#bfc4c2');
-    for (let i=0;i<3;i++) X.ln(-10+i*6,-10-i*3,-4+i*4,-6-i,'#747885');
-    for (const [x,y,u,v] of [[4,-17,0,-10],[0,-10,3,-8],[3,-8,-2,-3],[-2,-3,-1,3]]) { X.ln(x-1,y,u-1,v,'#344762'); X.ln(x,y,u,v,'#90d7ef'); }
-  }],
-  m_blana: [36,36,18,25,X=>{
-    X.limb(-8,-10,7,-11,13,14,'#5d6168','fur'); X.disc(-9,-10,6,7,'#868787'); X.disc(-9,-10,4,5,'#32323c'); X.disc(-8,-9,2,3,'#62656a');
-    X.limb(8,-10,9,-1,8,9,'#51535e','fur'); X.limb(9,-1,2,4,9,7,'#5e6068','fur'); X.limb(2,4,-6,5,7,1,'#a09f98','fur');
-    X.limb(-1,-17,0,-5,3,3,'#825438');
-  }],
-  m_radac: [36,36,18,25,X=>{
-    X.poly([3,-14,10,-4,8,2,1,4,-3,-3],'#dc801d'); X.disc(4,-2,5,6,'#ed901c'); X.limb(2,-5,1,-2,2,2,'#ffe7a0');
-    for (const [x,y,u,v,a,b] of [[-13,-20,-6,-11,2,8],[-6,-11,-8,-2,8,6],[-8,-2,0,6,6,4],[0,6,9,5,4,1],[-6,-10,6,-15,6,3],[6,-15,12,-6,3,1],[-7,-6,-14,2,4,1],[5,-15,3,-20,3,2],[3,-20,7,-23,2,1],[-9,-9,-14,-9,3,1],[12,-6,9,1,3,1],[-6,-3,3,1,4,1]]) X.limb(x,y,u,v,a,b,'#67402c','bark');
-  }],
   ciocan: [54,54,27,40,X=>{
     X.poly([-22,-6,-14,-11,16,-10,22,-5,20,3,-17,4,-23,1],'#696874'); X.disc(0,-6,21,4,'#87837e');
     X.poly([-18,-22,-9,-22,-5,-19,12,-20,18,-16,13,-14,16,-11,5,-8,-8,-10,-17,-7],'#4f5361');
@@ -378,7 +356,7 @@ const NEWOBJ = {
   batute: [156, 116, 78, 100, X => { earth(X, 0, 4, 66, 7, '#2e2826', 5); X.poly([-58, -84, 58, -84, 60, 0, -60, 0], '#120e10', { flat: .4 }); for (const s of [-1, 1]) X.limb(s * 60, 4, s * 59, -88, 10, 9, '#6a5038', 'bark'); X.limb(-68, -90, 68, -92, 9, 9, '#74583e', 'bark'); plank(X, -64, -10, 63, -16, 13); plank(X, -62, -34, 64, -28, 13); plank(X, -64, -50, 62, -57, 13); plank(X, -61, -76, 63, -70, 12); plank(X, -56, -4, 54, -78, 12); for (const [x, y] of [[-58, -10], [57, -16], [-56, -34], [58, -29], [-58, -51], [56, -57], [-55, -76], [57, -71], [-48, -10], [46, -73]]) { X.disc(x, y, 2, 2, '#1c181c'); X.p(x, y - 1, '#a8a4b0'); } }],
   batutes: [156, 116, 78, 100, X => { for (const s of [-1, 1]) { earth(X, s * 58, 4, 14, 6, '#2e2826', 5 + s); X.limb(s * 60, 4, s * 59, -88, 10, 9, '#6a5038', 'bark'); } X.limb(-68, -90, 68, -92, 9, 9, '#74583e', 'bark'); plank(X, -64, -50, -42, -54, 13); plank(X, 44, -30, 64, -28, 13); plank(X, 46, -72, 63, -70, 12); plank(X, -62, -14, -48, -12, 12); X.limb(-50, 9, -22, 4, 5, 4, '#7a5c40', 'bark'); X.limb(30, 6, 54, 11, 5, 4, '#6a5038', 'bark'); }],
   gura: [140, 112, 70, 104, X => { for (let a = 0; a <= 24; a++) { const g = Math.PI * a / 24, x = Math.cos(g) * 48, y = -42 - Math.sin(g) * 46; X.disc(x, y, 9, 8, a % 3 ? '#6a6672' : '#7a7682'); } stones(X, -57, -44, -39, 2, '#6a6672'); stones(X, 39, -44, 57, 2, '#5c5864'); px4(X, -40, -84, 40, 2, '#0a090e', (x, y) => y < -42 && (x * x) / 1600 + (y + 42) ** 2 / 1500 > 1 ? null : .6); for (let i = 0; i < 4; i++) px4(X, -30 + i * 5, -8 - i * 9, 30 - i * 5, -6 - i * 9, '#2a2832', () => 3 - i * .6); X.poly([-7, -90, 7, -90, 5, -76, -5, -76], '#8a8692'); }],
-  beci: [92, 62, 46, 50, X => { earth(X, 0, 2, 40, 9, '#2a241c', 3); stones(X, -38, -34, -28, 3, '#5a5c64'); stones(X, 28, -34, 38, 3, '#4c4e56'); stones(X, -38, -42, 38, -34, '#62646c'); px4(X, -27, -34, 27, 0, '#5a4230', (x, y) => ((x + 60) % 9 === 0 || x === 0 ? .6 : 3.6 - (y + 34) * .04 + (hsh(x >> 3, y >> 2) - .5))); for (const y of [-27, -9]) px4(X, -26, y, 26, y + 3, '#5c6068', (x, j) => Math.abs(x) < 3 ? null : 3.4 - (j - y)); for (const s of [-1, 1]) X.disc(s * 6, -17, 2.6, 3, '#8a8e98'); }],
+  ...Object.fromEntries(LEAF.map((_, k) => ['beci' + (k || ''), [92, 62, 46, 50, X => cellarDoor(X, k)]])),
   pana: [40,40,20,30,X=>{
     X.poly([-10,-19,3,-24,10,-20,3,5,-4,3],'#aab3c2'); X.poly([-10,-19,3,-24,10,-20,-3,-15],'#d2d6d3',{flat:2.5});
     X.ln(-3,-15,2,4,'#eff0df'); X.ln(0,-12,5,-16,'#343547'); X.ln(0,-12,4,-9,'#343547'); X.ln(4,-9,2,-5,'#343547');

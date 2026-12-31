@@ -3,7 +3,7 @@
    A figure is posed by where its feet stand, so that it walks over the ground and does not hop along it.
    draw(X, a, p, v): a is i(dle), w(alk), s(troll), a(ttack), d(eath); p the moment: 0..1 for loops, 0..6 through a blow; v the variant. */
 TX6.pelt = (t, x, y) => { const h = hsh(x >> 1, y); return h < .16 ? t - .8 : h > .88 ? t + .8 : t; };
-const mid = (a, b, t) => a + (b - a) * t, eased = t => t * t * (3 - 2 * t);
+const mid = (a, b, t) => a + (b - a) * t;
 /** between two poses */
 const between = (a, b, t) => { if (typeof a === 'number') return mid(a, b, t); if (Array.isArray(a)) return a.map((v, i) => between(v, b[i], t)); const o = {}; for (const k in a) o[k] = k in b ? between(a[k], b[k], t) : a[k]; return o; };
 const blow = (K, u) => { const i = Math.min(K.length - 1, Math.floor(u)); return i >= K.length - 1 ? K[i] : between(K[i], K[i + 1], u - i); };
@@ -180,6 +180,38 @@ const CREA = {
     X.limb(f[0] - 13, f[1] - 11, f[0] - 1, f[1] - 6, 4, 3, mix(sk, w, .4)); X.limb(f[0] + 5, f[1] - 6, f[0] + 15, f[1] - 12, 3, 4, mix(sk, w, .4)); X.poly(F(0, -6, 5, -6, 9, 2, 13, 8, 11, 11, 6, 9, 1, 8, -1, 4), mix(sk, '#d8b890', .22), { fall: 1.4 }); X.p(f[0] + 8, f[1] + 9, '#2a1814'); X.disc(f[0] + 3, f[1] + 3, 1.3, 1.3, '#7c6044');
     X.poly(F(-8, 11, 0, 12, 10, 11, 9, 14 + op, 3, 17 + op, -4, 15 + op), '#14060a', { flat: 0 }); for (const x of [-6, -3, 0, 3, 6]) X.poly(F(x, 11.4, x + 2, 11.6, x + 1, 14), tw, { flat: 2.4 }); for (const x of [-4, 0, 4]) X.p(f[0] + x + 1, f[1] + 14 + op, tw); X.limb(f[0] + 2, f[1] + 20 + op, f[0] + 6, f[1] + 24 + op, 6, 3, sk); arm(-24, 1); } }
 };
+/** the carter: broad, lambskin cap, sheepskin with the fleece out, and the long whip of his team */
+function carutas(X, q0, wv, L) {
+  const q = { ...q0, y: q0.y - 4.4 }, b = { t1: 15.4, t2: 15.4, a1: 12.6, a2: 12.6, sp: 22, sw: 8.6, hw: 4 }, J = rig(b, q), sk = '#8d9678', D = farc(sk), fl = '#b8a67e', FD = farc(fl), lea = '#6a4830', tr = '#8a8470', wave = i => Math.sin(wv * TAU + i);
+  const arm = (s, e, h, a, f) => { const C = f ? sk : D, Q = f ? lea : farc(lea); X.limb(...e, ...h, 5, 3.6, C); claws(X, h, a, 4, 5.4, ramp6(C)[4], .32); X.disc(...h, 2.8, 2.8, C); X.limb(...s, ...e, 9.4, 7.6, Q); X.limb(mid(s[0], e[0], .78), mid(s[1], e[1], .78), mid(e[0], h[0], .22), mid(e[1], h[1], .22), 9.6, 8.6, f ? fl : FD, 'fur'); };
+  const whip = () => { const a = L.a, h = J.pf, d = [Math.sin(a), Math.cos(a)], t = [h[0] + d[0] * 25, h[1] + d[1] * 25]; X.limb(h[0] - d[0] * 7, h[1] - d[1] * 7, ...t, 3, 2.2, '#8a6440', 'bark'); let o = t; const P = L.p.map(([x, y]) => [t[0] + x, Math.min(3, t[1] + y)]), S = [t, ...P]; for (let i = 0; i < S.length - 1; i++) { const p0 = S[Math.max(0, i - 1)], p1 = S[i], p2 = S[i + 1], p3 = S[Math.min(S.length - 1, i + 2)]; for (let k = 1; k <= 5; k++) { const u = k / 5, f = j => .5 * (2 * p1[j] + (p2[j] - p0[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * u ** 3), z = [f(0), f(1)], w = 2.4 - (i + u) / S.length * 1.2; X.limb(...o, ...z, w, w, (i * 5 + k) % 4 ? '#a87848' : '#d0a068'); o = z; } } };
+  arm(J.sb, J.eb, J.pb, J.wb, 0);
+  // wide linen trousers, and opinci laced up the shin
+  const leg = (h, k, z, f) => { const c = f ? tr : farc(tr), o = f ? '#5e4030' : farc('#5e4030'); X.limb(...k, ...z, 5.4, 4, c, 'rag'); X.limb(...h, ...k, 9.4, 7.4, c, 'rag'); for (const t of [.45, .65, .85]) { const x = mid(k[0], z[0], t), y = mid(k[1], z[1], t); X.ln(x - 2, y - 1, x + 2, y + 1, '#3a2620'); } X.limb(z[0] - 1, z[1] - .4, z[0] + 3.4, z[1] + .2, 3.8, 2.8, o); X.p(z[0] + 5, z[1] - 1.6, o); };
+  leg(J.h2, J.kb, J.fb, 0); leg(J.h1, J.kf, J.ff, 1); const [hx, hy] = J.hip;
+  tatter(X, hx - 9.4, hx + 9.4, hy - 4, 12, farc(lea), wv, { n: 5, fl: 2, tx: 0 });
+  X.poly(J.U(-8.6, -4, -10, 8, -11.4, 17, -9, 23, -2, 25.4, 6, 24, 10.4, 18.6, 10, 8, 8.6, -4), lea, { fall: 1.5 });
+  // the shirt between the two edges of fleece
+  X.poly(J.U(1, 23, 7, 21, 7.6, 8, 6.4, -3, 2, -3, 1.4, 9), '#a59a80', { flat: .7, tx: 'rag' }); X.poly(J.U(3, 17, 6.6, 15.8, 6.4, 8, 3, 6.6), '#3a1c24', { flat: .8 }); for (let i = 0; i < 3; i++) X.ln(...J.up(3, 15.4 - i * 2.8), ...J.up(6.4, 14.6 - i * 2.8), '#ccc4a8');
+  for (const [a, z] of [[1, 1.6], [7.6, 7.4]]) for (let i = 0; i < 9; i++) X.disc(...J.up(mid(a, z, i / 8), 22 - i * 3.2), 2.3, 2.1, fl, 'fur');
+  for (let i = 0; i < 7; i++) X.disc(hx - 9.4 + i * 3.1, hy + 6.4 + wave(i) * .5, 2.6, 2.4, i & 1 ? fl : FD, 'fur');
+  X.limb(...J.up(-9.6, 3), ...J.up(9.4, 3), 4, 4, '#4a2a22'); for (const i of [-6, -2, 6]) X.p(...J.up(i, 3.2), '#d8a850'); 
+  // the reins of a team that is gone, still over his shoulder
+  X.limb(...J.up(-9, 21), ...J.up(7, 3), 2.2, 2.2, '#2e1c18'); X.limb(...J.up(-9, 3), hx - 12 + wave(1), hy + 17, 2, 1.6, '#2e1c18');
+  const n = J.nk, x = n[0] + 2.4 + Math.sin(q.sp) * 3, y = n[1] - .6 + Math.max(0, q.sp) * 3, S = ramp6(sk), P = { h: ramp6('#3a3230')[3], S: S[4], s: S[3], d: S[2], k: S[0], e: '#ffb03a', t: '#d8ccaa' };
+  X.limb(...J.up(0, 21), x, y - 2, 6.4, 5, D); X.map(DEADH, x, y, P, q.sp > .45 ? .22 : 0, 6, 12);
+  // moustache, and the tall black cap folded to one side
+  X.limb(x + 1.6, y - 3.4, x + 6, y - 1.6, 2.4, 1.4, '#6a625a'); X.limb(x + .6, y - 3.4, x - 2.4, y - .8, 2.4, 1.4, '#5a524c');
+  X.poly([x - 7, y - 9, x - 7.8, y - 16, x - 7, y - 22.4, x - 3, y - 24, x - .4, y - 21.8, x + 3, y - 22.8, x + 6, y - 20, x + 6.4, y - 10.4], '#37303a', { tx: 'fur', fall: 1.2 }); X.limb(x - .6, y - 21, x + .6, y - 15, 1.4, 1, '#1d1822'); X.limb(x - 6.6, y - 10.2, x + 6, y - 11, 3, 3, '#443b46', 'fur'); X.limb(x - 6, y - 8, x - 6.4, y - 4, 2, 1.4, '#3a3230');
+  // the collar
+  for (let i = 0; i < 6; i++) X.disc(...J.up(-8.4 + i * 2.9, 21.6 - Math.sin(i / 5 * Math.PI) * 1.6), 2.5, 2.2, fl, 'fur');
+  if (L.back) { whip(); arm(J.sf, J.ef, J.pf, J.wf, 1); } else { arm(J.sf, J.ef, J.pf, J.wf, 1); whip(); X.disc(...J.pf, 2.4, 2.4, sk); }
+  for (const [s, c] of [[J.sb, '#c8bc98'], [J.sf, '#f0e6c6']]) { X.disc(s[0], s[1] - 2.4, 4.2, 3, c); for (const i of [-2, 1.4]) X.limb(s[0] + i, s[1] - 4, s[0] + i * 1.5 - .6, s[1] - 8, 2, 1, c); X.p(s[0], s[1] - 1.4, '#7a6a50'); }
+}
+const LASH = { rest: { a: 2.5, p: [[8, 3], [15, 14], [13, 30], [17, 46], [26, 60], [40, 63], [46, 60]] }, hurt: { a: 1.2, p: [[8, 10], [12, 24], [22, 40]] } };
+const CRACK = [LASH.rest, { a: 3, p: [[-3, 6], [-10, 12], [-20, 20], [-24, 32], [-20, 46], [-12, 56], [-4, 62]] }, { a: 3.6, p: [[-8, 0], [-18, 6], [-27, 16], [-31, 30], [-27, 44], [-19, 54], [-10, 60]] }, { a: 4, p: [[-9, 0], [-19, 5], [-29, 14], [-34, 28], [-31, 42], [-24, 52], [-16, 60]] }, { a: 1.7, p: [[8, -4], [17, -5], [26, -3], [35, 2], [43, 9], [51, 18], [58, 27]] }, { a: 1.3, p: [[7, 6], [14, 13], [22, 19], [30, 24], [38, 27], [46, 28], [54, 28]] }, { a: 1.9, p: [[7, 8], [12, 20], [15, 34], [20, 46], [28, 54], [37, 56], [44, 54]] }];
+CREA.carutas = { b: [236, 136, 118, 118], h: 70, pace: 34, draw(X, a, p) { if (a === 'd') return topple(X, this, 0, p); if (a === 'h') return carutas(X, HURT, .2, LASH.hurt); if (a === 'a') return carutas(X, { ...blow(RAKE, p) }, p / 6, { ...blow(CRACK, p), back: p < 3.4 });
+  const s = Math.sin(p * TAU), pose = { ...SHAMBLE, af: [.75 + s * .04, .7], ab: [.5 - s * .05, .5], lf: [-7, -1], lb: [6, -1] }; if (a === 'i') return carutas(X, { ...pose, sp: .08 + s * .025, y: -25.2 + s * .4 }, p, LASH.rest); const F = stride(p, 9.5, 5, .58), K = stride(p + .5, 9.5, 3, .58), c = Math.cos(p * TAU); carutas(X, { ...pose, sp: .12 + c * .02, y: -25, tw: -c * .2, lf: [F[0] - 2, F[1] - 1], lb: [K[0] + 2, K[1] - 1] }, p, LASH.rest); } };
 const FRAMES = [['i', 8], ['w', WALK], ['a', 13], ['d', 5]];
 /** the wind-up, 0 to 1, told by the frame */
 const swell = (a, p) => a === 'a' ? p <= 2.5 ? .4 + p * .24 : p < 4 ? 1 : .3 : 0;
