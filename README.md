@@ -81,6 +81,7 @@ Every check is printed as `ok` or `FAIL`; it takes about a minute. `npm test -- 
 | `index.html` | Page, styles and the font |
 | `docs/` | Notes for both developers and their Claude Code: the game, art, sound, interface, decisions |
 | `teste/` | Automatic checks: music, sounds, fights, how hard foes hit, tools, crafting and loot, bosses, the tree, saves, touch, items, story, maps, screens |
+| `perf.js` | Measuring display from the test tools: frames a second, longest stop |
 | `link/` | Builds the page protected by a password |
 
 Library included: Phaser 3.90 (MIT). Font included: Jersey 10 (SIL Open Font License).

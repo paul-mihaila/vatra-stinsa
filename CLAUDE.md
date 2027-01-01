@@ -55,6 +55,7 @@ Before you change something, read the file of every area it touches; leave the o
 - A save with `r` below 2, or none, is from before the three maps and goes through `moveOld`. Raise `r` and add a step there when the shape of a save changes.
 - `UI.x` functions that open a menu are wrapped by the list at the end of `scene.js`: a new menu goes there too.
 - Time-based effects must not depend on frame rate. Check that `GM.pause` stops new logic too.
+- The ground is painted ahead in small steps (`paintSteps` in `world.js`, `ground` in `game.js`). Anything that changes the ground while playing must change `groundSig`, or a kept old piece is shown. A long new painting pass needs a `yield`.
 - `DEV = 1` in `data.js` shows the test tools; it goes to 0 for release.
 - `link/` builds the password-locked page (branch `gh-pages`). Leave `gh-pages` and `link/salt.bin` alone unless asked.
 
@@ -65,4 +66,4 @@ Before you change something, read the file of every area it touches; leave the o
 - In puppeteer, `setViewport` with a changed `isMobile` reloads the page.
 - The simulation stands still while `GM.pause` is 1, as on the title screen.
 - Look at screenshots of any visual change yourself, at phone size.
-- Not yet measured on a real phone (#29).
+- Not yet measured on a real phone (#29). Pause, Test tools, Measure smoothness shows what the phone does. On a computer, slow the processor down 4 to 6 times to see what a phone feels.
