@@ -549,7 +549,7 @@ class Main extends Phaser.Scene {
   world(dt) {
     drawBolts(dt); drawWaves(); if (dt && R() < dt * 6) { let b = null, bd = 260; for (const f of Z.flames) { const q = dist(f, H); if (q < bd && R() < .6) { bd = q; b = f; } } if (b) AU.p('trosn', b); }
     if (dt && !H.dead && !H.ghost && Z.id !== 'prolog' && H.hp < ST.mhp * .3) { GM.beat = (GM.beat || 0) - dt; if (GM.beat <= 0) { GM.beat = .82; AU.p('inima'); } }
-    const x0 = this.x0 - 30, y0 = this.y0 - 30, x1 = x0 + GM.vw + 60, y1 = y0 + GM.vh + 60, want = {}; for (let j = Math.floor(y0 / CH); j <= Math.floor(y1 / CH); j++) for (let i = Math.floor(x0 / CH); i <= Math.floor(x1 / CH); i++) want[i + ',' + j] = [i, j]; for (const k in this.chunks) if (!want[k]) freeChunk(k); let n = 0; for (const k in want) if (!this.chunks[k] && n < 2 || !this.chunks[k] && GM.t < .1) { n++; makeChunk(k, ...want[k]); } for (const k in want) if (!this.chunks[k]) makeChunk(k, ...want[k]);
+    const x0 = this.x0 - 30, y0 = this.y0 - 30, x1 = x0 + GM.vw + 60, y1 = y0 + GM.vh + 60; ground(x0, y0, x1, y1);
     GM.pt = (GM.pt || 0) - 1; if (GM.pt <= 0) { GM.pt = 8; for (const p of Z.props) { const v = p.x > x0 - 170 && p.x < x1 + 170 && p.y > y0 - 10 && p.y < y1 + 420; if (v && !p.s) { p.s = sz(spr(p.f, p.x, p.y, p.low ? p.y - 30 : p.y), 1); if (p.scl) sz(p.s, p.scl); if (p.tint) p.s.setTint(p.tint); p.s.setFlipX(!!p.fl); } else if (!v && p.s) { drop(p.s); p.s = null; } } }
     for (const p of Z.props) if (p.s && (p.tall || p.inn || p.f.startsWith('casa') || p.f.startsWith('arde') || p.f.startsWith('biserica') || p.f === 'forja' || p.f === 'coliba' || p.f === 'poarta' || p.f === 'scorbura' || p.f === 'moara' || p.f === 'vizuina')) { const w = p.tall || p.inn ? 66 : 105, h = p.tall ? 190 : p.inn ? 150 : p.f.startsWith('biserica') ? 320 : 185, hid = H.y < p.y - 6 && H.y > p.y - h && Math.abs(H.x - p.x) < w, a = hid ? p.f === 'poarta' ? .55 : .3 : 1; if (p.s.alpha !== a) p.s.setAlpha(p.s.alpha + (a - p.s.alpha) * .2); }
     for (const n of Z.nodes) if (n.s && HEWS[n.k]) { if (n.k === 'lemn') { const hid = H.y < n.y - 6 && H.y > n.y - 150 && Math.abs(H.x - n.x) < 60, a = hid ? .35 : 1; if (n.s.alpha !== a) n.s.setAlpha(n.s.alpha + (a - n.s.alpha) * .2); } if (n.jolt > 0) { n.jolt -= dt; n.s.x = n.x + (n.jolt > 0 ? Math.round(Math.sin(n.jolt * 75) * n.jolt * 9) : 0); } }
@@ -572,8 +572,32 @@ class Main extends Phaser.Scene {
   }
   st(c) { let s = this.stamp[c]; if (s) return s; s = this.stamp[c] = cv(64, 64); const g = s.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32), h = '#' + c.toString(16).padStart(6, '0'); G.addColorStop(0, h); G.addColorStop(.4, h + '90'); G.addColorStop(1, h + '00'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); return s; }
 }
-const cpool = []; let cid = 0;
-function makeChunk(k, i, j) { let q = cpool.pop(); if (!q) { const n = 'gr' + cid++, t = sc.textures.createCanvas(n, CH * CS, CH * CS); q = { t, im: sc.add.image(0, 0, n).setOrigin(0) }; } paintChunk(Z, i, j, q.t.getContext()); q.t.refresh(); q.im.setTint(0xb4b8bc).setPosition(i * CH, j * CH).setDisplaySize(CH + .6, CH + .6).setDepth(-1e6).setVisible(true); sc.chunks[k] = q; }
-function freeChunk(k) { const q = sc.chunks[k]; q.im.setVisible(false); cpool.push(q); delete sc.chunks[k]; }
+/* The ground, in pieces of CH. Painting one takes a slow phone a tenth of a second or more, so the pieces just outside the picture are painted ahead, a few milliseconds a frame,
+   and those he walked past are kept. Only when he gets there first is a piece painted at once. sig: the ground itself can change (a path opens, the spring runs), and then what was kept is painted again */
+const GR = { kept: new Map(), job: null, sig: '', wait: 0, n: 0, use: 0, zones: 0, now: 0, ahead: 0, max: 24, reach: 320 };
+const groundSig = z => { let h = 17; for (const a of [z.g, z.path]) for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619); return [h, z.black, (z.decal || []).length, (z.soil || []).length].join(); };
+/** a number, not the map itself: a kept piece must not hold a whole map in memory */
+const zoneId = z => z.gid || (z.gid = ++GR.zones);
+function blank() { // a piece to paint on: a new one until there are enough, then the one unused for longest
+  if (GR.n >= GR.max) { let o = null; for (const q of GR.kept.values()) if (!o || q.use < o.use) o = q; if (o) { GR.kept.delete(o.k); return o; } }
+  const n = 'gr' + GR.n++, t = sc.textures.createCanvas(n, CH * CS, CH * CS); return { t, im: sc.add.image(0, 0, n).setOrigin(0).setTint(0xb4b8bc).setDisplaySize(CH + .6, CH + .6).setDepth(-1e6).setVisible(false) };
+}
+function stow(q) { const o = GR.kept.get(q.k); if (o) { o.k = '-' + GR.use; o.use = 0; o.z = null; GR.kept.set(o.k, o); } q.use = ++GR.use; GR.kept.set(q.k, q); }
+function startPiece(k, i, j) { const q = blank(); q.k = k; q.z = zoneId(Z); q.sig = GR.sig; q.im.setPosition(i * CH, j * CH); q.run = paintSteps(Z, i, j, q.t.getContext()); return q; }
+function dropJob() { const q = GR.job; GR.job = null; if (q) { const c = q.t.canvas; c.width = CH * CS; /* wipes the clip and the rest of the state the half-done painting left behind */ q.run = q.z = null; stow(q); q.use = 0; } }
+const current = q => q && q.z === zoneId(Z) && q.sig === GR.sig;
+function freeChunk(k) { const q = sc.chunks[k]; q.im.setVisible(false); delete sc.chunks[k]; stow(q); }
+function ground(x0, y0, x1, y1) {
+  const want = {}, miss = []; for (let j = Math.floor(y0 / CH); j <= Math.floor(y1 / CH); j++) for (let i = Math.floor(x0 / CH); i <= Math.floor(x1 / CH); i++) { want[i + ',' + j] = 1; if (!sc.chunks[i + ',' + j]) miss.push([i + ',' + j, i, j]); }
+  for (const k in sc.chunks) if (!want[k]) freeChunk(k); if (!miss.length) return aheadOf(x0, y0, x1, y1);
+  GR.sig = groundSig(Z); for (const [k, i, j] of miss) { let q = GR.kept.get(k); if (current(q)) GR.kept.delete(k); else { if (GR.job && GR.job.k === k && current(GR.job)) { q = GR.job; GR.job = null; } else q = startPiece(k, i, j); while (!q.run.next().done); q.run = null; q.t.refresh(); GR.now++; } q.im.setVisible(true); sc.chunks[k] = q; }
+}
+/** the next piece he may come to, a little of it at a time */
+function aheadOf(x0, y0, x1, y1) {
+  const far = (i, j) => Math.max(0, i * CH - x1 - H.fx * 140, x0 + H.fx * 140 - (i + 1) * CH, j * CH - y1 - H.fy * 140, y0 + H.fy * 140 - (j + 1) * CH); if (GR.job && GR.job.z !== zoneId(Z)) dropJob();
+  if (!GR.job) { if (GR.wait-- > 0) return; GR.sig = groundSig(Z); let b = null, bd = 1e9; const r = GR.reach; for (let j = Math.floor((y0 - r) / CH); j <= Math.floor((y1 + r) / CH); j++) for (let i = Math.floor((x0 - r) / CH); i <= Math.floor((x1 + r) / CH); i++) { const k = i + ',' + j, q = GR.kept.get(k), d = far(i, j); if (sc.chunks[k]) continue; if (current(q)) { q.use = ++GR.use; continue; } if (d < bd) { bd = d; b = [k, i, j]; } } if (!b) { GR.wait = 8; return; } GR.job = startPiece(...b); GR.job.at = b; }
+  const q = GR.job, g = q.t.getContext(), t0 = performance.now(), ms = far(q.at[1], q.at[2]) < 100 ? 6 : 3; let end; do { end = q.run.next().done; if (!end) g.getImageData(0, 0, 1, 1); /* the browser puts drawing off until it is looked at: without this it would all come at the end */ } while (!end && performance.now() - t0 < ms);
+  if (end) { q.run = null; GR.job = null; if (q.sig === groundSig(Z)) { q.t.refresh(); GR.ahead++; } else q.z = null; stow(q); if (!q.z) q.use = 0; }
+}
 function updDrops(dt) { for (const d of D) { d.t += dt; const q = dist(d, H); if (d.k !== 'item') { if (d.t > .35 && q < 95) { const v = 330 * dt; d.x += (H.x - d.x) / q * v; d.y += (H.y - d.y) / q * v; d.s.setPosition(d.x, d.y).setDepth(d.y); } if (q < 18) d.done = pickup(d); } else if (d.t > .6 && q < 30) d.done = pickup(d); if (d.done) { drop(d.s); drop(d.s2); d.lab && d.lab.destroy(); } } D = D.filter(d => !d.done); }
 function keysToInput() { const k = IN.keys, x = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0), y = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0); if (x || y) { const m = Math.hypot(x, y); IN.x = x / m; IN.y = y / m; IN.kb = 1; } else if (IN.kb) { IN.x = IN.y = 0; IN.kb = 0; } }
